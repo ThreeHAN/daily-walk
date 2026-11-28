@@ -247,7 +247,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 | Shared icon artwork and rendering               | [`icon-art.js`](assets/js/ui/icon-art.js), [`icons.js`](assets/js/ui/icons.js)                                                             |
 | Streak celebration                              | [`streak-overlay.jsx`](assets/react/progress/streak-overlay.jsx), [`streak-week.jsx`](assets/react/progress/streak-week.jsx), [`collection.js`](assets/js/features/collection.js) |
 | Profiles, backup/restore, and leaderboard       | [`accounts.js`](assets/js/core/accounts.js), [`storage.js`](assets/js/core/storage.js), [`profile-info.jsx`](assets/react/profile/profile-info.jsx), [`profile-list.jsx`](assets/react/profile/profile-list.jsx), [`leaderboard-list.jsx`](assets/react/leaderboard/leaderboard-list.jsx), [`leaderboard-summary.jsx`](assets/react/leaderboard/leaderboard-summary.jsx) |
-| Onboarding, Google sign-in, and profile sync    | [`onboarding.jsx`](assets/react/auth/onboarding.jsx), [`google-auth.jsx`](assets/react/auth/google-auth.jsx), [`profile-link.js`](assets/react/auth/profile-link.js), [`profile-sync.js`](assets/react/auth/profile-sync.js) |
+| Onboarding, Google/YouVersion sign-in, and profile sync | [`onboarding.jsx`](assets/react/auth/onboarding.jsx), [`google-auth.jsx`](assets/react/auth/google-auth.jsx), [`profile-link.js`](assets/react/auth/profile-link.js), [`profile-sync.js`](assets/react/auth/profile-sync.js) |
 | Guided introduction                             | [`tutorial.jsx`](assets/react/tutorial/tutorial.jsx), [`tutorial.js`](assets/js/features/tutorial.js)                                                |
 | Defaults, saved-state hydration, and migrations | [`state.js`](assets/js/core/state.js)                                                                                                       |
 
@@ -348,7 +348,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
   data. Preserve existing storage keys and backup compatibility when changing
   the state shape, and test migrations against older saves.
 - A new browser starts with full-screen, non-modal welcome, avatar and habit
-  setup pages, then Google sign-in or local mode and the guided tour. Avatar
+  setup pages, then Google or YouVersion sign-in or local mode and the guided tour. Avatar
   setup requires a name for a new profile, which can be changed later. Habit setup
   previews the presets in checklist-style groups and lets players edit, delete,
   or add habits, pick illustrated icons, and create or delete groups. Deleting a
@@ -360,9 +360,13 @@ weekly chart receives current tasks and per-day checks from the legacy state own
   signing into an existing cloud profile opens it unchanged. Existing local
   profiles skip these new-user steps. Renaming a preset detaches its original
   advice and schedule; a renamed water habit is no longer checked by the water goal.
-- Google sign-in is optional and available in the main profile menu on the
-  hosted site or local HTTP server. At launch, signed-out users choose Google
-  sign-in or a local profile. Sign-in opens the account's existing cloud profile
+- Google and YouVersion sign-in are optional and available in the main profile
+  menu on the hosted site or local HTTP server. At launch, signed-out users
+  choose either sign-in provider or a local profile. Both use Supabase's existing
+  PKCE flow and return to the app's directory, including its GitHub Pages path.
+  YouVersion uses the configured `custom:youversion` OIDC provider; Supabase,
+  not the browser's YouVersion SDK, exchanges and validates the provider tokens.
+  Sign-in opens the account's existing cloud profile
   (or lets the user choose when there are several) without uploading an
   unrelated local profile. If the account has no cloud profiles, users can
   create one or continue locally. Existing local profiles are preserved, and a
@@ -428,6 +432,54 @@ on the card, with explicit retry; successful verses are not saved to profiles,
 backups, or local storage.
 Version validation uses Bible ID 111, not the internal abbreviation (`NIV11`),
 which differs from the displayed translation label (`NIV`).
+
+### YouVersion sign-in
+
+The sign-in UI uses the custom OIDC provider `custom:youversion` in Supabase.
+Its issuer is `https://api.youversion.com/auth/token` and its discovery URL is
+`https://api.youversion.com/.well-known/openid-configuration`. Register
+`https://dnnpakvhiipflpvmkymf.supabase.co/auth/v1/callback` as the callback in
+YouVersion's app settings. Configure provider credentials only in Supabase,
+never in the browser bundle. Keep issuer and nonce checks enabled.
+
+Live sign-in is currently blocked: YouVersion's discovery document advertises
+`https://login.youversion.com/auth/authorize`, which returns 404. Its
+[documented sign-in flow](https://developers.youversion.com/sign-in-apis) instead
+uses the API host and a state-only callback followed by a second callback to
+obtain the code. Correcting the discovery endpoint alone does not establish
+compatibility with Supabase's standard OAuth callback. Provider compatibility
+or a separately validated SDK-to-Supabase handoff is required before live login
+can be considered working. Authentication tests use mocked provider responses.
+
+Allow the app's local development URL (`http://127.0.0.1:8123/`) and hosted URL
+(`https://threehan.github.io/daily-walk/`) in Supabase's redirect URL settings.
+Both sign-in buttons use the same Supabase session, profile-selection logic,
+and sync. The existing public YouVersion content key is not used to create
+Supabase sessions. Direct-file usage remains local-only.
+
+Profiles belong to the Supabase user returned by sign-in. If the providers
+resolve to different Supabase accounts, their cloud profiles remain separate;
+the app does not merge accounts by email or overwrite unrelated local profiles.
+
+### Temporary SDK-only login test
+
+**Test YouVersion SDK login** is available at the startup account choice and
+in the profile menu on HTTP/HTTPS pages. It uses the existing browser App Key
+and YouVersion's SDK directly, independently of Supabase. For local testing,
+register `http://127.0.0.1:8123/?auth=youversion-sdk` as the callback in the
+YouVersion app settings. For GitHub Pages, use
+`https://threehan.github.io/daily-walk/?auth=youversion-sdk` instead.
+If only one callback is allowed, temporarily replacing the Supabase callback
+also prevents the Supabase YouVersion flow from using that registration.
+
+The SDK handles the state-only first callback, obtains the authorization code,
+and exchanges it for a separate YouVersion session. These marked callbacks are
+not processed as Supabase OAuth codes. The test requests only `openid profile
+email` and reports the SDK's returned profile for diagnostics; this is not a
+Supabase-verified identity and cannot access cloud profiles or initiate sync.
+The SDK persists its tokens and decoded profile in its own browser-storage
+keys. **Sign out of YouVersion SDK test** clears only that SDK session, not
+Supabase or local saves. Live login still requires user sign-in and consent.
 
 ## Supabase database foundation
 

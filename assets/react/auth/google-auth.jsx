@@ -1,14 +1,31 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createRoot } from "../shared/react-root.js";
 import { createPortal } from "react-dom";
 import { createClient } from "@supabase/supabase-js";
 import { linkProfile, newProfileId, storedProfileLink } from "./profile-link.js";
 import { connectCloudProfile, listCloudProfiles, readCloud, syncProfile } from "./profile-sync.js";
 import { AvatarSetup, HabitSetup } from "./onboarding.jsx";
+import { IconText } from "../shared/icon-text.jsx";
+import { isYouVersionSdkCallback, useYouVersionSdkLogin, YouVersionSdkLogin } from "./youversion-sdk-login.jsx";
 
 const projectUrl = "https://dnnpakvhiipflpvmkymf.supabase.co";
 const publishableKey = "sb_publishable_lSHa1JshQ3lKb4k7MFtEcw_Kigs8Yy8";
 const onboardingKey = "dailywalk_admin_max:onboarding:v1";
+const signInProviders = [
+  { id: "google", name: "Google" },
+  { id: "custom:youversion", name: "YouVersion" },
+];
+
+function SignInButtons({ disabled, onSignIn }) {
+  return signInProviders.map((provider) => (
+    <Fragment key={provider.id}>
+      <button type="button" className="ubtn" disabled={disabled}
+        onClick={() => onSignIn(provider)}>
+        Sign in with {provider.name}
+      </button>{" "}
+    </Fragment>
+  ));
+}
 
 function StartupPage({ children, step }) {
   const ref = useRef(null);
@@ -61,6 +78,8 @@ function GoogleAuth({ getLocalProfile, getSyncLocalProfile, getSyncTargets, repl
   const [customHabitGroups, setCustomHabitGroups] = useState([]);
   const [removedDefaultHabitGroups, setRemovedDefaultHabitGroups] = useState([]);
   const supported = window.location.protocol === "https:" || window.location.protocol === "http:";
+  const sdkLogin = useYouVersionSdkLogin(supported);
+  const isYouVersionAccount = session?.user.app_metadata?.provider === "custom:youversion";
 
   function updateOnboarding(step, nextAppearance = appearance, nextHabits = habits,
     nextGroups = customHabitGroups, nextRemovedGroups = removedDefaultHabitGroups, nextName = name) {
@@ -101,7 +120,7 @@ function GoogleAuth({ getLocalProfile, getSyncLocalProfile, getSyncTargets, repl
     }
 
     const supabase = createClient(projectUrl, publishableKey, {
-      auth: { flowType: "pkce" },
+      auth: { flowType: "pkce", detectSessionInUrl: !isYouVersionSdkCallback },
     });
     setClient(supabase);
     let active = true;
@@ -123,7 +142,7 @@ function GoogleAuth({ getLocalProfile, getSyncLocalProfile, getSyncTargets, repl
           setSession(data.session);
         }
       } catch (err) {
-        console.error("Could not initialize Google sign-in", err);
+        console.error("Could not initialize sign-in", err);
         if (active) setError("Could not initialize sign-in. Please reload and try again.");
       } finally {
         if (active) setBusy(false);
@@ -287,7 +306,7 @@ function GoogleAuth({ getLocalProfile, getSyncLocalProfile, getSyncTargets, repl
       return linkProfile(client, session, getLocalProfile);
     }
     prepareLink().then((name) => {
-      if (active) setLinkStatus(`Linked ${name} to this Google account.`);
+      if (active) setLinkStatus(`Linked ${name} to this cloud account.`);
     }).catch((err) => {
       console.error("Could not link profile", err);
       if (active) {
@@ -363,7 +382,7 @@ function GoogleAuth({ getLocalProfile, getSyncLocalProfile, getSyncTargets, repl
             if (id === targets[0]) {
               const profile = getSyncLocalProfile(id);
               setLinkError("");
-              setLinkStatus(`Linked ${profile.state.p.name || "Current profile"} to this Google account.`);
+              setLinkStatus(`Linked ${profile.state.p.name || "Current profile"} to this cloud account.`);
             }
           } catch (err) {
             if (!current()) return;
@@ -624,7 +643,7 @@ function GoogleAuth({ getLocalProfile, getSyncLocalProfile, getSyncTargets, repl
       await connectCloudProfile(client, session, getSyncLocalProfile, replaceLocalProfile, selectedCloud, current);
       setCloudProfiles(null);
       setLinkError("");
-      setLinkStatus("Linked the current profile to this Google account.");
+      setLinkStatus("Linked the current profile to this cloud account.");
       const result = await syncProfile(client, session, () => getSyncLocalProfile(local.id), replaceLocalProfile, backupCloudProfile, current);
       setSyncStatus(result.message || "");
       setBarSyncStatus("Profile checked ✓");
@@ -639,18 +658,18 @@ function GoogleAuth({ getLocalProfile, getSyncLocalProfile, getSyncTargets, repl
     }
   }
 
-  async function signIn() {
+  async function signIn(provider) {
     setBusy(true);
     setError("");
     try {
       const { error: signInError } = await client.auth.signInWithOAuth({
-        provider: "google",
+        provider: provider.id,
         options: { redirectTo: new URL(".", window.location.href).href },
       });
       if (signInError) throw signInError;
     } catch (err) {
-      console.error("Google sign-in failed", err);
-      setError("Could not start Google sign-in. Please try again.");
+      console.error(`${provider.name} sign-in failed`, err);
+      setError(`Could not start ${provider.name} sign-in. Please try again.`);
       setBusy(false);
     }
   }
@@ -691,9 +710,10 @@ function GoogleAuth({ getLocalProfile, getSyncLocalProfile, getSyncTargets, repl
         onBack={() => updateOnboarding("avatar")} onNext={() => updateOnboarding("choice")} />}
       {startup === "choice" && <>
         <p>Sign in to use your cloud profile, or continue with a profile on this device.</p>
-        {supported && <button type="button" className="ubtn" disabled={busy || !client} onClick={signIn}>Sign in with Google</button>}
+        {supported && <SignInButtons disabled={busy || !client} onSignIn={signIn} />}
         {!supported && <p className="auth-note">Sign-in requires the hosted site or local development server.</p>}
         <button type="button" className="ubtn sec" onClick={useLocalProfile}>Continue locally</button>
+        {supported && <YouVersionSdkLogin login={sdkLogin} />}
       </>}
       {(startup === "checking" || startup === "opening") && <p aria-live="polite">Checking your account and profiles…</p>}
       {startup === "profiles" && <>
@@ -708,7 +728,7 @@ function GoogleAuth({ getLocalProfile, getSyncLocalProfile, getSyncTargets, repl
         <button type="button" className="ubtn" disabled={!startupSelected} onClick={selectStartupProfile}>Open profile</button>
       </>}
       {startup === "empty" && <>
-        <p>This Google account has no cloud profiles yet.</p>
+        <p>This account has no cloud profiles yet.</p>
         <button type="button" className="ubtn" onClick={createCloudProfile}>Create cloud profile</button>
         <button type="button" className="ubtn sec" onClick={useLocalProfile}>Continue locally</button>
       </>}
@@ -730,26 +750,27 @@ function GoogleAuth({ getLocalProfile, getSyncLocalProfile, getSyncTargets, repl
     <div className="acct-box">
       <div className="acct-h google-account-heading">
         <span className="google-account-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
+          {isYouVersionAccount ? <IconText text="📖" icon={icon} iconTextParts={iconTextParts} />
+          : <svg viewBox="0 0 24 24">
             <path fill="#ea4335" d="M7 2h10v3H7zM4 5h4v3H4z" />
             <path fill="#fbbc05" d="M3 8h4v6H3z" />
             <path fill="#34a853" d="M4 14h4v3H4zM7 17h10v3H7z" />
             <path fill="#4285f4" d="M15 14h4v3h-4zM17 10h4v5h-4zM11 10h8v3h-8z" />
-          </svg>
+          </svg>}
         </span>
-        <b>Google account</b>
+        <b>{session ? isYouVersionAccount ? "YouVersion account" : "Google account" : "Cloud account"}</b>
       </div>
       {!supported ? (
         <p className="auth-note">Sign-in requires the hosted site or local development server.</p>
       ) : (
         <>
           <p className="auth-note" aria-live="polite">
-            {session ? "Signed in as " + (session.user.email || "Google user") : "Not signed in"}
+            {session ? "Signed in as " + (session.user.email || session.user.user_metadata?.name || "Cloud user") : "Not signed in"}
           </p>
-          <button type="button" className="ubtn" disabled={busy || !client}
-            onClick={session ? signOut : signIn}>
-            {session ? "Sign out" : "Sign in with Google"}
-          </button>{" "}
+          {session
+            ? <button type="button" className="ubtn" disabled={busy || !client}
+                onClick={signOut}>Sign out</button>
+            : <SignInButtons disabled={busy || !client} onSignIn={signIn} />}{" "}
           {session && <p className="auth-note" aria-live="polite">{linkStatus}</p>}
           {session && <>
             <button type="button" className="ubtn" disabled={syncBusy || busy || linkBusy || !!linkError || !linkStatus}
@@ -783,6 +804,7 @@ function GoogleAuth({ getLocalProfile, getSyncLocalProfile, getSyncTargets, repl
             </button>
           </>}
           {error && <p className="auth-error" role="alert">{error}</p>}
+          {startup === "ready" && <YouVersionSdkLogin login={sdkLogin} />}
         </>
       )}
     </div>

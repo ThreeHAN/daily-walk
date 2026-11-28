@@ -6,6 +6,10 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const site = "http://localhost:43999";
 const supabase = "https://dnnpakvhiipflpvmkymf.supabase.co";
+const signInProviders = [
+  { id: "google", name: "Google" },
+  { id: "custom:youversion", name: "YouVersion" },
+];
 
 async function serveApp(page, prefix = "/") {
   await page.route(`${supabase}/rest/v1/walk_profiles**`, (route) =>
@@ -37,7 +41,7 @@ function snapshotFor(save, owner) {
   };
 }
 
-test("Google sign-in is above Done on the main profile menu", async ({ page }) => {
+test("Google and YouVersion sign-in are above Done on the main profile menu", async ({ page }) => {
   await serveApp(page);
   await page.goto(site);
   await continueLocally(page);
@@ -46,6 +50,7 @@ test("Google sign-in is above Done on the main profile menu", async ({ page }) =
   await expect(page.locator("#google-auth .google-account-icon[aria-hidden='true'] svg")).toBeVisible();
   await expect(page.locator("#google-auth + #pdone")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in with YouVersion" })).toBeVisible();
   await page.locator("#go-info").evaluate((button) => button.click());
   await expect(page.locator("#google-auth")).toBeHidden();
   await expect(page.locator("#v-info #ulist")).toBeVisible();
@@ -53,7 +58,8 @@ test("Google sign-in is above Done on the main profile menu", async ({ page }) =
   await expect(page.locator("#google-auth")).toBeVisible();
 });
 
-test("Google sign-in and sign-out preserve an existing local profile", async ({ page }) => {
+for (const provider of signInProviders) {
+test(`${provider.name} sign-in and sign-out preserve an existing local profile`, async ({ page }) => {
   await serveApp(page);
   let authorization;
   const saves = [];
@@ -72,7 +78,7 @@ test("Google sign-in and sign-out preserve an existing local profile", async ({ 
     const url = new URL(route.request().url());
     if (url.pathname.endsWith("/authorize")) {
       authorization = url;
-      await route.fulfill({ body: "Google authorization" });
+      await route.fulfill({ body: `${provider.name} authorization` });
     } else if (url.pathname.endsWith("/token")) {
       expect(url.searchParams.get("grant_type")).toBe("pkce");
       await route.fulfill({ headers: { "Access-Control-Allow-Origin": "*" }, json: {
@@ -80,7 +86,7 @@ test("Google sign-in and sign-out preserve an existing local profile", async ({ 
         refresh_token: "test-refresh-token",
         token_type: "bearer",
         expires_in: 3600,
-        user: { id: "test-user", email: "walker@example.com", app_metadata: {}, user_metadata: {}, aud: "authenticated", created_at: "2026-01-01T00:00:00Z" },
+        user: { id: "test-user", email: "walker@example.com", app_metadata: { provider: provider.id }, user_metadata: {}, aud: "authenticated", created_at: "2026-01-01T00:00:00Z" },
       } });
     } else if (url.pathname.endsWith("/logout")) {
       await route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": "*" } });
@@ -105,20 +111,21 @@ test("Google sign-in and sign-out preserve an existing local profile", async ({ 
   });
   const profileId = await page.evaluate(() => CUR_UID);
   await openAccounts(page);
-  const signIn = page.getByRole("button", { name: "Sign in with Google" });
+  const signIn = page.getByRole("button", { name: `Sign in with ${provider.name}` });
   await expect(signIn).toBeEnabled();
   await signIn.evaluate((element) => element.click());
   await expect(page).toHaveURL(/\/auth\/v1\/authorize/);
   await page.goto(`${site}/?code=test-code`);
   await page.getByRole("button", { name: "Create cloud profile" }).click();
   await expect(page.locator("#google-auth")).toContainText("Signed in as walker@example.com");
+  await expect(page.locator("#google-auth .acct-h")).toContainText(`${provider.name} account`);
   await expect(page.locator("#google-auth")).toContainText("Linked Player 1");
   expect(saves).toHaveLength(1);
   expect(saves[0]).toMatchObject({
     expected_modified_at: 0,
     state: { p: { name: "Player 1" }, xp: 0 },
   });
-  expect(authorization.searchParams.get("provider")).toBe("google");
+  expect(authorization.searchParams.get("provider")).toBe(provider.id);
   expect(authorization.searchParams.get("redirect_to")).toBe(`${site}/`);
   expect(authorization.searchParams.get("code_challenge")).toBeTruthy();
   expect(await page.evaluate((id) => ({ name: readStoredProfile(id).p.name, xp: readStoredProfile(id).xp }), profileId))
@@ -133,6 +140,7 @@ test("Google sign-in and sign-out preserve an existing local profile", async ({ 
   expect(await page.evaluate((id) => ({ name: readStoredProfile(id).p.name, xp: readStoredProfile(id).xp }), profileId))
     .toEqual({ name: "Local Walker", xp: 123 });
 });
+}
 
 function storedSession(userId) {
   return {
@@ -362,7 +370,8 @@ test("a missing linked cloud profile is reported without replacing local progres
   expect(await page.evaluate(() => S.p.name)).toBe("Player 1");
 });
 
-test("Google sign-in redirects back to the GitHub Pages app path", async ({ page }) => {
+for (const provider of signInProviders) {
+test(`${provider.name} sign-in redirects back to the GitHub Pages app path`, async ({ page }) => {
   await serveApp(page, "/daily-walk/");
   let redirectTo;
   await page.route(`${supabase}/auth/v1/authorize**`, async (route) => {
@@ -372,11 +381,34 @@ test("Google sign-in redirects back to the GitHub Pages app path", async ({ page
   await page.goto(`${site}/daily-walk/`);
   await continueLocally(page);
   await openAccounts(page);
-  const signIn = page.getByRole("button", { name: "Sign in with Google" });
+  const signIn = page.getByRole("button", { name: `Sign in with ${provider.name}` });
   await expect(signIn).toBeEnabled();
   await signIn.evaluate((element) => element.click());
   await expect(page).toHaveURL(/\/auth\/v1\/authorize/);
   expect(redirectTo).toBe(`${site}/daily-walk/`);
+});
+}
+
+test("YouVersion is available at startup and sign-in failures preserve local profiles", async ({ page }) => {
+  await serveApp(page);
+  await page.goto(site);
+  await continueLocally(page);
+  await page.reload();
+  await reachStartupChoice(page);
+  const before = await page.evaluate(() => ({ id: CUR_UID, state: readStoredProfile(CUR_UID) }));
+  await page.evaluate(() => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.endsWith("-code-verifier")) throw new Error("PKCE storage blocked");
+      return setItem.call(this, key, value);
+    };
+  });
+  const startup = page.getByRole("main", { name: "Welcome to Daily Walk" });
+  await startup.getByRole("button", { name: "Sign in with YouVersion" }).click();
+  await expect(startup.getByRole("alert")).toHaveText("Could not start YouVersion sign-in. Please try again.");
+  await expect(startup.getByRole("button", { name: "Sign in with Google" })).toBeEnabled();
+  await expect(startup.getByRole("button", { name: "Continue locally" })).toBeEnabled();
+  expect(await page.evaluate(() => ({ id: CUR_UID, state: readStoredProfile(CUR_UID) }))).toEqual(before);
 });
 
 test("OAuth callback errors are visible without changing local profiles", async ({ page }) => {
@@ -389,6 +421,166 @@ test("OAuth callback errors are visible without changing local profiles", async 
   expect(await page.evaluate(() => USERS.length)).toBeGreaterThan(0);
 });
 
+for (const prefix of ["/", "/daily-walk/"]) {
+test(`SDK-only YouVersion login handles both callbacks without Supabase at ${prefix}`, async ({ page }) => {
+  await serveApp(page, prefix);
+  await page.route("https://api.youversion.com/v1/**", (route) => route.fulfill({ status: 503 }));
+  await page.addInitScript(() => { window.DailyWalkYouVersionAppKey = "sdk-test-app-key"; });
+  const supabaseRequests = [];
+  await page.route(`${supabase}/auth/v1/**`, async (route) => {
+    supabaseRequests.push(route.request().url());
+    await route.fulfill({ status: 400, json: { error: "Unexpected Supabase auth request" } });
+  });
+  let authorization;
+  let tokenExchanges = 0;
+  await page.route("https://api.youversion.com/auth/**", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith("/authorize")) {
+      authorization = url;
+      await route.fulfill({ body: "SDK authorization" });
+    } else if (url.pathname.endsWith("/callback")) {
+      expect([...url.searchParams.keys()]).toEqual(["auth", "state"]);
+      expect(url.searchParams.get("auth")).toBe("youversion-sdk");
+      expect(url.searchParams.get("state")).toBe(authorization.searchParams.get("state"));
+      const callback = new URL(authorization.searchParams.get("redirect_uri"));
+      callback.searchParams.set("state", url.searchParams.get("state"));
+      callback.searchParams.set("code", "sdk-test-code");
+      // Redirect-chain requests bypass routing; start a navigation to the mocked app.
+      await route.fulfill({ contentType: "text/html",
+        body: `<script>location.href=${JSON.stringify(callback.href)}</script>` });
+    } else if (url.pathname.endsWith("/token")) {
+      tokenExchanges++;
+      const body = new URLSearchParams(route.request().postData());
+      expect(body.get("code")).toBe("sdk-test-code");
+      expect(body.get("redirect_uri")).toBe(`${site}${prefix}?auth=youversion-sdk`);
+      expect(body.get("client_id")).toBe("sdk-test-app-key");
+      const challenge = require("node:crypto").createHash("sha256")
+        .update(body.get("code_verifier")).digest("base64url");
+      expect(challenge).toBe(authorization.searchParams.get("code_challenge"));
+      const claims = Buffer.from(JSON.stringify({ sub: "sdk-user", name: "SDK Walker" })).toString("base64url");
+      await route.fulfill({ headers: { "Access-Control-Allow-Origin": "*" }, json: {
+        access_token: "sdk-access-token", refresh_token: "sdk-refresh-token",
+        id_token: `header.${claims}.signature`, expires_in: 3600,
+        scope: "openid profile email", token_type: "Bearer",
+      } });
+    } else {
+      throw new Error(`Unexpected SDK endpoint: ${url.pathname}`);
+    }
+  });
+  await page.goto(`${site}${prefix}`);
+  await continueLocally(page);
+  await page.evaluate(() => {
+    S.p.name = "Local Walker";
+    S.xp = 123;
+    S.jr["2025-01-02"] = "Local journal";
+    save();
+  });
+  const before = await page.evaluate(() => ({ id: CUR_UID, ids: USERS.map((user) => user.id),
+    name: S.p.name, xp: S.xp, journal: S.jr }));
+  await openAccounts(page);
+  await page.getByRole("button", { name: "Test YouVersion SDK login" }).click();
+  await expect(page).toHaveURL(/api\.youversion\.com\/auth\/authorize/);
+  expect(authorization.searchParams.get("scope").split(" ").sort()).toEqual(["email", "openid", "profile"]);
+  expect(authorization.searchParams.get("nonce")).toBeTruthy();
+  expect(authorization.searchParams.get("code_challenge_method")).toBe("S256");
+  const firstCallback = new URL(authorization.searchParams.get("redirect_uri"));
+  firstCallback.searchParams.set("state", authorization.searchParams.get("state"));
+  await page.goto(firstCallback.href);
+  await expect(page).toHaveURL(`${site}${prefix}`);
+  const startup = page.getByRole("main", { name: "Welcome to Daily Walk" });
+  await expect(startup.getByRole("status")).toContainText("SDK reports sign-in as SDK Walker");
+  await expect(startup).toContainText("does not sign in to Supabase or sync profiles");
+  await continueLocally(page);
+  await openAccounts(page);
+  await expect(page.locator("#google-auth")).toContainText("Not signed in");
+  expect(tokenExchanges).toBe(1);
+  expect(supabaseRequests).toEqual([]);
+  expect(await page.evaluate(() => ({ id: CUR_UID, ids: USERS.map((user) => user.id),
+    name: S.p.name, xp: S.xp, journal: S.jr }))).toEqual(before);
+  await page.reload();
+  await continueLocally(page);
+  await openAccounts(page);
+  await expect(page.locator(".youversion-sdk-test")).toContainText("SDK Walker");
+  const tokenKeys = await page.evaluate(() => Object.entries(localStorage)
+    .filter(([, value]) => ["sdk-access-token", "sdk-refresh-token"].includes(value))
+    .map(([key]) => key));
+  expect(tokenKeys).toHaveLength(2);
+  await page.getByRole("button", { name: "Sign out of YouVersion SDK test" }).click();
+  await expect(page.getByRole("button", { name: "Test YouVersion SDK login" })).toBeEnabled();
+  expect(await page.evaluate((keys) => keys.map((key) => localStorage.getItem(key)), tokenKeys)).toEqual([null, null]);
+  expect(await page.evaluate(() => ({ id: CUR_UID, name: S.p.name, xp: S.xp })))
+    .toEqual({ id: before.id, name: before.name, xp: before.xp });
+});
+}
+
+test("SDK callback state mismatch is visible and never exchanged with either provider", async ({ page }) => {
+  await serveApp(page);
+  await page.route("https://api.youversion.com/v1/**", (route) => route.fulfill({ status: 503 }));
+  await page.addInitScript(() => {
+    window.DailyWalkYouVersionAppKey = "sdk-test-app-key";
+    localStorage.setItem("youversion-auth-state", "expected-state");
+  });
+  const tokenRequests = [];
+  await page.route(/\/auth\/(?:v1\/)?token/, async (route) => {
+    tokenRequests.push(route.request().url());
+    await route.fulfill({ status: 400 });
+  });
+  await page.goto(`${site}/?auth=youversion-sdk&state=wrong-state&code=wrong-code`);
+  await reachStartupChoice(page);
+  const startup = page.getByRole("main", { name: "Welcome to Daily Walk" });
+  await expect(startup.locator(".youversion-sdk-test [role=alert]")).toHaveText("YouVersion SDK login failed. Please try again.");
+  await expect(startup.getByRole("button", { name: "Test YouVersion SDK login" })).toBeEnabled();
+  await expect(page).toHaveURL(`${site}/`);
+  expect(tokenRequests).toEqual([]);
+  await continueLocally(page);
+  expect(await page.evaluate(() => USERS.length)).toBe(1);
+});
+
+test("SDK login without an App Key reports configuration error and stays local", async ({ page }) => {
+  await serveApp(page);
+  await page.addInitScript(() => { window.DailyWalkYouVersionAppKey = ""; });
+  await page.goto(site);
+  await reachStartupChoice(page);
+  const startup = page.getByRole("main", { name: "Welcome to Daily Walk" });
+  await startup.getByRole("button", { name: "Test YouVersion SDK login" }).click();
+  await expect(startup.locator(".youversion-sdk-test [role=alert]"))
+    .toHaveText("Configure the YouVersion App Key before testing SDK login.");
+  await expect(startup.getByRole("button", { name: "Test YouVersion SDK login" })).toBeEnabled();
+  await expect(page).toHaveURL(`${site}/`);
+});
+
+test("failed SDK token exchange stays separate from Supabase and hides response details", async ({ page }) => {
+  await serveApp(page);
+  await page.route("https://api.youversion.com/v1/**", (route) => route.fulfill({ status: 503 }));
+  await page.addInitScript(() => {
+    window.DailyWalkYouVersionAppKey = "sdk-test-app-key";
+    localStorage.setItem("youversion-auth-state", "expected-state");
+    localStorage.setItem("youversion-auth-code-verifier", "test-code-verifier");
+    localStorage.setItem("youversion-auth-redirect-uri", location.origin + "/?auth=youversion-sdk");
+  });
+  const messages = [];
+  page.on("console", (message) => messages.push(message.text()));
+  const supabaseRequests = [];
+  await page.route(`${supabase}/auth/v1/**`, async (route) => {
+    supabaseRequests.push(route.request().url());
+    await route.fulfill({ status: 400 });
+  });
+  let exchanges = 0;
+  await page.route("https://api.youversion.com/auth/token", async (route) => {
+    exchanges++;
+    await route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" },
+      json: { access_token: "private-test-response", expires_in: "invalid" } });
+  });
+  await page.goto(`${site}/?auth=youversion-sdk&state=expected-state&code=failed-code`);
+  await reachStartupChoice(page);
+  await expect(page.locator(".startup-page .youversion-sdk-test [role=alert]"))
+    .toHaveText("YouVersion SDK login failed. Please try again.");
+  await expect(page).toHaveURL(`${site}/`);
+  expect(exchanges).toBe(1);
+  expect(supabaseRequests).toEqual([]);
+  expect(messages.join("\n")).not.toContain("private-test-response");
+});
+
 test("direct file usage keeps profiles available without offering sign-in", async ({ page }) => {
   await page.goto(pathToFileURL(path.join(root, "index.html")).href);
   await reachStartupChoice(page);
@@ -397,6 +589,8 @@ test("direct file usage keeps profiles available without offering sign-in", asyn
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(startup).toContainText("Sign-in requires the hosted site or local development server");
   await expect(startup.getByRole("button", { name: "Sign in with Google" })).toHaveCount(0);
+  await expect(startup.getByRole("button", { name: "Sign in with YouVersion" })).toHaveCount(0);
+  await expect(startup.getByRole("button", { name: "Test YouVersion SDK login" })).toHaveCount(0);
   await continueLocally(page);
   await openAccounts(page);
   await expect(page.locator("#google-auth")).toContainText("Sign-in requires the hosted site or local development server");
