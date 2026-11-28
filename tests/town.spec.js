@@ -45,6 +45,7 @@ test("React World status preserves progress and restarts animated counters safel
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
+  await page.addInitScript(() => { window.DailyWalkYouVersionAppKey = ""; });
   await page.clock.install({ time: new Date(2026, 0, 1, 12) });
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
   await continueLocally(page);
