@@ -165,9 +165,19 @@ The React bottom navigation renders its selected page and icons while
 Navigation buttons stay mounted across page changes so the guided tour can
 retain its target and temporary highlight.
 
-The React daily verse card receives the selected verse and click action from
-town logic; opening a town refreshes the verse, and clicking it still prompts
-the current traveler to speak.
+The React daily verse card uses the YouVersion JavaScript SDK and TanStack Query
+to retrieve the daily selection and its NIV text, with current version attribution.
+Successful requests are cached in memory per local calendar date; opening a town
+refreshes the date. Town logic reads the same query cache for traveler speech.
+Loading, missing configuration, or API failures show a clearly labeled local
+verse instead; failures offer a Retry button. Clicking or keyboard-activating
+the card opens its passage through a Bible.com link in the YouVersion Bible app
+when the device supports app links, or on the website otherwise. Website links
+open in a new tab so Daily Walk stays open. API verses link to NIV; local
+fallback verses link to their matching KJV passages. The traveler's automatic
+daily verse greeting is unchanged. Verse retrieval does not modify profile storage.
+The source/fallback notice and copyright attribution appear in a smaller,
+muted footer at the end of the World page, below its progression cards.
 The World status and its animated counters share a React root, with the counters
 rendered into their existing location via a portal. Town logic supplies the
 current town, progress, and counts when the World page opens.
@@ -231,7 +241,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 | World status and counters                      | [`town-status.jsx`](assets/react/world/town-status.jsx), [`town-scene.js`](assets/js/features/town-scene.js) |
 | Town buildings, scenery, and cast               | [`town-scene.jsx`](assets/react/world/town-scene.jsx), [`town-scene.js`](assets/js/features/town-scene.js), [`town-birds.jsx`](assets/react/world/town-birds.jsx) |
 | Town walkers, pets, sleep, and interactions    | [`town.js`](assets/js/features/town.js), [`buddy-details.jsx`](assets/react/world/buddy-details.jsx), [`buddy-stats.jsx`](assets/react/world/buddy-stats.jsx) |
-| Daily verse card                                | [`daily-verse.jsx`](assets/react/world/daily-verse.jsx), [`town.js`](assets/js/features/town.js), [`town-scene.js`](assets/js/features/town-scene.js) |
+| Daily verse card                                | [`daily-verse.jsx`](assets/react/world/daily-verse.jsx), [`daily-verse-query.js`](assets/react/world/daily-verse-query.js), [`town.js`](assets/js/features/town.js), [`town-scene.js`](assets/js/features/town-scene.js) |
 | World map and travel                            | [`globe.jsx`](assets/react/world/globe.jsx), [`world-town-list.jsx`](assets/react/world/world-town-list.jsx), [`travel-landscape.jsx`](assets/react/world/travel-landscape.jsx), [`world-map.js`](assets/js/features/world-map.js) |
 | People met, pet definitions, and unlocks        | [`people-index.jsx`](assets/react/world/people-index.jsx), [`town.js`](assets/js/features/town.js), [`buddy-render.js`](assets/js/features/buddy-render.js), [`pets.js`](assets/js/features/pets.js), [`collection.js`](assets/js/features/collection.js) |
 | Shared icon artwork and rendering               | [`icon-art.js`](assets/js/ui/icon-art.js), [`icons.js`](assets/js/ui/icons.js)                                                             |
@@ -387,6 +397,37 @@ weekly chart receives current tasks and per-day checks from the legacy state own
   button before continuing; habit creation is covered in setup rather than
   repeated in the tour. Completion is stored per profile; users can
   skip or reopen it from their profile.
+
+## YouVersion verse of the day
+
+Register an application at <https://platform.youversion.com> and accept the
+license covering NIV (Bible version 111). Configure your browser App Key in
+the ignored `.env.local` file:
+
+```dotenv
+VITE_YOUVERSION_APP_KEY=YOUR_APP_KEY
+```
+
+Restart `npm run dev`, or run `npm run build:react` for direct-file usage.
+Vite embeds this value in the browser bundle: it is visible to site visitors.
+Only use a YouVersion App Key intended for browser clients, never a secret or
+service credential. Do not commit a configured generated bundle or the key.
+The checked-in bundle remains unconfigured and shows the local fallback.
+
+For GitHub Pages, set the repository Actions secret `YOUVERSION_APP_KEY`.
+The deployment workflow tests the unconfigured bundle, then rebuilds the
+published bundle with this value. Without the setting, the site still works
+with a labeled local verse. A configured browser must be online and able to
+reach YouVersion; direct-file usage also depends on YouVersion allowing that
+browser origin. No sign-in is needed to retrieve verses.
+
+The app requests the daily passage for the browser's local day of year, including
+leap years, then plain-text NIV content and version metadata. It never displays
+API text without its copyright attribution. API failures are logged and shown
+on the card, with explicit retry; successful verses are not saved to profiles,
+backups, or local storage.
+Version validation uses Bible ID 111, not the internal abbreviation (`NIV11`),
+which differs from the displayed translation label (`NIV`).
 
 ## Supabase database foundation
 

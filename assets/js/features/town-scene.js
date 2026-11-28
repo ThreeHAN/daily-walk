@@ -327,8 +327,11 @@ function townCast() {
   });
   return out;
 }
-const vOfDay = () =>
-  VERSES[[...today()].reduce((a, c) => a + c.charCodeAt(0), 0) % VERSES.length];
+const localVOfDay = () => {
+  const verse = VERSES[[...today()].reduce((a, c) => a + c.charCodeAt(0), 0) % VERSES.length];
+  return { ...verse, href: "https://www.bible.com/bible/1/" + verse.passageId + ".KJV" };
+};
+const vOfDay = () => DailyWalkReact.getDailyVerse(today(), localVOfDay());
 const TW = {
   on: false,
   ws: [],

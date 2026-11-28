@@ -1,59 +1,73 @@
 const VERSES = [
   {
     r: "1 Corinthians 10:31",
+    passageId: "1CO.10.31",
     t: "Whether therefore ye eat, or drink, or whatsoever ye do, do all to the glory of God.",
   },
   {
     r: "Colossians 3:23",
+    passageId: "COL.3.23",
     t: "And whatsoever ye do, do it heartily, as to the Lord, and not unto men;",
   },
   {
     r: "Philippians 4:13",
+    passageId: "PHP.4.13",
     t: "I can do all things through Christ which strengtheneth me.",
   },
   {
     r: "Proverbs 3:5",
+    passageId: "PRO.3.5",
     t: "Trust in the LORD with all thine heart; and lean not unto thine own understanding.",
   },
   {
     r: "Joshua 1:9",
+    passageId: "JOS.1.9",
     t: "Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.",
   },
   {
     r: "Psalm 46:1",
+    passageId: "PSA.46.1",
     t: "God is our refuge and strength, a very present help in trouble.",
   },
   {
     r: "Isaiah 40:31",
+    passageId: "ISA.40.31",
     t: "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",
   },
   {
     r: "Galatians 6:9",
+    passageId: "GAL.6.9",
     t: "And let us not be weary in well doing: for in due season we shall reap, if we faint not.",
   },
-  { r: "Psalm 23:1", t: "The LORD is my shepherd; I shall not want." },
+  { r: "Psalm 23:1", passageId: "PSA.23.1", t: "The LORD is my shepherd; I shall not want." },
   {
     r: "Matthew 5:16",
+    passageId: "MAT.5.16",
     t: "Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.",
   },
   {
     r: "Psalm 118:24",
+    passageId: "PSA.118.24",
     t: "This is the day which the LORD hath made; we will rejoice and be glad in it.",
   },
   {
     r: "Jeremiah 29:11",
+    passageId: "JER.29.11",
     t: "For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.",
   },
   {
     r: "Matthew 11:28",
+    passageId: "MAT.11.28",
     t: "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
   },
   {
     r: "Proverbs 16:3",
+    passageId: "PRO.16.3",
     t: "Commit thy works unto the LORD, and thy thoughts shall be established.",
   },
   {
     r: "Psalm 119:105",
+    passageId: "PSA.119.105",
     t: "Thy word is a lamp unto my feet, and a light unto my path.",
   },
 ];

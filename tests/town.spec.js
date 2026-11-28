@@ -141,18 +141,20 @@ test("React buddy modal shells open and dismiss through controls and backdrop", 
   await expect(page.locator("#bm")).not.toHaveClass(/show/);
 });
 
-test("the React daily verse refreshes with the date and prompts the traveler", async ({ page }) => {
+test("the React local daily verse refreshes with the date and opens its Bible passage", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
+  await page.addInitScript(() => { window.DailyWalkYouVersionAppKey = ""; });
+  await page.context().route("https://www.bible.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<title>YouVersion test</title>" }));
   await page.clock.setFixedTime(new Date(2026, 0, 1, 12));
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
   await continueLocally(page);
   await expect(page.locator("#daily-verse")).toHaveAttribute("data-react-root", "");
   await page.evaluate(() => {
-    document.getElementById("vcard").click();
     S.vday = today();
     go("t");
     townStop();
@@ -160,18 +162,14 @@ test("the React daily verse refreshes with the date and prompts the traveler", a
   const verse = await page.evaluate(() => vOfDay());
   await expect(page.locator("#vtx")).toHaveText(`“${verse.t}”`);
   await expect(page.locator("#vref")).toHaveText(`— ${verse.r}`);
+  await expect(page.locator("#verse-source")).toHaveText("YouVersion not configured · Showing a local verse");
   await expect(page.locator("#vcard .vh svg")).toHaveCount(1);
+  await expect(page.locator("#vcard")).toHaveAttribute("href", verse.href);
+  const opened = page.waitForEvent("popup");
   await page.locator("#vcard").click();
-  const speech = await page.evaluate(() => ({
-    text: TW.ws[0].say.textContent,
-    showing: TW.ws[0].say._on,
-    talking: TW.ws[0].talking,
-    paused: TW.ws[0].pause,
-  }));
-  expect(speech.text).toContain(`“${verse.t}” ${verse.r}`);
-  expect(speech.showing).toBe(true);
-  expect(speech.talking).toBe(true);
-  expect(speech.paused).toBeGreaterThan(0);
+  const biblePage = await opened;
+  await expect(biblePage).toHaveURL(verse.href);
+  await biblePage.close();
 
   await page.clock.setFixedTime(new Date(2026, 0, 2, 12));
   await page.evaluate(() => {
@@ -184,10 +182,157 @@ test("the React daily verse refreshes with the date and prompts the traveler", a
   expect(nextVerse).not.toEqual(verse);
   await expect(page.locator("#vtx")).toHaveText(`“${nextVerse.t}”`);
   await expect(page.locator("#vref")).toHaveText(`— ${nextVerse.r}`);
+  await expect(page.locator("#vcard")).toHaveAttribute("href", nextVerse.href);
   await page.locator("#vcard").focus();
+  const keyboardOpened = page.waitForEvent("popup");
   await page.keyboard.press("Enter");
-  expect(await page.evaluate(() => TW.ws[0].say.textContent)).toContain(`“${nextVerse.t}” ${nextVerse.r}`);
+  const nextBiblePage = await keyboardOpened;
+  await expect(nextBiblePage).toHaveURL(nextVerse.href);
+  await nextBiblePage.close();
   expect(errors).toEqual([]);
+});
+
+async function mockYouVersion(page, options = {}) {
+  await page.addInitScript(() => {
+    window.DailyWalkYouVersionAppKey = "test-browser-app-key";
+  });
+  const requests = [];
+  await page.route("https://api.youversion.com/**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    requests.push({ path: url.pathname, format: url.searchParams.get("format"),
+      key: request.headers()["x-yvp-app-key"] });
+    if (options.fail?.()) {
+      await route.fulfill({ status: 403, json: { message: "Not licensed" } });
+    } else if (url.pathname.includes("verse-of-the-days")) {
+      const day = Number(url.pathname.split("/").pop());
+      await route.fulfill({ json: { day, passage_id: day % 2 ? "JHN.3.16" : "PSA.23.1" } });
+    } else if (url.pathname.includes("/passages/")) {
+      const id = url.pathname.split("/").pop();
+      await route.fulfill({ json: { id, content: `Test passage ${id}`,
+        reference: id === "JHN.3.16" ? "John 3:16" : "Psalm 23:1" } });
+    } else {
+      await route.fulfill({ json: {
+        id: options.versionId ?? 111, abbreviation: "NIV11", localized_abbreviation: "NIV",
+        title: "New International Version", localized_title: "New International Version",
+        language_tag: "en", books: ["JHN", "PSA"],
+        youversion_deep_link: "https://www.bible.com/versions/111",
+        copyright: options.noAttribution ? "" : "Test NIV attribution",
+      } });
+    }
+  });
+  return requests;
+}
+
+test("YouVersion NIV links to the app and caches by local date for automatic traveler speech", async ({ page }) => {
+  const requests = await mockYouVersion(page);
+  await page.context().route("https://www.bible.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<title>YouVersion test</title>" }));
+  await page.clock.setFixedTime(new Date(2028, 1, 29, 12));
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.evaluate(() => { S.vday = today(); go("t"); townStop(); });
+  await expect(page.locator("#vtx")).toHaveText("“Test passage PSA.23.1”");
+  await expect(page.locator("#vref")).toHaveText("— Psalm 23:1 (NIV)");
+  await expect(page.locator("#verse-attribution")).toHaveText("Test NIV attribution");
+  await expect(page.locator("#verse-source")).toHaveText("From YouVersion");
+  expect(requests.map((r) => r.path)).toContain("/v1/verse-of-the-days/60");
+  expect(requests.every((r) => r.key === "test-browser-app-key")).toBe(true);
+  expect(requests.find((r) => r.path.includes("/passages/")).format).toBe("text");
+  await expect(page.locator("#vcard")).toHaveAttribute("href", "https://www.bible.com/bible/111/PSA.23.1.NIV");
+  const opened = page.waitForEvent("popup");
+  await page.locator("#vcard").click();
+  const biblePage = await opened;
+  await expect(biblePage).toHaveURL("https://www.bible.com/bible/111/PSA.23.1.NIV");
+  await biblePage.close();
+  await page.evaluate(() => { S.vday = ""; go("h"); go("t"); });
+  await expect.poll(() => page.evaluate(() => TW.ws[0].say.textContent))
+    .toContain("Test passage PSA.23.1");
+  await page.evaluate(() => townStop());
+  const count = requests.length;
+  await page.evaluate(() => { go("h"); go("t"); townStop(); });
+  await expect(page.locator("#vtx")).toHaveText("“Test passage PSA.23.1”");
+  expect(requests).toHaveLength(count);
+
+  await page.clock.setFixedTime(new Date(2028, 2, 1, 12));
+  await page.evaluate(() => { S.vday = today(); go("h"); go("t"); townStop(); });
+  await expect(page.locator("#vtx")).toHaveText("“Test passage JHN.3.16”");
+  expect(requests.map((r) => r.path)).toContain("/v1/verse-of-the-days/61");
+  await expect(page.locator("#vcard")).toHaveAttribute("href", "https://www.bible.com/bible/111/JHN.3.16.NIV");
+  await page.locator("#vcard").focus();
+  const keyboardOpened = page.waitForEvent("popup");
+  await page.keyboard.press("Enter");
+  const nextBiblePage = await keyboardOpened;
+  await expect(nextBiblePage).toHaveURL("https://www.bible.com/bible/111/JHN.3.16.NIV");
+  await nextBiblePage.close();
+});
+
+test("YouVersion errors show the local fallback and can be retried", async ({ page }) => {
+  let failed = true;
+  await mockYouVersion(page, { fail: () => failed });
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.evaluate(() => { S.vday = today(); go("t"); townStop(); });
+  await expect(page.locator("#verse-source")).toHaveText("YouVersion unavailable · Showing a local verse");
+  const fallback = await page.evaluate(() => localVOfDay());
+  await expect(page.locator("#vtx")).toHaveText(`“${fallback.t}”`);
+  await expect(page.locator("#verse-attribution")).toHaveCount(0);
+  failed = false;
+  await page.getByRole("button", { name: "Retry YouVersion" }).click();
+  await expect(page.locator("#verse-source")).toHaveText("From YouVersion");
+  await expect(page.locator("#verse-attribution")).toHaveText("Test NIV attribution");
+  await expect(page.getByRole("button", { name: "Retry YouVersion" })).toHaveCount(0);
+});
+
+test("YouVersion notices use a smaller footer below World content on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockYouVersion(page);
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.evaluate(() => {
+    S.nb.xp[S.nb.cur] = MAXAT;
+    S.vday = today();
+    go("t");
+    townStop();
+  });
+  const footer = page.locator("#verse-notices");
+  await expect(footer.locator("#verse-source")).toHaveText("From YouVersion");
+  await expect(footer.locator("#verse-attribution")).toHaveText("Test NIV attribution");
+  await expect(page.locator("#daily-verse #verse-source")).toHaveCount(0);
+  await footer.scrollIntoViewIfNeeded();
+  const layout = await page.evaluate(() => {
+    const footer = document.getElementById("verse-notices");
+    return {
+      footerFont: parseFloat(getComputedStyle(footer).fontSize),
+      verseFont: parseFloat(getComputedStyle(document.getElementById("vtx")).fontSize),
+      footerTop: footer.getBoundingClientRect().top,
+      footerBottom: footer.getBoundingClientRect().bottom,
+      progressBottom: document.getElementById("ncard").getBoundingClientRect().bottom,
+      navTop: document.getElementById("nav").getBoundingClientRect().top,
+    };
+  });
+  expect(layout.footerFont).toBeLessThan(layout.verseFont);
+  expect(layout.footerTop).toBeGreaterThan(layout.progressBottom);
+  expect(layout.footerBottom).toBeLessThanOrEqual(layout.navTop);
+});
+
+test("YouVersion text is not displayed without copyright attribution", async ({ page }) => {
+  await mockYouVersion(page, { noAttribution: true });
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.evaluate(() => { S.vday = today(); go("t"); townStop(); });
+  await expect(page.locator("#verse-source")).toHaveText("YouVersion unavailable · Showing a local verse");
+  await expect(page.locator("#vtx")).not.toContainText("Test passage");
+});
+
+test("YouVersion text is not displayed with another Bible version's attribution", async ({ page }) => {
+  await mockYouVersion(page, { versionId: 112 });
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.evaluate(() => { S.vday = today(); go("t"); townStop(); });
+  await expect(page.locator("#verse-source")).toHaveText("YouVersion unavailable · Showing a local verse");
+  await expect(page.locator("#vtx")).not.toContainText("Test passage");
+  await expect(page.locator("#verse-attribution")).toHaveCount(0);
 });
 
 test("town walkers alternate their steps and respect reduced motion", async ({ page }) => {

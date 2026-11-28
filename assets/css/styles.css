@@ -2505,6 +2505,7 @@ main {
 .vcard {
   display: block;
   width: 100%;
+  text-decoration: none;
   text-align: left;
   background: var(--card);
   border: 1px solid var(--line);
@@ -2530,6 +2531,24 @@ main {
 .vcard b {
   font-size: 13px;
   color: var(--mute);
+}
+
+.verse-notices {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.verse-notices p {
+  margin: 0;
+}
+
+.verse-notices p + p {
+  margin-top: 6px;
 }
 
 .gcard {

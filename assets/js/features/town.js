@@ -390,11 +390,14 @@ function townOpen() {
   if (S.vday !== today()) {
     S.vday = today();
     save();
-    const v = vOfDay(),
+    const date = today(),
       me = TW.ws[0];
-    setTimeout(() => {
-      if (!TW.sleeping && TW.ws.includes(me)) sayW(me, "📖 “" + v.t + "” " + v.r, 7000);
-    }, 1000);
+    DailyWalkReact.loadDailyVerse(date, localVOfDay()).then((v) => {
+      setTimeout(() => {
+        if (today() === date && TW.on && !TW.sleeping && TW.ws.includes(me))
+          sayW(me, "📖 “" + v.t + "” " + v.r, 7000);
+      }, 1000);
+    });
   }
   TW.on = true;
   TW.last = 0;
@@ -402,17 +405,10 @@ function townOpen() {
   cancelAnimationFrame(TW.raf);
   TW.raf = requestAnimationFrame(tick);
 }
-function showDailyVerse() {
-  if (TW.ws[0]) {
-    const v = vOfDay();
-    sayW(TW.ws[0], "📖 “" + v.t + "” " + v.r, 7000);
-    clickAnim(TW.ws[0]);
-  }
-}
 function renderDailyVerse() {
   DailyWalkReact.renderDailyVerse({
-    verse: vOfDay(),
-    onShow: showDailyVerse,
+    date: today(),
+    verse: localVOfDay(),
     icon: icoSvg,
     iconTextParts,
   });

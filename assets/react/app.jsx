@@ -1,7 +1,7 @@
 export { renderBuddyDetails } from "./world/buddy-details.jsx";
 export { renderBuddyStats } from "./world/buddy-stats.jsx";
 export { renderBuddyShell, renderBuddyStatsShell } from "./world/buddy-modal-shells.jsx";
-export { renderDailyVerse } from "./world/daily-verse.jsx";
+export { renderDailyVerse, getDailyVerse, loadDailyVerse } from "./world/daily-verse.jsx";
 export { renderGlobe } from "./world/globe.jsx";
 export { renderDashboardHeading } from "./habits/dashboard-heading.jsx";
 export { renderDashboardControls } from "./habits/dashboard-controls.jsx";
