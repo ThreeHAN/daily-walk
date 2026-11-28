@@ -781,7 +781,7 @@ test("an empty cloud account offers creation or local mode without uploading aut
   const writes = await setup(page, cloud);
   await signIn(page, page.getByRole("main", { name: "Welcome to Daily Walk" }).getByRole("button", { name: "Sign in with Google" }));
   const screen = page.getByRole("main", { name: "Welcome to Daily Walk" });
-  await expect(screen.getByText("This Google account has no cloud profiles yet.")).toBeVisible();
+  await expect(screen.getByText("This account has no cloud profiles yet.")).toBeVisible();
   expect(writes).toHaveLength(0);
   expect(await page.evaluate(() => localStorage.getItem("dailywalk_admin_max:users:v3"))).toBeNull();
   await screen.getByRole("button", { name: "Create cloud profile" }).click();
@@ -794,7 +794,7 @@ test("an empty cloud account can continue locally without creating a cloud profi
   const writes = await setup(page, cloud);
   await signIn(page, page.getByRole("main", { name: "Welcome to Daily Walk" }).getByRole("button", { name: "Sign in with Google" }));
   const screen = page.getByRole("main", { name: "Welcome to Daily Walk" });
-  await expect(screen.getByText("This Google account has no cloud profiles yet.")).toBeVisible();
+  await expect(screen.getByText("This account has no cloud profiles yet.")).toBeVisible();
   await screen.getByRole("button", { name: "Continue locally" }).click();
   await expect(screen).toHaveCount(0);
   expect(writes).toHaveLength(0);
