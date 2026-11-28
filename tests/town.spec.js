@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./helpers/test");
 const { continueLocally } = require("./helpers/onboarding");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
@@ -45,7 +45,6 @@ test("React World status preserves progress and restarts animated counters safel
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  await page.addInitScript(() => { window.DailyWalkYouVersionAppKey = ""; });
   await page.clock.install({ time: new Date(2026, 0, 1, 12) });
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
   await continueLocally(page);
@@ -148,7 +147,6 @@ test("the React local daily verse refreshes with the date and opens its Bible pa
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  await page.addInitScript(() => { window.DailyWalkYouVersionAppKey = ""; });
   await page.context().route("https://www.bible.com/**", (route) =>
     route.fulfill({ contentType: "text/html", body: "<title>YouVersion test</title>" }));
   await page.clock.setFixedTime(new Date(2026, 0, 1, 12));

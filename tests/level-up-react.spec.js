@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./helpers/test");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { reachStartupChoice } = require("./helpers/onboarding");

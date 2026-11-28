@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect, newTestContext } = require("./helpers/test");
 const { continueLocally, reachStartupChoice } = require("./helpers/onboarding");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
@@ -263,7 +263,7 @@ test("retrying a link does not overwrite profile changes from another tab", asyn
 });
 
 test("isolated browsers link separate local profiles to the signed-in account", async ({ browser }) => {
-  const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+  const contexts = await Promise.all([newTestContext(browser), newTestContext(browser)]);
   const saves = [];
   try {
     for (const [index, context] of contexts.entries()) {

@@ -482,6 +482,14 @@ npm test
 
 Each test uses an isolated browser context and does not change your saved
 profiles.
+Import `test` and `expect` from `tests/helpers/test.js`; use its `newTestContext`
+helper for additional browser contexts. YouVersion is disabled by default,
+regardless of the key in the built bundle, and unmocked YouVersion requests
+are blocked and fail the test. API integration tests use a fake key and mocked
+responses, never the live API.
+The `continueLocally` test helper suppresses automatic tour startup, including
+after reload, without changing saved tutorial completion. Tests of automatic
+tour startup opt in with `{ allowTour: true }`.
 
 ## Build styles
 

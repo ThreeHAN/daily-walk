@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./helpers/test");
 const { continueLocally } = require("./helpers/onboarding");
 const { readFileSync } = require("node:fs");
 const { pathToFileURL } = require("node:url");

@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect, newTestContext } = require("./helpers/test");
 const path = require("node:path");
 
 const site = "http://localhost:43999";
@@ -122,7 +122,7 @@ async function waitForSyncedProfile(page, cloud, id) {
 
 test("two browsers sync in both directions and back up overlapping edits", async ({ browser }) => {
   const cloud = new Map();
-  const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+  const contexts = await Promise.all([newTestContext(browser), newTestContext(browser)]);
   try {
     const [first, second] = await Promise.all(contexts.map((context) => context.newPage()));
     await setup(first, cloud);
@@ -179,7 +179,7 @@ test("two browsers sync in both directions and back up overlapping edits", async
 
 test("two browsers merge independent edits after reconnecting", async ({ browser }) => {
   const cloud = new Map();
-  const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+  const contexts = await Promise.all([newTestContext(browser), newTestContext(browser)]);
   try {
     const [first, second] = await Promise.all(contexts.map((context) => context.newPage()));
     await setup(first, cloud);
@@ -207,7 +207,7 @@ test("two browsers merge independent edits after reconnecting", async ({ browser
 
 test("custom habit groups and removed presets sync to another browser", async ({ browser }) => {
   const cloud = new Map();
-  const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+  const contexts = await Promise.all([newTestContext(browser), newTestContext(browser)]);
   try {
     const [first, second] = await Promise.all(contexts.map((context) => context.newPage()));
     await setup(first, cloud);
@@ -241,7 +241,7 @@ test("custom habit groups and removed presets sync to another browser", async ({
 
 test("two browsers preserve separate habit unchecks and recompute the day", async ({ browser }) => {
   const cloud = new Map();
-  const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+  const contexts = await Promise.all([newTestContext(browser), newTestContext(browser)]);
   try {
     const [first, second] = await Promise.all(contexts.map((context) => context.newPage()));
     await setup(first, cloud);
@@ -1019,7 +1019,7 @@ test("downloads preserve an unsaved journal draft", async ({ page }) => {
 test("two browsers sync offline edits without conflict prompts or polling", async ({ browser }) => {
   test.setTimeout(35000);
   const cloud = new Map();
-  const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+  const contexts = await Promise.all([newTestContext(browser), newTestContext(browser)]);
   try {
     const [first, second] = await Promise.all(contexts.map((context) => context.newPage()));
     await setup(first, cloud);

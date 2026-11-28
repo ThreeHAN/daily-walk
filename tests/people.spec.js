@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+const { test, expect } = require("./helpers/test");
 const { continueLocally } = require("./helpers/onboarding");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
@@ -761,6 +761,7 @@ test("customizes and persists a pixel traveler and their clothes", async ({ page
 });
 
 test("saved blush is preserved without rendering or offering it", async ({ page }) => {
+  await page.clock.install();
   await page.evaluate(() => {
     S.p.ex.cheeks = true;
     save();
@@ -774,6 +775,10 @@ test("saved blush is preserved without rendering or offering it", async ({ page 
   }))).toEqual({ saved: true, matchesWithoutBlush: true, announced: false });
   await click(page, "#prof");
   await click(page, "#go-wd");
+  await page.clock.runFor(600);
+  await expect(page.locator("#tour")).toBeHidden();
+  await expect(page.locator("#pm")).toHaveClass(/show/);
+  expect(await page.evaluate(() => S.tutorialDone)).toBe(false);
   await selectWardrobe(page, "Extras");
   await expect(page.locator("#wbody")).not.toContainText(/blush/i);
 });
@@ -1516,11 +1521,11 @@ test("the tour starts for an unfinished profile and skipping remains saved", asy
     save();
   });
   await page.reload();
-  await continueLocally(page);
+  await continueLocally(page, { allowTour: true });
   await expect(page.locator("#tour")).toBeVisible();
   await page.locator("#tour-skip").click();
   await page.reload();
-  await continueLocally(page);
+  await continueLocally(page, { allowTour: true });
   expect(await page.evaluate(() => S.tutorialDone)).toBe(true);
   await page.waitForTimeout(600);
   await expect(page.locator("#tour")).toBeHidden();

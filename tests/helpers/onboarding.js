@@ -22,22 +22,24 @@ async function reachStartupChoice(page) {
   await expect(local).toBeVisible();
 }
 
-async function continueLocally(page) {
+async function continueLocally(page, { allowTour = false } = {}) {
   await reachStartupChoice(page);
-  const firstTime = await page.evaluate(() => sessionStorage.getItem("dailywalk_admin_max:onboarding:v1") !== null);
-  if (firstTime) {
+  if (!allowTour) {
     // Unrelated tests control the tour themselves without changing saved tutorial state.
     await page.evaluate(() => {
       window.testOriginalMaybeStartTour = maybeStartTour;
       maybeStartTour = () => {};
     });
   }
-  await page.getByRole("button", { name: "Continue locally", exact: true }).click();
-  if (firstTime) {
-    await page.evaluate(() => {
-      maybeStartTour = window.testOriginalMaybeStartTour;
-      delete window.testOriginalMaybeStartTour;
-    });
+  try {
+    await page.getByRole("button", { name: "Continue locally", exact: true }).click();
+  } finally {
+    if (!allowTour) {
+      await page.evaluate(() => {
+        maybeStartTour = window.testOriginalMaybeStartTour;
+        delete window.testOriginalMaybeStartTour;
+      });
+    }
   }
 }
 
