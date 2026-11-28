@@ -124,6 +124,8 @@ test("buddy rotates task-related reflections across checks and reloads", async (
   expect(second).not.toBe(first);
   expect(second).toContain("Jesus");
   expect(second).toContain("Philippians 2:4");
+  // Keep the unrelated tour from intercepting clicks after reload.
+  await page.evaluate(() => { S.tutorialDone = true; save(); });
   await page.reload();
   await continueLocally(page);
   await clickHabit(page, "wake");
