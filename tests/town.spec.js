@@ -268,7 +268,7 @@ test("YouVersion NIV links to the app and caches by local date for automatic tra
 
 test("YouVersion errors show the local fallback and can be retried", async ({ page }) => {
   let failed = true;
-  await mockYouVersion(page, { fail: () => failed });
+  const requests = await mockYouVersion(page, { fail: () => failed });
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
   await continueLocally(page);
   await page.evaluate(() => { S.vday = today(); go("t"); townStop(); });
@@ -276,11 +276,103 @@ test("YouVersion errors show the local fallback and can be retried", async ({ pa
   const fallback = await page.evaluate(() => localVOfDay());
   await expect(page.locator("#vtx")).toHaveText(`“${fallback.t}”`);
   await expect(page.locator("#verse-attribution")).toHaveCount(0);
+  const count = requests.length;
+  await page.reload();
+  await continueLocally(page);
+  await page.evaluate(() => { S.vday = today(); go("t"); townStop(); });
+  await expect(page.locator("#verse-source")).toHaveText("YouVersion unavailable · Showing a local verse");
+  expect(requests.length).toBeGreaterThan(count);
   failed = false;
   await page.getByRole("button", { name: "Retry YouVersion" }).click();
   await expect(page.locator("#verse-source")).toHaveText("From YouVersion");
   await expect(page.locator("#verse-attribution")).toHaveText("Test NIV attribution");
   await expect(page.getByRole("button", { name: "Retry YouVersion" })).toHaveCount(0);
+});
+
+test("YouVersion session cache makes no API calls after refresh and loads a new local date", async ({ page }) => {
+  const requests = await mockYouVersion(page);
+  await page.clock.setFixedTime(new Date(2028, 1, 29, 12));
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.evaluate(() => { S.vday = today(); go("t"); townStop(); });
+  await expect(page.locator("#vtx")).toHaveText("“Test passage PSA.23.1”");
+  await expect.poll(() => page.evaluate(() =>
+    JSON.parse(sessionStorage.getItem("dailywalk:youversion-daily-verse:v1"))?.clientState.queries.length))
+    .toBe(1);
+  expect(requests).toHaveLength(3);
+  await page.evaluate(() => { S.vday = ""; save(); });
+
+  await page.reload();
+  await continueLocally(page);
+  await page.evaluate(() => go("t"));
+  await expect(page.locator("#verse-source")).toHaveText("From YouVersion");
+  await expect(page.locator("#verse-attribution")).toHaveText("Test NIV attribution");
+  await expect(page.locator("#vcard")).toHaveAttribute("href", "https://www.bible.com/bible/111/PSA.23.1.NIV");
+  await expect.poll(() => page.evaluate(() => TW.ws[0].say.textContent)).toContain("Test passage PSA.23.1");
+  await page.evaluate(() => townStop());
+  expect(requests).toHaveLength(3);
+
+  await page.clock.setFixedTime(new Date(2028, 2, 1, 12));
+  await page.reload();
+  await continueLocally(page);
+  await page.evaluate(() => { S.vday = today(); go("t"); townStop(); });
+  await expect(page.locator("#vtx")).toHaveText("“Test passage JHN.3.16”");
+  expect(requests).toHaveLength(6);
+  expect(requests.map((request) => request.path)).toContain("/v1/verse-of-the-days/61");
+});
+
+for (const invalidCache of ["expired", "malformed", "missing attribution"]) {
+test(`YouVersion discards ${invalidCache} session cache and persists a fresh result`, async ({ page }) => {
+  const requests = await mockYouVersion(page);
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await expect(page.locator("#verse-source")).toHaveText("From YouVersion");
+  await expect.poll(() => page.evaluate(() =>
+    JSON.parse(sessionStorage.getItem("dailywalk:youversion-daily-verse:v1"))?.clientState.queries.length))
+    .toBe(1);
+  await page.evaluate((invalid) => {
+    const key = "dailywalk:youversion-daily-verse:v1";
+    const cached = JSON.parse(sessionStorage.getItem(key));
+    if (invalid === "expired") cached.timestamp = Date.now() - 24 * 60 * 60 * 1000 - 1;
+    if (invalid === "missing attribution") delete cached.clientState.queries[0].state.data.attribution;
+    sessionStorage.setItem(key, invalid === "malformed" ? "not JSON" : JSON.stringify(cached));
+  }, invalidCache);
+  const count = requests.length;
+  await page.reload();
+  await continueLocally(page);
+  await expect(page.locator("#verse-source")).toHaveText("From YouVersion");
+  await expect(page.locator("#verse-attribution")).toHaveText("Test NIV attribution");
+  expect(requests).toHaveLength(count + 3);
+  await expect.poll(() => page.evaluate(() =>
+    JSON.parse(sessionStorage.getItem("dailywalk:youversion-daily-verse:v1"))?.clientState.queries[0]?.state.data.attribution))
+    .toBe("Test NIV attribution");
+  await page.reload();
+  await continueLocally(page);
+  await expect(page.locator("#verse-source")).toHaveText("From YouVersion");
+  expect(requests).toHaveLength(count + 3);
+});
+}
+
+test("YouVersion storage failures are reported while keeping the fetched verse usable", async ({ page }) => {
+  const requests = await mockYouVersion(page);
+  const warnings = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning") warnings.push(message.text());
+  });
+  await page.addInitScript(() => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "dailywalk:youversion-daily-verse:v1") throw new DOMException("Storage full", "QuotaExceededError");
+      return setItem.call(this, key, value);
+    };
+  });
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await expect(page.locator("#verse-source")).toHaveText("From YouVersion");
+  await expect.poll(() => warnings.some((warning) => warning.includes("Could not save daily verse session cache"))).toBe(true);
+  await page.evaluate(() => { S.vday = today(); go("t"); townStop(); });
+  await expect(page.locator("#verse-attribution")).toHaveText("Test NIV attribution");
+  expect(requests).toHaveLength(3);
 });
 
 test("YouVersion notices use a smaller footer below World content on mobile", async ({ page }) => {

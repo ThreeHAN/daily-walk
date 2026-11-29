@@ -428,8 +428,15 @@ browser origin. No sign-in is needed to retrieve verses.
 The app requests the daily passage for the browser's local day of year, including
 leap years, then plain-text NIV content and version metadata. It never displays
 API text without its copyright attribution. API failures are logged and shown
-on the card, with explicit retry; successful verses are not saved to profiles,
-backups, or local storage.
+on the card, with explicit retry. TanStack Query automatically persists successful
+verse results (including attribution and passage links) in the tab's session
+storage under `dailywalk:youversion-daily-verse:v1`. The cache is restored before
+the card or traveler greeting can request a verse, so refreshing the same tab
+on the same local date makes no additional API calls. A new date requests a new
+verse. The cache expires after 24 hours and is discarded when the tab closes;
+failed requests and local fallbacks are not cached. Invalid cache data is
+discarded with a warning, and unavailable/full storage falls back to the
+in-memory cache. Verses are not saved to profiles, backups, or local storage.
 Version validation uses Bible ID 111, not the internal abbreviation (`NIV11`),
 which differs from the displayed translation label (`NIV`).
 
@@ -463,7 +470,10 @@ the app does not merge accounts by email or overwrite unrelated local profiles.
 
 ### Temporary SDK-only login test
 
-**Test YouVersion SDK login** is available at the startup account choice and
+The SDK-only login test has been confirmed working manually and its controls
+are hidden by default. To bring them back, set
+`window.DailyWalkShowYouVersionSdkLogin = true` before the React bundle loads.
+**Test YouVersion SDK login** then appears at the startup account choice and
 in the profile menu on HTTP/HTTPS pages. It uses the existing browser App Key
 and YouVersion's SDK directly, independently of Supabase. For local testing,
 register `http://127.0.0.1:8123/?auth=youversion-sdk` as the callback in the
@@ -479,7 +489,8 @@ email` and reports the SDK's returned profile for diagnostics; this is not a
 Supabase-verified identity and cannot access cloud profiles or initiate sync.
 The SDK persists its tokens and decoded profile in its own browser-storage
 keys. **Sign out of YouVersion SDK test** clears only that SDK session, not
-Supabase or local saves. Live login still requires user sign-in and consent.
+Supabase or local saves. Hiding the controls does not clear existing SDK sessions
+or disable callback handling.
 
 ## Supabase database foundation
 

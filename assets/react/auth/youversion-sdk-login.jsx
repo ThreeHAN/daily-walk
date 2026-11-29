@@ -68,6 +68,7 @@ export function useYouVersionSdkLogin(supported) {
 }
 
 export function YouVersionSdkLogin({ login }) {
+  if (window.DailyWalkShowYouVersionSdkLogin !== true) return null;
   return <div className="youversion-sdk-test">
     <p className="auth-note">
       Temporary YouVersion SDK test only. This does not sign in to Supabase or sync profiles.

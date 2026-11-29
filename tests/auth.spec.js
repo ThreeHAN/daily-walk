@@ -51,6 +51,7 @@ test("Google and YouVersion sign-in are above Done on the main profile menu", as
   await expect(page.locator("#google-auth + #pdone")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in with YouVersion" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Test YouVersion SDK login" })).toHaveCount(0);
   await page.locator("#go-info").evaluate((button) => button.click());
   await expect(page.locator("#google-auth")).toBeHidden();
   await expect(page.locator("#v-info #ulist")).toBeVisible();
@@ -425,7 +426,10 @@ for (const prefix of ["/", "/daily-walk/"]) {
 test(`SDK-only YouVersion login handles both callbacks without Supabase at ${prefix}`, async ({ page }) => {
   await serveApp(page, prefix);
   await page.route("https://api.youversion.com/v1/**", (route) => route.fulfill({ status: 503 }));
-  await page.addInitScript(() => { window.DailyWalkYouVersionAppKey = "sdk-test-app-key"; });
+  await page.addInitScript(() => {
+    window.DailyWalkYouVersionAppKey = "sdk-test-app-key";
+    window.DailyWalkShowYouVersionSdkLogin = true;
+  });
   const supabaseRequests = [];
   await page.route(`${supabase}/auth/v1/**`, async (route) => {
     supabaseRequests.push(route.request().url());
@@ -518,6 +522,7 @@ test("SDK callback state mismatch is visible and never exchanged with either pro
   await page.route("https://api.youversion.com/v1/**", (route) => route.fulfill({ status: 503 }));
   await page.addInitScript(() => {
     window.DailyWalkYouVersionAppKey = "sdk-test-app-key";
+    window.DailyWalkShowYouVersionSdkLogin = true;
     localStorage.setItem("youversion-auth-state", "expected-state");
   });
   const tokenRequests = [];
@@ -538,7 +543,10 @@ test("SDK callback state mismatch is visible and never exchanged with either pro
 
 test("SDK login without an App Key reports configuration error and stays local", async ({ page }) => {
   await serveApp(page);
-  await page.addInitScript(() => { window.DailyWalkYouVersionAppKey = ""; });
+  await page.addInitScript(() => {
+    window.DailyWalkYouVersionAppKey = "";
+    window.DailyWalkShowYouVersionSdkLogin = true;
+  });
   await page.goto(site);
   await reachStartupChoice(page);
   const startup = page.getByRole("main", { name: "Welcome to Daily Walk" });
@@ -554,6 +562,7 @@ test("failed SDK token exchange stays separate from Supabase and hides response 
   await page.route("https://api.youversion.com/v1/**", (route) => route.fulfill({ status: 503 }));
   await page.addInitScript(() => {
     window.DailyWalkYouVersionAppKey = "sdk-test-app-key";
+    window.DailyWalkShowYouVersionSdkLogin = true;
     localStorage.setItem("youversion-auth-state", "expected-state");
     localStorage.setItem("youversion-auth-code-verifier", "test-code-verifier");
     localStorage.setItem("youversion-auth-redirect-uri", location.origin + "/?auth=youversion-sdk");
@@ -579,6 +588,19 @@ test("failed SDK token exchange stays separate from Supabase and hides response 
   expect(exchanges).toBe(1);
   expect(supabaseRequests).toEqual([]);
   expect(messages.join("\n")).not.toContain("private-test-response");
+});
+
+test("SDK test controls are hidden at startup without removing a pending SDK login", async ({ page }) => {
+  await serveApp(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("youversion-auth-state", "preserved-sdk-state");
+  });
+  await page.goto(site);
+  await reachStartupChoice(page);
+  const startup = page.getByRole("main", { name: "Welcome to Daily Walk" });
+  await expect(startup.getByRole("button", { name: "Test YouVersion SDK login" })).toHaveCount(0);
+  await expect(startup.getByRole("button", { name: "Sign in with YouVersion", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("youversion-auth-state"))).toBe("preserved-sdk-state");
 });
 
 test("direct file usage keeps profiles available without offering sign-in", async ({ page }) => {

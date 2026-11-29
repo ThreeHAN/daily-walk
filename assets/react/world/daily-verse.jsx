@@ -1,8 +1,9 @@
 import { createPortal, flushSync } from "react-dom";
+import { useEffect, useState } from "react";
 import { createRoot, markReactRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
 import { useQuery } from "@tanstack/react-query";
-import { dailyVerseQuery, verseQueryClient } from "./daily-verse-query.js";
+import { dailyVerseQuery, verseCacheReady, verseQueryClient } from "./daily-verse-query.js";
 
 export { getDailyVerse, loadDailyVerse } from "./daily-verse-query.js";
 
@@ -10,11 +11,18 @@ const root = createRoot(document.getElementById("daily-verse"));
 const noticesTarget = markReactRoot(document.getElementById("verse-notices"));
 
 function DailyVerse({ date, verse: fallback, icon, iconTextParts }) {
-  const query = useQuery(dailyVerseQuery(date), verseQueryClient);
+  const [cacheReady, setCacheReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    verseCacheReady.then(() => { if (active) setCacheReady(true); });
+    return () => { active = false; };
+  }, []);
+  const options = dailyVerseQuery(date);
+  const query = useQuery({ ...options, enabled: options.enabled && cacheReady }, verseQueryClient);
   const verse = query.data || fallback;
   const status = query.data
     ? "From YouVersion"
-    : query.isFetching
+    : query.isFetching || (!cacheReady && options.enabled)
       ? "Loading YouVersion · Showing a local verse"
       : query.isError
         ? "YouVersion unavailable · Showing a local verse"
