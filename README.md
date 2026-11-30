@@ -45,8 +45,8 @@ before running the browser tests and publishing. A failed build or test prevents
 deployment.
 
 Once the deployment succeeds, the site should be available at
-<https://threehan.github.io/daily-walk/>. Profiles are stored locally; optional
-Google sign-in enables automatic synchronization between devices.
+<https://threehan.github.io/daily-walk/>. Profiles are stored locally; Supabase
+sign-in (currently Google and YouVersion) enables synchronization between devices.
 
 ## Project structure
 
@@ -247,7 +247,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 | Shared icon artwork and rendering               | [`icon-art.js`](assets/js/ui/icon-art.js), [`icons.js`](assets/js/ui/icons.js)                                                             |
 | Streak celebration                              | [`streak-overlay.jsx`](assets/react/progress/streak-overlay.jsx), [`streak-week.jsx`](assets/react/progress/streak-week.jsx), [`collection.js`](assets/js/features/collection.js) |
 | Profiles, backup/restore, and leaderboard       | [`accounts.js`](assets/js/core/accounts.js), [`storage.js`](assets/js/core/storage.js), [`profile-info.jsx`](assets/react/profile/profile-info.jsx), [`profile-list.jsx`](assets/react/profile/profile-list.jsx), [`leaderboard-list.jsx`](assets/react/leaderboard/leaderboard-list.jsx), [`leaderboard-summary.jsx`](assets/react/leaderboard/leaderboard-summary.jsx) |
-| Onboarding, Google/YouVersion sign-in, and profile sync | [`onboarding.jsx`](assets/react/auth/onboarding.jsx), [`google-auth.jsx`](assets/react/auth/google-auth.jsx), [`profile-link.js`](assets/react/auth/profile-link.js), [`profile-sync.js`](assets/react/auth/profile-sync.js) |
+| Onboarding, Supabase sign-in providers, and profile sync | [`onboarding.jsx`](assets/react/auth/onboarding.jsx), [`supabase-auth.jsx`](assets/react/auth/supabase-auth.jsx), [`auth-providers.js`](assets/react/auth/auth-providers.js), [`auth-provider-options.jsx`](assets/react/auth/auth-provider-options.jsx), [`use-supabase-session.jsx`](assets/react/auth/use-supabase-session.jsx), [`startup-experience.jsx`](assets/react/auth/startup-experience.jsx), [`use-startup-flow.jsx`](assets/react/auth/use-startup-flow.jsx), [`account-panel.jsx`](assets/react/auth/account-panel.jsx), [`use-profile-sync-controller.jsx`](assets/react/auth/use-profile-sync-controller.jsx), [`profile-link.js`](assets/react/auth/profile-link.js), [`profile-sync.js`](assets/react/auth/profile-sync.js) |
 | Guided introduction                             | [`tutorial.jsx`](assets/react/tutorial/tutorial.jsx), [`tutorial.js`](assets/js/features/tutorial.js)                                                |
 | Defaults, saved-state hydration, and migrations | [`state.js`](assets/js/core/state.js)                                                                                                       |
 
@@ -360,8 +360,8 @@ weekly chart receives current tasks and per-day checks from the legacy state own
   signing into an existing cloud profile opens it unchanged. Existing local
   profiles skip these new-user steps. Renaming a preset detaches its original
   advice and schedule; a renamed water habit is no longer checked by the water goal.
-- Google and YouVersion sign-in are optional and available in the main profile
-  menu on the hosted site or local HTTP server. At launch, signed-out users
+- Supabase sign-in options (currently Google and YouVersion) are available in the
+  main profile menu on the hosted site or local HTTP server. At launch, signed-out users
   choose either sign-in provider or a local profile. Both use Supabase's existing
   PKCE flow and return to the app's directory, including its GitHub Pages path.
   YouVersion uses the configured `custom:youversion` OIDC provider; Supabase,
@@ -387,8 +387,9 @@ weekly chart receives current tasks and per-day checks from the legacy state own
   opens the chosen cloud copy. Unsaved journal drafts remain in the editor while
   sync continues. Direct
   `file://` usage remains available without sign-in. The Supabase project URL
-  and publishable key in `google-auth.jsx` are public; never add secret or
-  service-role keys to the browser bundle.
+  and publishable key in `auth-providers.js` are public; never add secret or
+  service-role keys to the browser bundle. The provider list is centralized in
+  `auth-providers.js`, separate from shared session and profile-sync handling.
 - The guided tour scrolls to each button, keeps it clear in a slowly flashing
   gold spotlight, and keeps the outline inside the visible area above the fixed
   navigation when page content extends behind it. The prompt stays away from

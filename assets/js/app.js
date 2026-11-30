@@ -443,7 +443,7 @@ function openCloudProfile(ownerId, cloudId, remote, { name, appearance, habits, 
   finishStartup({ skipSplash });
 }
 
-DailyWalkReact.renderGoogleAuth({
+DailyWalkReact.renderSupabaseAuth({
   needsOnboarding: !stateLoadError && !startupHasLegacy && readStoredUsers().length === 0,
   appearanceDefaults: Object.fromEntries(Object.keys(APPEARANCE_OPTIONS).map((key) => [key, S.p[key]])),
   appearanceOptions: APPEARANCE_OPTIONS,

@@ -5,7 +5,7 @@ export { renderDailyVerse, getDailyVerse, loadDailyVerse } from "./world/daily-v
 export { renderGlobe } from "./world/globe.jsx";
 export { renderDashboardHeading } from "./habits/dashboard-heading.jsx";
 export { renderDashboardControls } from "./habits/dashboard-controls.jsx";
-export { renderGoogleAuth } from "./auth/google-auth.jsx";
+export { renderSupabaseAuth } from "./auth/supabase-auth.jsx";
 export { renderBottomNav } from "./navigation/bottom-nav.jsx";
 export { linkKey, newProfileId, profileFingerprint } from "./auth/profile-link.js";
 export { renderHabitEditor } from "./habits/habit-editor.jsx";
