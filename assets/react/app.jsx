@@ -21,12 +21,12 @@ export {
   renderLeaderboardList, renderLeaderboardActions, renderLeaderboardSummary,
 } from "./leaderboard/leaderboard-shell.jsx";
 export { renderVisualEffects } from "./shared/visual-effects.jsx";
-export { renderLevelUp } from "./progress/level-up.jsx";
+export { renderLevelUp, setLevelUpOpen } from "./progress/level-up.jsx";
 export { renderPeopleIndex, setPeopleIndexOpen } from "./world/people-index.jsx";
-export { renderProfile } from "./profile/profile-shell.jsx";
+export { renderProfile, setProfileOpen } from "./profile/profile-shell.jsx";
 export { renderUserProfilesCard } from "./profile/user-profiles-card.jsx";
 export { renderProfilePortraits } from "./profile/profile-portraits.jsx";
-export { renderStreakOverlay } from "./progress/streak-overlay.jsx";
+export { closeStreakOverlay, isStreakOverlayOpen, renderStreakOverlay } from "./progress/streak-overlay.jsx";
 export { renderTownScene } from "./world/town-scene.jsx";
 export { renderTownCompletion } from "./world/town-completion.jsx";
 export { renderTownStatus } from "./world/town-status.jsx";

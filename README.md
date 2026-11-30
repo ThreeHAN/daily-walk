@@ -185,8 +185,9 @@ habit editor, celebrations, and World status, scenery, counters, action and
 completion cards, daily verse, and guided tour under one root. Overlay containers
 are rendered by their feature components, remain mounted, and keep their
 visibility and transition classes under legacy control except the world map,
-travel overlay, buddy dialogs, People index, and habit editor, whose visibility
-is React-controlled. React also controls the travel background.
+travel overlay, buddy dialogs, People index, habit editor, profile screen, and
+streak and level-up celebrations, whose visibility is React-controlled. React
+also controls the travel background and streak tier class.
 The graduation screens render in React; town logic retains chest rolls, reveal
 timing, rewards, and saved-state changes.
 Onboarding uses a body-level portal to escape the normally hidden profile screen.
@@ -260,12 +261,13 @@ The travel overlay, including its landscape, balloon, and destination text, is
 part of the app shell. Zustand owns its visibility and destination background;
 world-map logic supplies the destination and retains the overlay timing and town
 transition.
-The streak and level-up overlays are part of the app shell. Collection and
-profile logic retain celebration timing, flame animation, and dismissal effects;
+The streak and level-up overlays use Zustand visibility and are part of the app
+shell. Collection and profile logic retain celebration timing, flame animation,
+and dismissal effects;
 the streak Continue button stays mounted for the guided tour, and reopening the
 streak overlay restarts its counter and week animation.
 
-The full-screen profile view opens over the current page. Its always-visible
+The full-screen profile view uses Zustand visibility and opens over the current page. Its always-visible
 Back button returns from a section to the profile menu, then closes the profile;
 Done also closes the main menu.
 Its scrollable content remains centered on wider screens, except for the

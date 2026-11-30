@@ -15,6 +15,7 @@ test("level-up content updates for unlocks, empty rewards, and max level", async
     S.p.skin = Object.keys(SKIN).find((skin) => skin !== S.p.skin);
     paint();
   });
+
   await expect.poll(() => portrait.innerHTML()).not.toBe(originalPortrait);
   await page.evaluate(() => levelUp(2));
   await expect(page.locator("#lu")).toHaveClass(/show/);
@@ -59,4 +60,33 @@ test("level-up content updates for unlocks, empty rewards, and max level", async
   await expect(page.locator("#luu")).toHaveText("Max level! Keep helping towns and exploring the world.");
   await page.locator("#lugo").click();
   await expect(page.locator("#lu")).not.toHaveClass(/show/);
+});
+
+test("level-up visibility follows the store and retains the 700ms celebration delay", async ({ page }) => {
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await reachStartupChoice(page);
+  await page.getByRole("button", { name: "Continue locally" }).click();
+  await page.getByRole("button", { name: "Skip", exact: true }).click();
+  const time = Date.now();
+  await page.clock.install({ time });
+  await page.clock.pauseAt(time + 5000);
+  const saved = await page.evaluate(() => {
+    window.levelOverlay = document.getElementById("lu");
+    const state = JSON.stringify(S);
+    levelUp(2);
+    return state;
+  });
+  await expect(page.locator("#lu")).not.toHaveClass(/show/);
+  await page.clock.fastForward(699);
+  await expect(page.locator("#lu")).not.toHaveClass(/show/);
+  await page.clock.fastForward(1);
+  await expect(page.locator("#lu")).toHaveClass(/show/);
+  await page.locator("#lugo").click();
+  await expect(page.locator("#lu")).not.toHaveClass(/show/);
+  await page.evaluate(() => DailyWalkReact.setLevelUpOpen(true));
+  await expect(page.locator("#lu")).toHaveClass(/show/);
+  expect(await page.evaluate(() => ({
+    stable: window.levelOverlay === document.getElementById("lu"),
+    saved: JSON.stringify(S),
+  }))).toEqual({ stable: true, saved });
 });

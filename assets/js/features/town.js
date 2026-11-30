@@ -612,7 +612,7 @@ function finishCut(kind) {
   }, 700);
 }
 function openGraduationFromProfile() {
-  $("pm").classList.remove("show");
+  DailyWalkReact.setProfileOpen(false);
   askGrad();
 }
 function openBuddyStats() {

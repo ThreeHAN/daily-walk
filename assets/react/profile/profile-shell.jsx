@@ -68,10 +68,16 @@ function ProfileContents({ view, onClose, onBackToMenu, banner, menu, info, tabs
 
 export const ProfileShell = memo(function ProfileShell() {
   const profile = useStore(appStore, (state) => state.profile);
-  return <div className="profile-screen" id="pm" role="region" aria-label="Profile">
+  const open = useStore(appStore, (state) => state.profileOpen);
+  return <div className={"profile-screen" + (open ? " show" : "")} id="pm" role="region" aria-label="Profile">
     {profile && <ProfileContents {...profile} />}
   </div>;
 });
+
+export function setProfileOpen(open) {
+  if (appStore.getState().profileOpen === open) return;
+  flushSync(() => appStore.setState({ profileOpen: open }));
+}
 
 export function renderProfile(update) {
   const next = { ...update };

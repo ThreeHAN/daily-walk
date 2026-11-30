@@ -102,7 +102,7 @@ let tourFrame = 0;
 let tourPositionKey = "";
 
 function closeTourPanels() {
-  $("pm").classList.remove("show");
+  DailyWalkReact.setProfileOpen(false);
   DailyWalkReact.setPeopleIndexOpen(false);
   DailyWalkReact.setHabitEditorOpen(false);
   if (DailyWalkReact.isWorldMapOpen()) {
@@ -207,7 +207,7 @@ function renderTourStep() {
   if (currentPage() !== step.page) go(step.page);
   if (step.prepare === "profile") {
     view("menu");
-    $("pm").classList.add("show");
+    DailyWalkReact.setProfileOpen(true);
   }
   renderTourCard();
   tourTarget = document.querySelector(step.target);
@@ -275,7 +275,7 @@ function previousTourStep() {
 
 function maybeStartTour() {
   if (startupPending || S.tutorialDone || tourPending || !$("tour").hidden) return;
-  if (!$("sp").classList.contains("show")) {
+  if (!DailyWalkReact.isStreakOverlayOpen()) {
     tourPending = true;
     setTimeout(() => {
       tourPending = false;
@@ -285,7 +285,7 @@ function maybeStartTour() {
 }
 
 function startTourFromProfile() {
-  $("pm").classList.remove("show");
+  DailyWalkReact.setProfileOpen(false);
   startTour();
 }
 

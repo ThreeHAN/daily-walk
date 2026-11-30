@@ -2,7 +2,8 @@ import { flushSync } from "react-dom";
 import { createStore } from "zustand/vanilla";
 
 export const appStore = createStore(() => ({
-  currentPage: "h", dashboard: {}, leaderboard: {}, habitEditorOpen: false,
+  currentPage: "h", dashboard: {}, leaderboard: {}, habitEditorOpen: false, profileOpen: false,
+  streakOpen: false, streakTierClass: "", levelUpOpen: false,
   world: { mapOpen: false, travelOpen: false, buddyOpen: false, buddyStatsOpen: false, peopleIndexOpen: false },
 }));
 

@@ -207,6 +207,28 @@ test("profile Back returns from each section and exits from the menu with the ke
   }
 });
 
+test("profile visibility follows the store without remounting its sections or changing saved data", async ({ page }) => {
+  await page.locator("#prof").click();
+  await page.locator("#go-info").click();
+  const saved = await page.evaluate(() => {
+    window.profileNodes = ["pm", "v-info", "google-auth", "user-profiles-card"]
+      .map((id) => document.getElementById(id));
+    const state = JSON.stringify(S);
+    DailyWalkReact.setProfileOpen(false);
+    return state;
+  });
+  await expect(page.locator("#pm")).not.toBeVisible();
+  await page.evaluate(() => DailyWalkReact.setProfileOpen(true));
+  await expect(page.locator("#v-info")).toBeVisible();
+  expect(await page.evaluate(() => ({
+    stable: window.profileNodes.every((node) => node === document.getElementById(node.id)),
+    saved: JSON.stringify(S),
+  }))).toEqual({ stable: true, saved });
+  await page.getByRole("button", { name: "Back to profile menu" }).click();
+  await page.locator("#pdone").click();
+  await expect(page.locator("#pm")).not.toBeVisible();
+});
+
 test.describe("mobile profile", () => {
   test.use({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
 
@@ -423,11 +445,13 @@ test("profile menu buttons remain interactive through navigation and reopening",
   expect(await page.evaluate(() => window.profileSections.every((node, index) => node ===
     document.querySelector(["#profile-header", "#pm .sheet", "#v-menu", "#v-wd", "#v-lv", "#v-info"][index])))).toBe(true);
   await page.locator("#go-ix").click();
+  await expect(page.locator("#pm")).not.toBeVisible();
   await expect(page.locator("#ix")).toHaveClass(/show/);
   await page.locator("#ixdone").click();
   await page.locator("#prof").click();
   await expect(page.locator('#go-wd [data-i="wardrobe"] svg')).toHaveCount(1);
   await page.locator("#go-tour").click();
+  await expect(page.locator("#pm")).not.toBeVisible();
   await expect(page.locator("#tour")).toBeVisible();
   await page.locator("#tour-skip").click();
   expect(errors).toEqual([]);
@@ -588,16 +612,22 @@ test("streak overlay keeps its tutorial button and restarts the counter", async 
     window.streakButton = document.getElementById("spgo");
     curStreak = 40;
     showSplash(true);
+    window.highTier = document.getElementById("sp").className;
     curStreak = 2;
     showSplash(true);
   });
   await expect(page.locator("#app-shell > #sp")).toHaveCount(1);
+  expect(await page.evaluate(() => window.highTier)).toContain("t5");
+  await expect(page.locator("#sp")).toHaveClass(/\bt1\b/);
+  await expect(page.locator("#sp")).not.toHaveClass(/t5/);
+  expect(await page.evaluate(() => DailyWalkReact.isStreakOverlayOpen())).toBe(true);
   await expect(page.locator("#spn")).toHaveText("2");
   await page.waitForTimeout(900);
   await expect(page.locator("#spn")).toHaveText("2");
   expect(await page.evaluate(() => window.streakButton === document.getElementById("spgo"))).toBe(true);
   await page.locator("#sp").evaluate((element) => element.click());
   await expect(page.locator("#sp")).not.toHaveClass(/show/);
+  expect(await page.evaluate(() => DailyWalkReact.isStreakOverlayOpen())).toBe(false);
   expect(await page.evaluate(() => FIRE_ANIM.raf)).toBe(0);
 });
 

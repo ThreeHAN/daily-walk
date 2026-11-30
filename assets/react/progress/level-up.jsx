@@ -26,8 +26,13 @@ function LevelUpContents({ level, title, unlocks, icon, iconTextParts, portrait,
 
 export const LevelUp = memo(function LevelUp() {
   const levelUp = useStore(appStore, (state) => state.levelUp);
-  return <div className="lvup" id="lu">{levelUp && <LevelUpContents {...levelUp} />}</div>;
+  const open = useStore(appStore, (state) => state.levelUpOpen);
+  return <div className={"lvup" + (open ? " show" : "")} id="lu">{levelUp && <LevelUpContents {...levelUp} />}</div>;
 });
+
+export function setLevelUpOpen(open) {
+  flushSync(() => appStore.setState({ levelUpOpen: open }));
+}
 
 export function renderLevelUp(props) {
   flushSync(() => appStore.setState((state) => ({ levelUp: { ...state.levelUp, ...props } })));

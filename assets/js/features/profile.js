@@ -107,7 +107,7 @@ function levelUp(n) {
     iconTextParts,
   });
   setTimeout(() => {
-    $("lu").classList.add("show");
+    DailyWalkReact.setLevelUpOpen(true);
     burst(innerWidth / 2, innerHeight / 3, 44, CONF);
   }, 700);
 }
@@ -518,10 +518,10 @@ function view(v) {
 }
 function openProfile() {
   view("menu");
-  $("pm").classList.add("show");
+  DailyWalkReact.setProfileOpen(true);
 }
 function closeProfile() {
-  $("pm").classList.remove("show");
+  DailyWalkReact.setProfileOpen(false);
   hop();
 }
 function initProfile() {
@@ -535,7 +535,7 @@ function initProfile() {
     icon: icoSvg,
     iconTextParts,
     onDone: () => {
-      $("lu").classList.remove("show");
+      DailyWalkReact.setLevelUpOpen(false);
       hop();
     },
   });

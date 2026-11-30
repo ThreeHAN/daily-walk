@@ -20,7 +20,7 @@ function initAccounts() {
   }
   $("ubar").onclick = () => {
     view("info");
-    $("pm").classList.add("show");
+    DailyWalkReact.setProfileOpen(true);
   };
   DailyWalkReact.renderUserProfilesCard({
     icon: icoSvg,

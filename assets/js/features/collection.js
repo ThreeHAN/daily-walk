@@ -21,7 +21,7 @@ function openIx() {
   DailyWalkReact.setPeopleIndexOpen(true);
 }
 function openIndexFromProfile() {
-  $("pm").classList.remove("show");
+  DailyWalkReact.setProfileOpen(false);
   openIx();
 }
 const FIRE_TIERS = [
@@ -115,7 +115,7 @@ function startFireAnim(tier) {
   $("fsvg").style.width = Math.round(146 * tier.scale) + "px";
   $("fsvg").style.height = Math.round(175 * tier.scale) + "px";
   function frame() {
-    if (!$("sp").classList.contains("show")) {
+    if (!DailyWalkReact.isStreakOverlayOpen()) {
       FIRE_ANIM.raf = 0;
       return;
     }
@@ -167,11 +167,9 @@ function showSplash(force) {
   if (!force && S.splash === today()) return;
   S.splash = today();
   save();
-  const n = curStreak,
-    sp = $("sp");
+  const n = curStreak;
   const tier =
     FIRE_TIERS.find((t) => n >= t.min) || FIRE_TIERS[FIRE_TIERS.length - 1];
-  sp.className = "splash " + tier.cls;
   const days = [];
   for (let k = 6; k >= 0; k--) {
     const dt = new Date();
@@ -184,18 +182,14 @@ function showSplash(force) {
       label: dt.toLocaleDateString(undefined, { weekday: "narrow" }),
     });
   }
-  DailyWalkReact.renderStreakOverlay({ tier, days, count: n, onDone: closeSplash });
-  sp.classList.add("show");
+  DailyWalkReact.renderStreakOverlay({ tier, days, count: n, onDone: closeSplash }, true);
   startFireAnim(tier);
 }
 function closeSplash() {
-  $("sp").classList.remove("show");
+  DailyWalkReact.closeStreakOverlay();
   stopFireAnim();
 }
 function initCollection() {
   renderWorldActions();
   DailyWalkReact.renderStreakOverlay({ tier: FIRE_TIERS[FIRE_TIERS.length - 1], days: [], count: 0, onDone: closeSplash });
-  $("sp").onclick = (e) => {
-    if (e.target === $("sp")) closeSplash();
-  };
 }

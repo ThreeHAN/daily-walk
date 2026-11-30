@@ -44,13 +44,25 @@ function StreakOverlayContents({ tier, days, count, onDone, revision }) {
 
 export const StreakOverlay = memo(function StreakOverlay() {
   const streak = useStore(appStore, (state) => state.streakOverlay);
-  return <div className="splash" id="sp">
+  const open = useStore(appStore, (state) => state.streakOpen);
+  const tierClass = useStore(appStore, (state) => state.streakTierClass);
+  return <div className={"splash" + (tierClass ? " " + tierClass : "") + (open ? " show" : "")} id="sp"
+    onClick={(event) => { if (event.target === event.currentTarget && streak) streak.props.onDone(); }}>
     {streak && <StreakOverlayContents {...streak.props} revision={streak.revision} />}
   </div>;
 });
 
-export function renderStreakOverlay(props) {
+export function isStreakOverlayOpen() {
+  return appStore.getState().streakOpen;
+}
+
+export function closeStreakOverlay() {
+  flushSync(() => appStore.setState({ streakOpen: false }));
+}
+
+export function renderStreakOverlay(props, open = false) {
   flushSync(() => appStore.setState((state) => ({
     streakOverlay: { props, revision: (state.streakOverlay?.revision ?? 0) + 1 },
+    ...(open ? { streakOpen: true, streakTierClass: props.tier.cls } : {}),
   })));
 }
