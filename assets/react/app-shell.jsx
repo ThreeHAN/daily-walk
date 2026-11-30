@@ -11,12 +11,14 @@ import { DailyVerse } from "./world/daily-verse.jsx";
 import { TownCompletion } from "./world/town-completion.jsx";
 import { TownScene } from "./world/town-scene.jsx";
 import { TownStatus } from "./world/town-status.jsx";
+import { TravelOverlay } from "./world/travel-overlay.jsx";
 import { WorldActions } from "./world/world-actions.jsx";
 import { WorldMapShell } from "./world/world-map-shell.jsx";
 
 const root = createRoot(document.getElementById("app-shell"));
 const buddyTarget = markReactRoot(document.getElementById("buddy"));
 const worldMapTarget = markReactRoot(document.getElementById("gl"));
+const travelTarget = markReactRoot(document.getElementById("tv"));
 const navTarget = markReactRoot(document.getElementById("nav"));
 const addTarget = markReactRoot(document.getElementById("add-habit-control"));
 
@@ -26,6 +28,7 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
     <>
       {createPortal(<BuddyWidget />, buddyTarget)}
       {createPortal(<WorldMapShell />, worldMapTarget)}
+      {createPortal(<TravelOverlay />, travelTarget)}
       <main id="pg-h" hidden={currentPage !== "h"}>
         <DashboardShell addTarget={addTarget} />
       </main>

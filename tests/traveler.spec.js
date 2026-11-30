@@ -101,6 +101,21 @@ test("React travel overlay updates destinations and keeps the existing transitio
   await expect(page.locator("#tvd .ic svg")).toBeAttached();
   await expect(page.locator("#tvd")).toContainText("<b>Safe harbor</b>");
   await expect(page.locator("#tvd b")).toHaveCount(0);
+  const stable = await page.evaluate(() => {
+    const landscape = document.querySelector("#travel-landscape");
+    const animation = landscape.getAnimations()[0];
+    const background = document.querySelector("#tv").style.background;
+    tickClock();
+    renderGlobeFrame();
+    go("l");
+    go("h");
+    return !!animation && landscape === document.querySelector("#travel-landscape") &&
+      animation === landscape.getAnimations()[0] &&
+      document.querySelector("#tv").classList.contains("show") &&
+      document.querySelector("#tv").style.background === background;
+  });
+  expect(stable).toBe(true);
+  await expect(page.locator("#tvn")).toHaveText("Welcome to Seaside Harbor");
   await page.clock.fastForward(2599);
   await expect(overlay).toBeVisible();
   await page.clock.fastForward(1);

@@ -167,9 +167,9 @@ buddy hop and badge pulse, and streak flame animation.
 The app shell in `assets/react/app-shell.jsx` renders the page containers,
 dashboard, leaderboard, and World status, scenery, counters, action and
 completion cards, and daily verse under one root, with the buddy widget, bottom
-navigation, world map, and add-habit button in portals at their existing locations. Other
-World features retain independent roots; the shell mounts their stable containers
-before those roots are created. The Zustand store in `assets/react/app-store.js`
+navigation, world map, travel overlay, and add-habit button in portals at their
+existing locations. Other World features retain independent roots; the shell
+mounts their stable containers before those roots are created. The Zustand store in `assets/react/app-store.js`
 owns the current page and transient React snapshots; the page selection
 starts on Habits and is not saved. React shows
 the selected page, and the navigation and add-habit button subscribe to it,
@@ -226,9 +226,9 @@ The world-map dialog, globe, and town list are part of the app shell. Globe
 logic supplies projected land and town positions and retains its pointer and
 animation loops. Separate transient snapshots keep globe frames from rerendering
 the town list and preserve the map controls and guided tour target.
-The travel overlay, including its landscape, balloon, and destination text,
-renders in one React root. World-map logic supplies the destination and retains
-the overlay timing and town transition.
+The travel overlay, including its landscape, balloon, and destination text, is
+part of the app shell. World-map logic supplies the destination and retains the
+overlay timing and town transition.
 The streak and level-up overlays render in React. Collection and profile
 logic retain celebration timing, flame animation, and dismissal effects; the
 streak Continue button stays mounted for the guided tour.

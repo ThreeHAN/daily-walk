@@ -1,11 +1,11 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 import { TravelLandscape } from "./travel-landscape.jsx";
 
-const root = createRoot(document.getElementById("tv"));
-
-function TravelOverlay({ name, description, hill, ground, foliage, icon, iconTextParts }) {
+function TravelContents({ name, description, hill, ground, foliage, icon, iconTextParts }) {
   return (
     <>
       <div id="travel-landscape" className="travel-landscape" aria-hidden="true">
@@ -22,6 +22,11 @@ function TravelOverlay({ name, description, hill, ground, foliage, icon, iconTex
   );
 }
 
+export const TravelOverlay = memo(function TravelOverlay() {
+  const travel = useStore(appStore, (state) => state.world.travel);
+  return travel && <TravelContents {...travel} />;
+});
+
 export function renderTravelOverlay(props) {
-  flushSync(() => root.render(<TravelOverlay {...props} />));
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, travel: props } })));
 }
