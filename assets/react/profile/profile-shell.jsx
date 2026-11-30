@@ -10,7 +10,7 @@ import { WardrobeTabs } from "./wardrobe-tabs.jsx";
 
 const root = createRoot(document.getElementById("profile-react-shell"));
 const targets = Object.fromEntries([
-  "profile-header", "profile-banner", "profile-menu", "profile-info", "wbody", "lvlist", "wardrobe-subcategories",
+  "profile-header", "profile-banner", "profile-menu", "profile-info", "wbody", "v-lv", "wardrobe-subcategories",
 ].map((id) => [id, markReactRoot(document.getElementById(id))]));
 const state = { view: "menu" };
 let bannerRevision = 0;
@@ -37,7 +37,17 @@ function ProfileShell({ view, onClose, onBackToMenu, banner, menu, info, tabs, p
       {info && createPortal(<ProfileInfo {...info.props} revision={info.revision} />, targets["profile-info"])}
       {tabs && createPortal(<WardrobeTabs {...tabs} />, targets["wardrobe-subcategories"])}
       {panels && createPortal(<WardrobePanels {...panels} />, targets.wbody)}
-      {levels && createPortal(<LevelList {...levels} />, targets.lvlist)}
+      {createPortal(
+        <>
+          <h3 className="vt">Levels &amp; rewards</h3>
+          <p className="how">
+            Earn XP: <b>+10</b> per habit, <b>+15</b> for finishing a group,{" "}
+            <b>+30</b> for finishing your whole day.
+          </p>
+          <div id="lvlist">{levels && <LevelList {...levels} />}</div>
+        </>,
+        targets["v-lv"],
+      )}
     </>
   );
 }

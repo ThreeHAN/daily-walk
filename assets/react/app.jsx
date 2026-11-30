@@ -22,7 +22,7 @@ export { renderPeopleIndex } from "./world/people-index.jsx";
 export { renderProfile } from "./profile/profile-shell.jsx";
 export { renderAccountActions } from "./profile/account-actions.jsx";
 export { renderProfileList } from "./profile/profile-list.jsx";
-export { renderProfilePets } from "./profile/profile-pets.jsx";
+export { renderProfilePortraits } from "./profile/profile-portraits.jsx";
 export { renderProfileStatus } from "./profile/profile-status.jsx";
 export { renderProgressSummary } from "./habits/progress-summary.jsx";
 export { renderStreakOverlay } from "./progress/streak-overlay.jsx";

@@ -223,10 +223,11 @@ Back button returns from a section to the profile menu, then closes the profile;
 Done also closes the main menu.
 Its scrollable content remains centered on wider screens, except for the
 edge-to-edge wardrobe. The profile shell renders its banner, menu, info, wardrobe categories, wardrobe
-panels, and level list through one root and portals into
-the existing screen containers. Profile pets, account list, and sign-in remain
+panels, and complete levels-and-rewards view through one root and portals into
+the existing screen containers. The three profile traveler previews and their
+pets render in separate React roots; account list and sign-in also remain
 independent roots. The shell controls which existing profile view is
-visible; avatar artwork and account controls remain owned by legacy code.
+visible; legacy code supplies avatar artwork and owns account actions.
 `profileBridge` supplies current profile snapshots and actions to the profile
 UI on explicit refreshes. `refreshProfile` prepares each view through the bridge
 and sends its data and navigation together to `renderProfile` in one synchronous
@@ -253,7 +254,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 | Toast notifications                             | [`toast.jsx`](assets/react/shared/toast.jsx), [`profile.js`](assets/js/features/profile.js) |
 | Floating XP and confetti                        | [`visual-effects.jsx`](assets/react/shared/visual-effects.jsx), [`floating-xp.jsx`](assets/react/progress/floating-xp.jsx), [`runtime.js`](assets/js/core/runtime.js), [`profile.js`](assets/js/features/profile.js) |
 | Profile status bar                              | [`profile-status.jsx`](assets/react/profile/profile-status.jsx), [`accounts.js`](assets/js/core/accounts.js)                                       |
-| Profile banner, menu, pets, and wardrobe        | [`profile-shell.jsx`](assets/react/profile/profile-shell.jsx), [`profile-banner.jsx`](assets/react/profile/profile-banner.jsx), [`profile-menu.jsx`](assets/react/profile/profile-menu.jsx), [`profile-pets.jsx`](assets/react/profile/profile-pets.jsx), [`wardrobe-tabs.jsx`](assets/react/profile/wardrobe-tabs.jsx), [`wardrobe-panels.jsx`](assets/react/profile/wardrobe-panels.jsx), [`profile.js`](assets/js/features/profile.js) |
+| Profile banner, menu, pets, and wardrobe        | [`profile-shell.jsx`](assets/react/profile/profile-shell.jsx), [`profile-banner.jsx`](assets/react/profile/profile-banner.jsx), [`profile-menu.jsx`](assets/react/profile/profile-menu.jsx), [`profile-portraits.jsx`](assets/react/profile/profile-portraits.jsx), [`wardrobe-tabs.jsx`](assets/react/profile/wardrobe-tabs.jsx), [`wardrobe-panels.jsx`](assets/react/profile/wardrobe-panels.jsx), [`profile.js`](assets/js/features/profile.js) |
 | XP, levels, and rewards                         | [`level-hero.jsx`](assets/react/progress/level-hero.jsx), [`level-list.jsx`](assets/react/progress/level-list.jsx), [`level-title.jsx`](assets/react/progress/level-title.jsx), [`level-up.jsx`](assets/react/progress/level-up.jsx), [`profile.js`](assets/js/features/profile.js) |
 | New habit editor                                | [`habit-editor.jsx`](assets/react/habits/habit-editor.jsx), [`habits.js`](assets/js/features/habits.js)                                            |
 | Habit checklist, progress, water, journal, and weekly activity | [`habit-list.jsx`](assets/react/habits/habit-list.jsx), [`progress-summary.jsx`](assets/react/habits/progress-summary.jsx), [`water-tracker.jsx`](assets/react/habits/water-tracker.jsx), [`journal.jsx`](assets/react/habits/journal.jsx), [`weekly-chart.jsx`](assets/react/habits/weekly-chart.jsx), [`app.js`](assets/js/app.js), [`habits.js`](assets/js/features/habits.js) |

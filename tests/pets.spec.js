@@ -101,6 +101,45 @@ test("wardrobe keeps locked pets interactive and refreshes unlocked choices", as
   expect(await page.evaluate(() => S.p.pet)).toBe("none");
 });
 
+test("React profile portraits update together with their pets without replacing the previews", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  const ids = ["profile-banner-stage", "profile-wardrobe-stage", "profile-info-stage"];
+  for (const id of ids) await expect(page.locator("#" + id)).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#profile-wardrobe-stage .pv")).toHaveAttribute("aria-label", "Traveler preview");
+  await expect(page.locator("#profile-banner-stage .pv")).toHaveAttribute("aria-hidden", "true");
+
+  const result = await page.evaluate((stageIds) => {
+    const stages = stageIds.map((id) => document.getElementById(id));
+    const previews = stages.map((stage) => stage.querySelector(".pv"));
+    const before = previews[0].innerHTML;
+    S.p.hat = S.p.hat === "cap" ? "beanie" : "cap";
+    S.p.pet = "chick";
+    paint();
+    const expected = document.getElementById("pal").innerHTML;
+    return stages.map((stage, index) => ({
+      stable: previews[index] === stage.querySelector(".pv"),
+      changed: stage.querySelector(".pv").innerHTML !== before,
+      portrait: stage.querySelector(".pv").innerHTML === expected,
+      pet: stage.querySelector(".profile-pet img").getAttribute("src"),
+      headPet: !!stage.querySelector(".head-pet"),
+    }));
+  }, ids);
+  expect(result).toEqual(ids.map(() => ({
+    stable: true,
+    changed: true,
+    portrait: true,
+    pet: "assets/svg/pets/chick.svg?v=pixel-pets-1",
+    headPet: false,
+  })));
+  expect(errors).toEqual([]);
+});
+
 test("equipped pets sit beside the traveler in profile previews and update when changed", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);

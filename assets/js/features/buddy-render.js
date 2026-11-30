@@ -450,11 +450,8 @@ function paint() {
   const profileLook = personLayers({ ...S.p, pet: "none" });
   DailyWalkReact.renderBuddyWidget({ portrait: profileLook });
   renderDashboardControls(profileLook);
-  document.querySelectorAll(".pv:not(#lu .pv)").forEach((e) => {
-    e.innerHTML = e.closest("#pm") ? profileLook : l;
-  });
+  DailyWalkReact.renderProfilePortraits({ portrait: profileLook, pet: petById(S.p.pet) });
   DailyWalkReact.renderLevelUp({ portrait: l });
-  DailyWalkReact.renderProfilePets(petById(S.p.pet));
 }
 function streakBest() {
   const ds = Object.keys(S.days)

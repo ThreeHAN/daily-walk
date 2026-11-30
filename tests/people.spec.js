@@ -588,6 +588,13 @@ test("levels and rewards reflect XP thresholds when reopened and after reload", 
   await page.evaluate(() => { S.xp = 79; save(); });
   await click(page, "#prof");
   await click(page, "#go-lv");
+  const levelView = page.locator("#v-lv");
+  await expect(levelView).toHaveAttribute("data-react-root", "");
+  await expect(levelView.locator("h3")).toHaveText("Levels & rewards");
+  await expect(levelView.locator("p")).toHaveText(
+    "Earn XP: +10 per habit, +15 for finishing a group, +30 for finishing your whole day.",
+  );
+  await levelView.evaluate((element) => { window.levelView = element; });
   const rows = page.locator("#lvlist .lvrow");
   await expect(rows).toHaveCount(10);
   await expect(rows.nth(0)).toHaveClass(/cur/);
@@ -600,6 +607,7 @@ test("levels and rewards reflect XP thresholds when reopened and after reload", 
   await page.evaluate(() => { S.xp = 80; save(); });
   await click(page, "#profile-header button");
   await click(page, "#go-lv");
+  expect(await levelView.evaluate((element) => element === window.levelView)).toBe(true);
   await expect(rows.nth(0)).toHaveClass(/past/);
   await expect(rows.nth(1)).toHaveClass(/cur/);
   await expect(rows.nth(1).locator("span:last-child .ic svg")).toHaveCount(1);
