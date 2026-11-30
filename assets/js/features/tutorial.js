@@ -105,7 +105,7 @@ function closeTourPanels() {
   $("pm").classList.remove("show");
   $("ix").classList.remove("show");
   $("hm").classList.remove("show");
-  if ($("gl").classList.contains("show")) {
+  if (DailyWalkReact.isWorldMapOpen()) {
     closeWorld();
   }
 }

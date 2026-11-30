@@ -294,7 +294,11 @@ test("React buddy modal shells open and dismiss through controls and backdrop", 
   await expect(page.locator("#app-shell > #sm")).toHaveCount(1);
   await page.locator("#sbtn").click();
   await expect(page.getByRole("dialog", { name: "Buddy stats" })).toBeVisible();
+  expect(await page.evaluate(() => DailyWalkReact.isBuddyStatsOpen())).toBe(true);
+  await page.getByRole("dialog", { name: "Buddy stats" }).locator(".grab").click();
+  await expect(page.locator("#sm")).toHaveClass(/show/);
   await page.locator("#sdone").click();
+  expect(await page.evaluate(() => DailyWalkReact.isBuddyStatsOpen())).toBe(false);
   await page.evaluate(() => openBuddyModal(TW.ws[0], "b"));
   await expect(page.getByRole("dialog", { name: "Buddy details" })).toBeVisible();
   await page.locator("#bdone").click();
@@ -304,6 +308,30 @@ test("React buddy modal shells open and dismiss through controls and backdrop", 
     document.getElementById("bm").click();
   });
   await expect(page.locator("#bm")).not.toHaveClass(/show/);
+});
+
+test("buddy dialog visibility follows the store without remounting or changing game data", async ({ page }) => {
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  const before = await page.evaluate(() => {
+    window.buddyDialogs = ["bm", "sm"].map((id) => document.getElementById(id));
+    const saved = JSON.stringify(S);
+    DailyWalkReact.setBuddyModalOpen(true);
+    DailyWalkReact.setBuddyStatsOpen(true);
+    return saved;
+  });
+  await expect(page.locator("#bm")).toHaveClass(/show/);
+  await expect(page.locator("#sm")).toHaveClass(/show/);
+  await page.evaluate(() => DailyWalkReact.setBuddyModalOpen(false));
+  await expect(page.locator("#bm")).not.toHaveClass(/show/);
+  await expect(page.locator("#sm")).toHaveClass(/show/);
+  await page.locator("#sm").evaluate((element) => element.click());
+  await expect(page.locator("#sm")).not.toHaveClass(/show/);
+  expect(await page.evaluate(() => ({
+    stable: window.buddyDialogs.every((node) => node === document.getElementById(node.id)),
+    statsOpen: DailyWalkReact.isBuddyStatsOpen(),
+    saved: JSON.stringify(S),
+  }))).toEqual({ stable: true, statsOpen: false, saved: before });
 });
 
 test("buddy dialogs retain their controls and focus across app and content updates", async ({ page }) => {
@@ -800,6 +828,13 @@ test("buddy stats show totals and ties, refresh while open, and preserve data", 
   expect(await page.evaluate(() => JSON.stringify({ stats: S.bs, residents: S.res }))).toBe(saved);
   await page.locator("#sdone").evaluate((button) => button.click());
   await expect(page.locator("#sm")).not.toHaveClass(/show/);
+
+  await page.evaluate(() => { S.bs.clicks = 8; });
+  await page.clock.fastForward(20000);
+  await expect(page.locator("#ssum")).toContainText("15 taps");
+  await page.locator("#sbtn").evaluate((button) => button.click());
+  await expect(page.locator("#ssum")).toContainText("16 taps");
+  await page.locator("#sdone").evaluate((button) => button.click());
 
   await page.evaluate(() => {
     S.res = [];

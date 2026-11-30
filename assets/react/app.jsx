@@ -3,7 +3,9 @@ export { renderBuddyDetails } from "./world/buddy-details.jsx";
 export { getCurrentPage, setCurrentPage } from "./app-store.js";
 export { renderBuddyStats } from "./world/buddy-stats.jsx";
 export { renderBuddyWidget } from "./habits/buddy-widget.jsx";
-export { renderBuddyShell, renderBuddyStatsShell } from "./world/buddy-modal-shells.jsx";
+export {
+  isBuddyStatsOpen, renderBuddyShell, renderBuddyStatsShell, setBuddyModalOpen, setBuddyStatsOpen,
+} from "./world/buddy-modal-shells.jsx";
 export { renderDailyVerse, getDailyVerse, loadDailyVerse } from "./world/daily-verse.jsx";
 export { renderGraduation } from "./world/graduation.jsx";
 export { renderGlobe } from "./world/globe.jsx";
@@ -29,8 +31,8 @@ export { renderTownScene } from "./world/town-scene.jsx";
 export { renderTownCompletion } from "./world/town-completion.jsx";
 export { renderTownStatus } from "./world/town-status.jsx";
 export { renderToast } from "./shared/toast.jsx";
-export { renderTravelOverlay } from "./world/travel-overlay.jsx";
+export { closeTravelOverlay, renderTravelOverlay } from "./world/travel-overlay.jsx";
 export { renderTutorial } from "./tutorial/tutorial.jsx";
 export { renderWorldTownList } from "./world/world-town-list.jsx";
-export { renderWorldMapShell } from "./world/world-map-shell.jsx";
+export { isWorldMapOpen, renderWorldMapShell, setWorldMapOpen } from "./world/world-map-shell.jsx";
 export { renderWorldActions } from "./world/world-actions.jsx";

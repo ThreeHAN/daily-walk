@@ -24,9 +24,17 @@ function TravelContents({ name, description, hill, ground, foliage, icon, iconTe
 
 export const TravelOverlay = memo(function TravelOverlay() {
   const travel = useStore(appStore, (state) => state.world.travel);
-  return <div className="tv" id="tv">{travel && <TravelContents {...travel} />}</div>;
+  const open = useStore(appStore, (state) => state.world.travelOpen);
+  return <div className={"tv" + (open ? " show" : "")} id="tv"
+    style={travel ? { background: travel.background } : undefined}>
+    {travel && <TravelContents {...travel} />}
+  </div>;
 });
 
 export function renderTravelOverlay(props) {
-  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, travel: props } })));
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, travel: props, travelOpen: true } })));
+}
+
+export function closeTravelOverlay() {
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, travelOpen: false } })));
 }

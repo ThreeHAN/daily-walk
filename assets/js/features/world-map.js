@@ -136,7 +136,7 @@ function renderGlobeFrame() {
   DailyWalkReact.renderGlobe({ planet: plCfg, land: gLandSvg(), islands });
 }
 function globeLoop() {
-  if (!$("gl").classList.contains("show")) {
+  if (!DailyWalkReact.isWorldMapOpen()) {
     GLB.raf = 0;
     return;
   }
@@ -181,7 +181,7 @@ function moveGlobeDrag(e) {
   renderGlobeFrame();
 }
 function closeWorld() {
-  $("gl").classList.remove("show");
+  DailyWalkReact.setWorldMapOpen(false);
   stopGlobe();
 }
 function renderWorldMapShell() {
@@ -264,7 +264,7 @@ function openWorld() {
   GLB.lon = -g[0];
   GLB.lat = 0;
   drawWorld();
-  $("gl").classList.add("show");
+  DailyWalkReact.setWorldMapOpen(true);
   startGlobe();
 }
 function visit(id) {
@@ -300,22 +300,19 @@ function settle(id) {
   travel(id);
 }
 function travel(id) {
-  const c = NB[id],
-    t = $("tv");
-  t.style.background =
-    "linear-gradient(180deg," + c.sky[0] + " 50%," + c.sky[1] + " 50%)";
+  const c = NB[id];
   DailyWalkReact.renderTravelOverlay({
     name: c.n,
     description: c.d,
+    background: "linear-gradient(180deg," + c.sky[0] + " 50%," + c.sky[1] + " 50%)",
     hill: c.hill,
     ground: c.gr[1],
     foliage: c.gr[0],
     icon: icoSvg,
     iconTextParts,
   });
-  t.classList.add("show");
   setTimeout(() => {
-    t.classList.remove("show");
+    DailyWalkReact.closeTravelOverlay();
     if (currentPage() !== "t") go("t");
     else townOpen();
     setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 40, CONF), 500);

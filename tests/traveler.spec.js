@@ -57,6 +57,13 @@ test("travel shows a moving natural landscape in the destination colors", async 
   const landscape = page.locator("#travel-landscape");
   await expect(overlay).toBeVisible();
   await expect(page.locator("#tvn")).toHaveText("Welcome to Seaside Harbor");
+  expect(await overlay.evaluate((element) => element.style.background)).toBe(
+    await page.evaluate(() => {
+      const sample = document.createElement("div");
+      sample.style.background = "linear-gradient(180deg," + NB.seaside.sky[0] + " 50%," + NB.seaside.sky[1] + " 50%)";
+      return sample.style.background;
+    }),
+  );
   await expect(landscape.locator(".travel-hills")).toHaveCount(2);
   await expect(landscape.locator(".travel-trees")).toHaveCount(2);
   const scenery = await landscape.evaluate((element) => {
@@ -83,6 +90,39 @@ test("travel shows a moving natural landscape in the destination colors", async 
   await expect(page.locator("#pg-t")).toBeVisible();
   expect(await page.evaluate(() => S.nb.cur)).toBe("seaside");
   await expect(page.locator("#bld .bd").first()).toBeAttached();
+});
+
+test("map and travel bridges control their React-owned overlays", async ({ page }) => {
+  const map = page.locator("#gl");
+  const travelOverlay = page.locator("#tv");
+  await expect(map).toBeHidden();
+  await expect(travelOverlay).toBeHidden();
+
+  await page.evaluate(() => {
+    DailyWalkReact.setWorldMapOpen(true);
+    DailyWalkReact.renderTravelOverlay({
+      name: "Test destination",
+      description: "Test journey",
+      background: "rgb(12, 34, 56)",
+      hill: "#123456",
+      ground: "#234567",
+      foliage: "#345678",
+      icon: icoSvg,
+      iconTextParts,
+    });
+  });
+  await expect(map).toBeVisible();
+  await expect(travelOverlay).toBeVisible();
+  await expect(travelOverlay).toHaveCSS("background-color", "rgb(12, 34, 56)");
+  await expect(page.locator("#tvn")).toHaveText("Welcome to Test destination");
+  await page.evaluate(() => {
+    drawWorld();
+    DailyWalkReact.setWorldMapOpen(false);
+    DailyWalkReact.closeTravelOverlay();
+  });
+  await expect(map).toBeHidden();
+  await expect(travelOverlay).toBeHidden();
+  await expect(travelOverlay).toHaveCSS("background-color", "rgb(12, 34, 56)");
 });
 
 test("React travel overlay updates destinations and keeps the existing transition timing", async ({ page }) => {
@@ -137,6 +177,13 @@ test("React travel overlay updates destinations and keeps the existing transitio
   await expect(overlay).toBeVisible();
   await expect(page.locator("#tvn")).toHaveText("Welcome to " + next.name);
   await expect(page.locator("#tvd")).toHaveText(next.description);
+  expect(await overlay.evaluate((element) => element.style.background)).toBe(
+    await page.evaluate(() => {
+      const sample = document.createElement("div");
+      sample.style.background = "linear-gradient(180deg," + NB.snowy.sky[0] + " 50%," + NB.snowy.sky[1] + " 50%)";
+      return sample.style.background;
+    }),
+  );
   await expect(page.locator("#travel-landscape .travel-hills").first()).toHaveAttribute("fill", next.hill);
   await page.clock.fastForward(2600);
   await expect(overlay).toBeHidden();
@@ -230,7 +277,9 @@ test("the app shell preserves the world map controls and town list across update
     if (message.type() === "error") errors.push(message.text());
   });
   await page.locator('button[data-p="t"]').evaluate((button) => button.click());
+  expect(await page.evaluate(() => DailyWalkReact.isWorldMapOpen())).toBe(false);
   await page.locator("#wbtn").evaluate((button) => button.click());
+  expect(await page.evaluate(() => DailyWalkReact.isWorldMapOpen())).toBe(true);
   await page.evaluate(() => stopGlobe());
   await expect(page.locator("#app-shell > #gl")).toHaveCount(1);
   await expect(page.locator("#gsvg")).not.toHaveAttribute("data-react-root", "");
@@ -272,8 +321,10 @@ test("the app shell preserves the world map controls and town list across update
   await expect(page.locator("#wc-seaside .wbt")).toBeEnabled();
   await page.keyboard.press("Enter");
   await expect(page.locator("#gl")).not.toHaveClass(/show/);
+  expect(await page.evaluate(() => DailyWalkReact.isWorldMapOpen())).toBe(false);
   expect(await page.evaluate(() => GLB.raf)).toBe(0);
   await page.locator("#wbtn").evaluate((button) => button.click());
+  expect(await page.evaluate(() => DailyWalkReact.isWorldMapOpen())).toBe(true);
   await expect(page.locator("#wc-seaside .wbt")).toBeEnabled();
   await expect(page.locator("#glh")).toContainText("1 of 48 towns helped");
   expect(errors).toEqual([]);

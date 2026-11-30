@@ -18,6 +18,20 @@ The development command watches Sass, the React source, and the app files.
 Saving HTML, CSS, JavaScript, JSX, or SVG changes rebuilds as needed and reloads
 the browser. React hot component state is not used.
 
+### Inspect Zustand state
+
+Install the Redux DevTools browser extension and open its panel to select the
+`Daily Walk` instance. When opening the site directly from a file, allow the
+extension access to file URLs in the browser's extension settings. No extension
+is required to run the app.
+
+The DevTools connection shows transient React snapshots, not the authoritative
+saved game state. Entries are labeled by the changed store section; globe animation
+frames are omitted. Inspection and export are supported, but replay, editing, and
+time travel are disabled because snapshots contain callbacks and classic scripts
+still own game state. Snapshots can include profile and journal data; treat exported
+DevTools history as private.
+
 ### A note for Declan
 
 `npm run dev` is like starting your app's workshop. It opens a local web server
@@ -170,7 +184,9 @@ visual effects, profile, world map, travel overlay, buddy dialogs, People index,
 habit editor, celebrations, and World status, scenery, counters, action and
 completion cards, daily verse, and guided tour under one root. Overlay containers
 are rendered by their feature components, remain mounted, and keep their
-visibility and transition classes under legacy control.
+visibility and transition classes under legacy control except the world map,
+travel overlay, and buddy dialogs, whose visibility is React-controlled. React
+also controls the travel background.
 The graduation screens render in React; town logic retains chest rolls, reveal
 timing, rewards, and saved-state changes.
 Onboarding uses a body-level portal to escape the normally hidden profile screen.
@@ -224,22 +240,24 @@ the page or changing persisted game state.
 The User Profiles card, its save status, profile list, and backup controls
 render in React while account logic remains responsible for status updates,
 storage, and validation.
-Buddy details and stats dialogs, including their contents and controls, are
-part of the app shell; town logic still owns their data, visibility, and refresh
-timing.
+Buddy details and stats dialogs, including their contents, visibility, and
+dismissal controls, are part of the app shell and use transient Zustand state.
+Town logic still supplies their data and controls refresh timing.
 The People index is part of the app shell. Its search remains intact during
 data and page updates and resets when the index is reopened.
 The town scenery is a child of the app shell; town logic supplies biome artwork,
 buildings, and day/night shading. Shading updates preserve bird animations while
 explicit scene redraws refresh buildings. Walkers and companions remain managed
 by the town animation loop.
-The world-map dialog, globe, and town list are part of the app shell. Globe
-logic supplies projected land and town positions and retains its pointer and
-animation loops. Separate transient snapshots keep globe frames from rerendering
-the town list and preserve the map controls and guided tour target.
+The world-map dialog, globe, and town list are part of the app shell. Zustand
+owns map visibility, while globe logic supplies projected land and town positions
+and retains its pointer and animation loops. Separate transient snapshots keep
+globe frames from rerendering the town list and preserve the map controls and
+guided tour target.
 The travel overlay, including its landscape, balloon, and destination text, is
-part of the app shell. World-map logic supplies the destination and retains the
-overlay timing and town transition.
+part of the app shell. Zustand owns its visibility and destination background;
+world-map logic supplies the destination and retains the overlay timing and town
+transition.
 The streak and level-up overlays are part of the app shell. Collection and
 profile logic retain celebration timing, flame animation, and dismissal effects;
 the streak Continue button stays mounted for the guided tour, and reopening the

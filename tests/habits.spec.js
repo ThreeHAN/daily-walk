@@ -260,13 +260,18 @@ test("shell-owned toast and effects retain their stacking above dialogs", async 
   expect(stacking).toEqual([...stacking].sort((a, b) => a - b));
 });
 
-test("shell-owned overlays keep legacy visibility and their stacking order", async ({ page }) => {
+test("shell-owned overlays keep their visibility and stacking order", async ({ page }) => {
   const result = await page.evaluate(() => {
     const ids = ["tv", "cs", "gl", "lu", "sp", "ix", "hm", "bm", "sm", "pm"];
     const overlays = ids.map((id) => document.getElementById(id));
-    for (const overlay of overlays) overlay.classList.add("show");
-    const travel = document.getElementById("tv");
-    travel.style.background = "rgb(12, 34, 56)";
+    for (const overlay of overlays.filter((element) => !["tv", "gl", "bm", "sm"].includes(element.id)))
+      overlay.classList.add("show");
+    openWorld();
+    travel("seaside");
+    DailyWalkReact.setBuddyModalOpen(true);
+    DailyWalkReact.setBuddyStatsOpen(true);
+    const travelOverlay = document.getElementById("tv");
+    const background = travelOverlay.style.background;
     go("l");
     go("h");
     tickClock();
@@ -275,13 +280,13 @@ test("shell-owned overlays keep legacy visibility and their stacking order", asy
       stable: overlays.every((overlay, index) =>
         overlay === document.getElementById(ids[index]) && overlay.classList.contains("show")),
       shellOwned: overlays.every((overlay) => overlay.parentElement.id === "app-shell"),
-      background: travel.style.background,
+      background: travelOverlay.style.background === background && !!background,
       order: overlays.map((overlay) => layers.indexOf(overlay)),
     };
   });
   expect(result.stable).toBe(true);
   expect(result.shellOwned).toBe(true);
-  expect(result.background).toBe("rgb(12, 34, 56)");
+  expect(result.background).toBe(true);
   expect(result.order.every((index) => index >= 0)).toBe(true);
   expect(result.order).toEqual([...result.order].sort((a, b) => a - b));
 });

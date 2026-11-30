@@ -1,5 +1,6 @@
 const { test, expect } = require("./helpers/test");
 const { continueLocally, reachStartupChoice, completeAvatar } = require("./helpers/onboarding");
+const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
@@ -79,6 +80,60 @@ async function signIn(page, button) {
   await expect(page).toHaveURL(/\/auth\/v1\/authorize/);
   await page.goto(`${site}/?code=test-code`);
 }
+
+test("Redux DevTools observes transient store changes without replay or globe frame noise", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.devtoolsEvents = [];
+    window.__REDUX_DEVTOOLS_EXTENSION__ = {
+      connect(options) {
+        window.devtoolsOptions = options;
+        return {
+          init(state) {
+            window.devtoolsInitialPage = state.currentPage;
+          },
+          send(action, state) {
+            window.devtoolsEvents.push({
+              type: action.type,
+              page: state.currentPage,
+              mapOpen: state.world.mapOpen,
+              travelOpen: state.world.travelOpen,
+            });
+          },
+        };
+      },
+    };
+  });
+  await page.goto(pathToFileURL(path.join(root, "index.html")).href);
+  await continueLocally(page);
+  const result = await page.evaluate(() => {
+    window.devtoolsEvents.length = 0;
+    go("t");
+    openWorld();
+    stopGlobe();
+    const beforeFrame = window.devtoolsEvents.length;
+    renderGlobeFrame();
+    const afterFrame = window.devtoolsEvents.length;
+    closeWorld();
+    travel("seaside");
+    return {
+      name: window.devtoolsOptions.name,
+      features: window.devtoolsOptions.features,
+      initialPage: window.devtoolsInitialPage,
+      events: window.devtoolsEvents,
+      beforeFrame,
+      afterFrame,
+    };
+  });
+  expect(result.name).toBe("Daily Walk");
+  expect(result.features).toEqual({ export: true });
+  expect(result.initialPage).toBe("h");
+  expect(result.events).toContainEqual(expect.objectContaining({ type: "currentPage", page: "t" }));
+  expect(result.events).toContainEqual(expect.objectContaining({ type: "world/mapOpen", mapOpen: true }));
+  expect(result.events).toContainEqual(expect.objectContaining({ type: "world/mapOpen", mapOpen: false }));
+  expect(result.events.some((event) => event.travelOpen && event.type.includes("world/travel"))).toBe(true);
+  expect(result.afterFrame).toBe(result.beforeFrame);
+  await expect(page.locator("#tv")).toBeVisible();
+});
 
 test("feature handlers are wired at bootstrap and work after startup", async ({ page }) => {
   let release;

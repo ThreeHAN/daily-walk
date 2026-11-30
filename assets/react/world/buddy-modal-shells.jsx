@@ -6,7 +6,7 @@ import { IconText } from "../shared/icon-text.jsx";
 import { BuddyDetails } from "./buddy-details.jsx";
 import { BuddyStats } from "./buddy-stats.jsx";
 
-function BuddyShellContents({ hasPet, slide, onBuddy, onPet, onDone, icon, iconTextParts }) {
+function BuddyShellContents({ hasPet, slide, onBuddy, onPet, icon, iconTextParts }) {
   return (
     <div className="sheet" role="dialog" aria-label="Buddy details">
       <div className="grab" />
@@ -19,30 +19,38 @@ function BuddyShellContents({ hasPet, slide, onBuddy, onPet, onDone, icon, iconT
         </button>
       </div>
       <div id="bbody"><BuddyDetails /></div>
-      <button className="done" id="bdone" type="button" onClick={onDone}>Done</button>
+      <button className="done" id="bdone" type="button" onClick={() => setBuddyModalOpen(false)}>Done</button>
     </div>
   );
 }
 
-function StatsShellContents({ onDone, icon, iconTextParts }) {
+function StatsShellContents({ icon, iconTextParts }) {
   return (
     <div className="sheet" role="dialog" aria-label="Buddy stats">
       <div className="grab" />
       <h3 className="vt"><IconText text="📊 Buddy stats" icon={icon} iconTextParts={iconTextParts} /></h3>
       <div id="buddy-stats"><BuddyStats /></div>
-      <button className="done" id="sdone" type="button" onClick={onDone}>Done</button>
+      <button className="done" id="sdone" type="button" onClick={() => setBuddyStatsOpen(false)}>Done</button>
     </div>
   );
 }
 
 export const BuddyShell = memo(function BuddyShell() {
   const shell = useStore(appStore, (state) => state.world.buddyShell);
-  return <div className="modal" id="bm">{shell && <BuddyShellContents {...shell} />}</div>;
+  const open = useStore(appStore, (state) => state.world.buddyOpen);
+  return <div className={"modal" + (open ? " show" : "")} id="bm"
+    onClick={(event) => { if (event.target === event.currentTarget) setBuddyModalOpen(false); }}>
+    {shell && <BuddyShellContents {...shell} />}
+  </div>;
 });
 
 export const StatsShell = memo(function StatsShell() {
   const shell = useStore(appStore, (state) => state.world.buddyStatsShell);
-  return <div className="modal" id="sm">{shell && <StatsShellContents {...shell} />}</div>;
+  const open = useStore(appStore, (state) => state.world.buddyStatsOpen);
+  return <div className={"modal" + (open ? " show" : "")} id="sm"
+    onClick={(event) => { if (event.target === event.currentTarget) setBuddyStatsOpen(false); }}>
+    {shell && <StatsShellContents {...shell} />}
+  </div>;
 });
 
 export function renderBuddyShell(props) {
@@ -51,4 +59,16 @@ export function renderBuddyShell(props) {
 
 export function renderBuddyStatsShell(props) {
   flushSync(() => appStore.setState((state) => ({ world: { ...state.world, buddyStatsShell: props } })));
+}
+
+export function setBuddyModalOpen(open) {
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, buddyOpen: open } })));
+}
+
+export function setBuddyStatsOpen(open) {
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, buddyStatsOpen: open } })));
+}
+
+export function isBuddyStatsOpen() {
+  return appStore.getState().world.buddyStatsOpen;
 }

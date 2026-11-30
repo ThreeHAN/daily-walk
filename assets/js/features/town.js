@@ -41,7 +41,7 @@ function openBuddyModal(w, slide) {
   bmData = w;
   bmSlide = slide === "p" && petById(w.companion || w.p.pet) ? "p" : "b";
   renderBuddyModal();
-  $("bm").classList.add("show");
+  DailyWalkReact.setBuddyModalOpen(true);
 }
 
 function poke(w) {
@@ -617,7 +617,7 @@ function openGraduationFromProfile() {
 }
 function openBuddyStats() {
   fillStats();
-  $("sm").classList.add("show");
+  DailyWalkReact.setBuddyStatsOpen(true);
 }
 function renderBuddyShell(hasPet = false) {
   DailyWalkReact.renderBuddyShell({
@@ -625,7 +625,6 @@ function renderBuddyShell(hasPet = false) {
     slide: bmSlide,
     onBuddy: () => { bmSlide = "b"; renderBuddyModal(); },
     onPet: () => { bmSlide = "p"; renderBuddyModal(); },
-    onDone: () => $("bm").classList.remove("show"),
     icon: icoSvg,
     iconTextParts,
   });
@@ -633,19 +632,12 @@ function renderBuddyShell(hasPet = false) {
 function initTown() {
   renderBuddyShell();
   DailyWalkReact.renderBuddyStatsShell({
-    onDone: () => $("sm").classList.remove("show"),
     icon: icoSvg,
     iconTextParts,
   });
-  $("bm").onclick = (e) => {
-    if (e.target === $("bm")) $("bm").classList.remove("show");
-  };
   renderDailyVerse();
-  $("sm").onclick = (e) => {
-    if (e.target === $("sm")) $("sm").classList.remove("show");
-  };
   setInterval(() => {
-    if ($("sm").classList.contains("show")) fillStats();
+    if (DailyWalkReact.isBuddyStatsOpen()) fillStats();
   }, 20000);
   $("gbtn").onclick = askGrad;
 }

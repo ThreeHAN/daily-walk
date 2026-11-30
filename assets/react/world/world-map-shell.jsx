@@ -25,9 +25,18 @@ function WorldMapContent({ helped, total, onClose, onPointerDown, onPointerMove,
 
 export const WorldMapShell = memo(function WorldMapShell() {
   const map = useStore(appStore, (state) => state.world.map);
-  return <div className="gl" id="gl">{map && <WorldMapContent {...map} />}</div>;
+  const open = useStore(appStore, (state) => state.world.mapOpen);
+  return <div className={"gl" + (open ? " show" : "")} id="gl">{map && <WorldMapContent {...map} />}</div>;
 });
 
 export function renderWorldMapShell(props) {
   flushSync(() => appStore.setState((state) => ({ world: { ...state.world, map: props } })));
+}
+
+export function isWorldMapOpen() {
+  return !!appStore.getState().world.mapOpen;
+}
+
+export function setWorldMapOpen(open) {
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, mapOpen: open } })));
 }
