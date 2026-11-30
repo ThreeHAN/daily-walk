@@ -40,9 +40,9 @@ static server for a production-like run.
 In the repository's **Settings > Pages**, set **Build and deployment > Source**
 to **GitHub Actions**. Push the workflow to `main` to deploy; subsequent pushes
 to `main` deploy automatically. You can also run **Deploy to GitHub Pages**
-manually from the Actions tab. The workflow rebuilds the CSS and React bundle
-before running the browser tests and publishing. A failed build or test prevents
-deployment.
+manually from the Actions tab. Four parallel Playwright shards each build and
+test the unconfigured app, while a separate job builds the published bundle.
+Deployment waits for the build and every test shard to pass.
 
 Once the deployment succeeds, the site should be available at
 <https://threehan.github.io/daily-walk/>. Profiles are stored locally; Supabase
@@ -581,6 +581,13 @@ Run the browser regression tests with:
 
 ```sh
 npm test
+```
+
+The deployment workflow runs the same full suite with test-level parallelism
+across four shards. To run one shard locally, use:
+
+```sh
+npm test -- --fully-parallel --workers=2 --shard=1/4
 ```
 
 Each test uses an isolated browser context and does not change your saved

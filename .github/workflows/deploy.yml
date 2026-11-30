@@ -13,8 +13,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,7 +29,18 @@ jobs:
       - run: npm run build:css
       - run: npm run build:react
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - run: npm test -- --fully-parallel --workers=2 --shard=${{ matrix.shard }}/4
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build:css
       - name: Configure published YouVersion integration
         run: npm run build:react
         env:
@@ -40,7 +55,7 @@ jobs:
           path: _site
 
   deploy:
-    needs: build
+    needs: [build, test]
     runs-on: ubuntu-latest
     permissions:
       pages: write

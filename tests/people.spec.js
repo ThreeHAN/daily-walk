@@ -237,7 +237,8 @@ test.describe("mobile profile", () => {
     const choices = group.getByRole("button");
     const first = choices.first();
     const last = choices.last();
-    expect((await first.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    // Account for subpixel rounding in the browser's bounding box.
+    expect((await first.boundingBox()).height).toBeGreaterThanOrEqual(44 - 0.001);
     await first.tap();
     const preview = page.locator(".wardrobe-preview .pv");
     const original = await preview.innerHTML();
