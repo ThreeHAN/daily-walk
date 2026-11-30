@@ -1,7 +1,8 @@
-import { createPortal, flushSync } from "react-dom";
+import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { appStore } from "./app-store.js";
 import { BuddyWidget } from "./habits/buddy-widget.jsx";
+import { AddHabitControl } from "./habits/dashboard-controls.jsx";
 import { DashboardShell } from "./habits/dashboard-shell.jsx";
 import { HabitEditor } from "./habits/habit-editor.jsx";
 import { LeaderboardShell } from "./leaderboard/leaderboard-shell.jsx";
@@ -10,7 +11,7 @@ import { LevelUp } from "./progress/level-up.jsx";
 import { StreakOverlay } from "./progress/streak-overlay.jsx";
 import { ProfileShell } from "./profile/profile-shell.jsx";
 import { IconText } from "./shared/icon-text.jsx";
-import { createRoot, markReactRoot } from "./shared/react-root.js";
+import { createRoot } from "./shared/react-root.js";
 import { Toast } from "./shared/toast.jsx";
 import { VisualEffects } from "./shared/visual-effects.jsx";
 import { Tutorial } from "./tutorial/tutorial.jsx";
@@ -25,35 +26,14 @@ import { WorldActions } from "./world/world-actions.jsx";
 import { WorldMapShell } from "./world/world-map-shell.jsx";
 
 const root = createRoot(document.getElementById("app-shell"));
-const profileTarget = markReactRoot(document.getElementById("pm"));
-const buddyDetailsTarget = markReactRoot(document.getElementById("bm"));
-const buddyStatsTarget = markReactRoot(document.getElementById("sm"));
-const peopleIndexTarget = markReactRoot(document.getElementById("ix"));
-const habitEditorTarget = markReactRoot(document.getElementById("hm"));
-const streakTarget = markReactRoot(document.getElementById("sp"));
-const levelUpTarget = markReactRoot(document.getElementById("lu"));
-const worldMapTarget = markReactRoot(document.getElementById("gl"));
-const travelTarget = markReactRoot(document.getElementById("tv"));
-const tutorialTarget = markReactRoot(document.getElementById("tour"));
-const addTarget = markReactRoot(document.getElementById("add-habit-control"));
 
 function AppShell({ onNavigate, icon, iconTextParts }) {
   const currentPage = useStore(appStore, (state) => state.currentPage);
   return (
     <>
-      {createPortal(<ProfileShell />, profileTarget)}
-      {createPortal(<BuddyShell />, buddyDetailsTarget)}
-      {createPortal(<StatsShell />, buddyStatsTarget)}
-      {createPortal(<PeopleIndex />, peopleIndexTarget)}
-      {createPortal(<HabitEditor />, habitEditorTarget)}
-      {createPortal(<StreakOverlay />, streakTarget)}
-      {createPortal(<LevelUp />, levelUpTarget)}
-      {createPortal(<WorldMapShell />, worldMapTarget)}
-      {createPortal(<TravelOverlay />, travelTarget)}
-      {createPortal(<Tutorial />, tutorialTarget)}
       <div id="buddy"><BuddyWidget /></div>
       <main id="pg-h" hidden={currentPage !== "h"}>
-        <DashboardShell addTarget={addTarget} />
+        <DashboardShell />
       </main>
       <main id="pg-t" hidden={currentPage !== "t"}>
         <TownStatus>
@@ -77,9 +57,21 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
       <main id="pg-l" hidden={currentPage !== "l"}>
         <LeaderboardShell />
       </main>
+      <div className="profile-screen" id="pm" role="region" aria-label="Profile"><ProfileShell /></div>
+      <div className="splash" id="sp"><StreakOverlay /></div>
+      <div className="lvup" id="lu"><LevelUp /></div>
+      <div className="cs" id="cs"><div className="csb" id="csb" data-legacy-dom="" /></div>
+      <div className="modal" id="sm"><StatsShell /></div>
+      <div className="modal" id="bm"><BuddyShell /></div>
+      <div className="gl" id="gl"><WorldMapShell /></div>
+      <div className="tv" id="tv"><TravelOverlay /></div>
+      <div className="modal" id="hm"><HabitEditor /></div>
+      <div className="modal" id="ix"><PeopleIndex /></div>
+      <div id="add-habit-control"><AddHabitControl /></div>
       <div id="toast-root"><Toast /></div>
       <div id="visual-effects-root"><VisualEffects /></div>
       <nav id="nav">{icon && <BottomNav onNavigate={onNavigate} icon={icon} />}</nav>
+      <div className="tour" id="tour" hidden><Tutorial /></div>
     </>
   );
 }

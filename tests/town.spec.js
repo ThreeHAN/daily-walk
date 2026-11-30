@@ -3,6 +3,33 @@ const { continueLocally } = require("./helpers/onboarding");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 
+test("the shell-owned graduation keeps its legacy content, icons, and actions", async ({ page }) => {
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  const residentsBefore = await page.evaluate(() => {
+    askGrad();
+    window.graduationNodes = [document.getElementById("cs"), document.getElementById("csb")];
+    return S.res.length;
+  });
+  await expect(page.locator("#app-shell > #cs #csb")).toHaveAttribute("data-legacy-dom", "");
+  await expect(page.locator("#csb .cstitle .ic svg")).toHaveCount(1);
+  await page.evaluate(() => { go("l"); go("h"); tickClock(); });
+  await expect(page.locator("#cs")).toHaveClass(/show/);
+  expect(await page.evaluate(() => window.graduationNodes.every((node) =>
+    node === document.getElementById(node.id)))).toBe(true);
+  await page.getByRole("button", { name: "Continue ›" }).click();
+  await expect(page.locator("#csb .chest")).toHaveCount(3);
+  await page.locator("#csb .chest").first().click({ force: true });
+  await page.clock.runFor(2600);
+  await page.locator("#csn").fill("New Buddy");
+  await page.locator("#csb .csf button").click();
+  await expect(page.locator("#cs")).not.toHaveClass(/show/);
+  expect(await page.evaluate(() => ({ name: S.p.buddy, residents: S.res.length, xp: S.xp })))
+    .toEqual({ name: "New Buddy", residents: residentsBefore + 1, xp: 0 });
+});
+
 test("town and planet unlocks follow completion progress", async ({ page }) => {
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
   await continueLocally(page);
@@ -200,8 +227,8 @@ test("React buddy modal shells open and dismiss through controls and backdrop", 
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
   await continueLocally(page);
   await page.evaluate(() => { go("t"); townStop(); });
-  await expect(page.locator("#bm")).toHaveAttribute("data-react-root", "");
-  await expect(page.locator("#sm")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #bm")).toHaveCount(1);
+  await expect(page.locator("#app-shell > #sm")).toHaveCount(1);
   await page.locator("#sbtn").click();
   await expect(page.getByRole("dialog", { name: "Buddy stats" })).toBeVisible();
   await page.locator("#sdone").click();

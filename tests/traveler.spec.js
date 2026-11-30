@@ -96,7 +96,7 @@ test("React travel overlay updates destinations and keeps the existing transitio
     window.travelLandscape = document.querySelector("#travel-landscape");
   });
   const overlay = page.locator("#tv");
-  await expect(overlay).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #tv")).toHaveCount(1);
   await expect(overlay.locator(".bal svg")).toBeAttached();
   await expect(page.locator("#tvd .ic svg")).toBeAttached();
   await expect(page.locator("#tvd")).toContainText("<b>Safe harbor</b>");
@@ -232,7 +232,7 @@ test("the app shell preserves the world map controls and town list across update
   await page.locator('button[data-p="t"]').evaluate((button) => button.click());
   await page.locator("#wbtn").evaluate((button) => button.click());
   await page.evaluate(() => stopGlobe());
-  await expect(page.locator("#gl")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #gl")).toHaveCount(1);
   await expect(page.locator("#gsvg")).not.toHaveAttribute("data-react-root", "");
   await expect(page.locator("#glist")).not.toHaveAttribute("data-react-root", "");
   await expect(page.locator("#glt .ic svg")).toBeAttached();

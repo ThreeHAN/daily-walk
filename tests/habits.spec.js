@@ -260,6 +260,32 @@ test("shell-owned toast and effects retain their stacking above dialogs", async 
   expect(stacking).toEqual([...stacking].sort((a, b) => a - b));
 });
 
+test("shell-owned overlays keep legacy visibility and their stacking order", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const ids = ["tv", "cs", "gl", "lu", "sp", "ix", "hm", "bm", "sm", "pm"];
+    const overlays = ids.map((id) => document.getElementById(id));
+    for (const overlay of overlays) overlay.classList.add("show");
+    const travel = document.getElementById("tv");
+    travel.style.background = "rgb(12, 34, 56)";
+    go("l");
+    go("h");
+    tickClock();
+    const layers = document.elementsFromPoint(2, 2);
+    return {
+      stable: overlays.every((overlay, index) =>
+        overlay === document.getElementById(ids[index]) && overlay.classList.contains("show")),
+      shellOwned: overlays.every((overlay) => overlay.parentElement.id === "app-shell"),
+      background: travel.style.background,
+      order: overlays.map((overlay) => layers.indexOf(overlay)),
+    };
+  });
+  expect(result.stable).toBe(true);
+  expect(result.shellOwned).toBe(true);
+  expect(result.background).toBe("rgb(12, 34, 56)");
+  expect(result.order.every((index) => index >= 0)).toBe(true);
+  expect(result.order).toEqual([...result.order].sort((a, b) => a - b));
+});
+
 test("completed habits show buddy encouragement for ten seconds", async ({ page }) => {
   await freezeClock(page);
   const bubble = page.locator("#bubble");
@@ -987,6 +1013,32 @@ test("page selection stays synchronized between the store, classic navigation, a
   await page.reload();
   await expect(page.locator('.nv[data-p="h"]')).toHaveAttribute("aria-current", "page");
   expect(await page.evaluate(() => DailyWalkReact.getCurrentPage())).toBe("h");
+});
+
+test("the shell-owned add button keeps its position and identity across updates", async ({ page }) => {
+  const control = page.locator("#app-shell > #add-habit-control");
+  const button = control.locator("#fab");
+  await expect(button).toBeVisible();
+  await expect(button).toHaveCSS("position", "fixed");
+  await expect.poll(() => button.evaluate((element) =>
+    innerWidth - element.getBoundingClientRect().right)).toBeCloseTo(16, 0);
+  await button.focus();
+  await page.evaluate(() => {
+    window.addHabitNode = document.getElementById("fab");
+    tickClock();
+    paint();
+  });
+  await expect(button).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#hm")).toHaveClass(/show/);
+  await page.evaluate(() => {
+    document.getElementById("hm").classList.remove("show");
+    go("t");
+  });
+  await expect(button).toBeHidden();
+  await page.evaluate(() => go("h"));
+  await expect(button).toBeVisible();
+  expect(await page.evaluate(() => window.addHabitNode === document.getElementById("fab"))).toBe(true);
 });
 
 test("the app shell keeps page and feature containers mounted across navigation", async ({ page }) => {

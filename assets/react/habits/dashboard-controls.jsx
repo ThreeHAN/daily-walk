@@ -21,8 +21,11 @@ export function ResetControl({ onReset }) {
   return <button className="reset" id="reset" onClick={onReset}>Uncheck everything</button>;
 }
 
-export function AddHabitControl({ onAdd, icon }) {
+export function AddHabitControl() {
   const currentPage = useStore(appStore, (state) => state.currentPage);
+  const controls = useStore(appStore, (state) => state.dashboard.controls);
+  if (!controls) return null;
+  const { onAdd, icon } = controls;
   return (
     <button className="fab" id="fab" type="button" aria-label="Add a new habit"
       hidden={currentPage !== "h"} onClick={onAdd}>

@@ -473,7 +473,8 @@ button {
 body.tour-open:not(.tour-review) {
   overflow: hidden;
 }
-body.tour-open > *:not(#tour) {
+body.tour-open > *:not(#app-shell),
+body.tour-open #app-shell > *:not(#tour) {
   pointer-events: none;
 }
 .tour-card {

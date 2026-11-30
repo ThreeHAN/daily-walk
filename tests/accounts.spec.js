@@ -222,10 +222,12 @@ test("React User Profiles card keeps controls and confirmation state across stat
   await expect(card.locator(".acct-h b .ic svg")).toHaveCount(1);
   await expect(card.locator(".how")).toContainText("water, and journal saved separately");
   await expect(page.locator("#syncst")).toContainText("Saved");
-  await click(page, "#uadd");
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now);
+  await click(page, "#uadd");
+  await page.clock.runFor(150);
+  await expect(page.locator("#pn")).toBeFocused();
   const remove = page.locator("#ulist .uitem").filter({ hasText: "Player 1" })
     .getByRole("button", { name: "Delete profile" });
   await remove.evaluate((button) => button.click());
@@ -303,7 +305,7 @@ test("profile info updates names and stats without losing focus or profile data"
     S.checks = { "2026-01-01": { wake: true, cold: false }, "2026-01-02": { wake: true } };
   });
   await click(page, "#ubar");
-  await expect(page.locator("#pm")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #pm")).toHaveCount(1);
   await expect(page.locator("#v-info h3")).toHaveText("My info & Profiles");
   await expect(page.locator("#profile-info-stage .pv")).toBeAttached();
   await page.evaluate(() => {
@@ -351,6 +353,10 @@ test("profile list renders names safely, switches from the row, and deletes afte
   await click(page, "#ubar");
   await page.locator("#pn").fill("Walker 🌙 <b>");
   await page.locator("#bn").fill("Buddy ⭐");
+  await page.evaluate(() => { S.tutorialDone = true; save(); });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now);
   await click(page, "#uadd");
   const secondId = await page.evaluate(() => CUR_UID);
   const rows = page.locator("#ulist .uitem");
@@ -364,7 +370,6 @@ test("profile list renders names safely, switches from the row, and deletes afte
   expect(await page.evaluate(() => CUR_UID)).toBe(firstId);
   await expect(rows.filter({ hasText: "Walker" })).toHaveClass(/cur/);
 
-  await page.clock.install();
   const second = rows.filter({ hasText: "Player 2" });
   const remove = second.getByRole("button", { name: "Delete profile" });
   await remove.evaluate((button) => button.click());

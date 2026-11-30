@@ -44,7 +44,7 @@ test("icon hydration respects marked React roots without excluding legacy conten
     iconize(legacy);
     hydrate();
     const result = {
-      marked: document.querySelector("#pm").hasAttribute("data-react-root"),
+      marked: document.querySelector("#pm").closest("[data-react-root]")?.id === "app-shell",
       reactText: react.querySelector("span").textContent,
       reactIcon: react.querySelector("i").children.length,
       legacyTextIcon: legacy.querySelector("span .ic svg") !== null,
@@ -407,7 +407,7 @@ test("profile menu buttons remain interactive through navigation and reopening",
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.locator("#prof").click();
-  await expect(page.locator("#pm")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #pm")).toHaveCount(1);
   await page.evaluate(() => {
     window.profileSections = ["#profile-header", "#pm .sheet", "#v-menu", "#v-wd", "#v-lv", "#v-info"]
       .map((selector) => document.querySelector(selector));
@@ -487,7 +487,7 @@ test("wardrobe categories retain selection across repeated updates", async ({ pa
   await continueLocally(page);
   await click(page, "#prof");
   await click(page, "#go-wd");
-  await expect(page.locator("#pm")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #pm")).toHaveCount(1);
   await expect(page.locator("#profile-wardrobe-stage .pv")).toBeAttached();
   await page.evaluate(() => {
     window.wardrobeNodes = ["#v-wd .wardrobe-layout", "#profile-wardrobe-stage .pv",
@@ -591,7 +591,7 @@ test("streak overlay keeps its tutorial button and restarts the counter", async 
     curStreak = 2;
     showSplash(true);
   });
-  await expect(page.locator("#sp")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #sp")).toHaveCount(1);
   await expect(page.locator("#spn")).toHaveText("2");
   await page.waitForTimeout(900);
   await expect(page.locator("#spn")).toHaveText("2");
@@ -652,7 +652,7 @@ test("levels and rewards reflect XP thresholds when reopened and after reload", 
   await click(page, "#prof");
   await click(page, "#go-lv");
   const levelView = page.locator("#v-lv");
-  await expect(page.locator("#pm")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #pm")).toHaveCount(1);
   await expect(levelView.locator("h3")).toHaveText("Levels & rewards");
   await expect(levelView.locator("p")).toHaveText(
     "Earn XP: +10 per habit, +15 for finishing a group, +30 for finishing your whole day.",
@@ -1527,6 +1527,18 @@ test("the app shell keeps the active tour and spotlight stable across updates", 
   await page.locator("#tour-skip").click();
   await expect(page.locator("#tour")).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+test("the shell-owned tour blocks other controls while allowing its target and card", async ({ page }) => {
+  await page.evaluate(() => startTour());
+  await expect(page.locator("#app-shell > #tour")).toBeVisible();
+  await expect(page.locator("#prof")).toHaveCSS("pointer-events", "none");
+  await expect(page.locator(".tour-interactive")).toHaveCSS("pointer-events", "auto");
+  await expect(page.locator("#tour-skip")).toHaveCSS("pointer-events", "auto");
+  await page.locator(".tour-interactive").click();
+  await expect(page.locator("#tour-next")).toBeEnabled();
+  await page.locator("#tour-skip").click();
+  await expect(page.locator("#prof")).toHaveCSS("pointer-events", "auto");
 });
 
 test("the flashing spotlight outline stays on screen when its target is clipped", async ({ page }) => {

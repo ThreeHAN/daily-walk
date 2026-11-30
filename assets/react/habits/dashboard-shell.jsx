@@ -1,10 +1,10 @@
 import { memo } from "react";
-import { createPortal, flushSync } from "react-dom";
+import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { appStore } from "../app-store.js";
 import { ProfileStatus } from "../profile/profile-status.jsx";
 import { LevelHero } from "../progress/level-hero.jsx";
-import { AddHabitControl, DashboardControls, ResetControl } from "./dashboard-controls.jsx";
+import { DashboardControls, ResetControl } from "./dashboard-controls.jsx";
 import { DashboardHeading } from "./dashboard-heading.jsx";
 import { HabitList } from "./habit-list.jsx";
 import { Journal } from "./journal.jsx";
@@ -26,7 +26,7 @@ const Water = memo(WaterTracker);
 const JournalView = memo(Journal);
 const Week = memo(WeeklyChart);
 
-export function DashboardShell({ addTarget }) {
+export function DashboardShell() {
   const { heading, controls, status, hero, progress, list, water, journal, week } =
     useStore(appStore, (state) => state.dashboard);
   return (
@@ -46,7 +46,6 @@ export function DashboardShell({ addTarget }) {
       </div>
       <div className="xc" id="week">{week && <Week key={weekRevision} {...week} />}</div>
       <div id="reset-control">{controls && <ResetControl {...controls} />}</div>
-      {controls && createPortal(<AddHabitControl {...controls} />, addTarget)}
     </>
   );
 }

@@ -8,7 +8,7 @@ test("level-up content updates for unlocks, empty rewards, and max level", async
   await reachStartupChoice(page);
   await page.getByRole("button", { name: "Continue locally" }).click();
   await page.getByRole("button", { name: "Skip", exact: true }).click();
-  await expect(page.locator("#lu")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #lu")).toHaveCount(1);
   const portrait = page.locator("#lu .pv");
   const originalPortrait = await portrait.innerHTML();
   await page.evaluate(() => {

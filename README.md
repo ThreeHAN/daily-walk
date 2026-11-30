@@ -155,21 +155,24 @@ sign-in (currently Google and YouVersion) enables synchronization between device
 
 The scripts in `index.html` are classic scripts loaded in dependency order.
 Keep that order when moving code, and update the version in a changed script's
-URL so browsers do not use a stale cached copy. React roots use the shared
-`createRoot` helper in `assets/react/shared/react-root.js`, which marks their
-containers with `data-react-root`. Portal targets use the same marker. Legacy
-icon hydration and text replacement skip marked subtrees except explicitly
-marked legacy-owned areas such as the town walkers. Legacy code also updates
+URL so browsers do not use a stale cached copy. The React root uses the shared
+`createRoot` helper in `assets/react/shared/react-root.js`, which marks its
+container with `data-react-root`. Legacy icon hydration and text replacement
+skip marked subtrees except explicitly marked legacy-owned areas such as the
+town walkers and graduation content. Legacy code also updates
 shell transition classes and the graduation card, plus the guided tour's
 temporary highlights, profile and wardrobe transitions, town building wobble,
 buddy hop and badge pulse, and streak flame animation.
 
 The app shell in `assets/react/app-shell.jsx` renders the page containers,
-dashboard, buddy widget, bottom navigation, leaderboard, toast, visual effects,
-and World status, scenery, counters, action and completion cards, and daily verse
-under one root. Profile, world map, travel overlay, buddy dialogs, People index,
-habit editor, celebrations, guided tour, and add-habit button use portals at
-their existing locations. The Zustand store in `assets/react/app-store.js`
+dashboard, buddy widget, bottom navigation, add-habit button, leaderboard, toast,
+visual effects, profile, world map, travel overlay, buddy dialogs, People index,
+habit editor, celebrations, and World status, scenery, counters, action and
+completion cards, daily verse, and guided tour under one root. Overlay containers
+remain mounted and their visibility and transition classes remain legacy-owned.
+The graduation content remains legacy-owned within its shell container.
+Onboarding uses a body-level portal to escape the normally hidden profile screen.
+The Zustand store in `assets/react/app-store.js`
 owns the current page and transient React snapshots; the page selection
 starts on Habits and is not saved. React shows
 the selected page, and the navigation and add-habit button subscribe to it,
@@ -200,8 +203,8 @@ when the device supports app links, or on the website otherwise. Website links
 open in a new tab so Daily Walk stays open. API verses link to NIV; local
 fallback verses link to their matching KJV passages. The traveler's automatic
 daily verse greeting is unchanged. Verse retrieval does not modify profile storage.
-The source/fallback notice and copyright attribution render through a portal
-in a smaller, muted footer at the end of the World page, below its progression cards.
+The source/fallback notice and copyright attribution render in a smaller, muted
+footer at the end of the World page, below its progression cards.
 The World status and its animated counters are children of the app shell, with
 the scene between them. Town logic supplies the current town, progress, and
 counts when the World page opens; explicit refreshes restart the counters.
