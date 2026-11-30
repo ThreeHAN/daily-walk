@@ -170,13 +170,54 @@ test("profile status updates after a save and the bar still opens profile settin
 
 test("React profile restore control opens the file picker and reports invalid backups", async ({ page }) => {
   await click(page, "#ubar");
-  await expect(page.locator("#account-actions")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#user-profiles-card")).toHaveAttribute("data-react-root", "");
   const chooserPromise = page.waitForEvent("filechooser");
   await page.locator("#uimp").click();
   const chooser = await chooserPromise;
   await chooser.setFiles({ name: "invalid.json", mimeType: "application/json", buffer: Buffer.from("{}") });
   await expect(page.locator("#toast")).toContainText("Could not read that backup file");
   await expect(page.locator("#ufile")).toHaveValue("");
+});
+
+test("React User Profiles card keeps controls and confirmation state across status updates", async ({ page }) => {
+  await click(page, "#ubar");
+  const card = page.locator("#user-profiles-card");
+  await expect(card).toHaveAttribute("data-react-root", "");
+  await expect(card.locator(".acct-h b .ic svg")).toHaveCount(1);
+  await expect(card.locator(".how")).toContainText("water, and journal saved separately");
+  await expect(page.locator("#syncst")).toContainText("Saved");
+  await click(page, "#uadd");
+  const remove = page.locator("#ulist .uitem").filter({ hasText: "Player 1" })
+    .getByRole("button", { name: "Delete profile" });
+  await remove.click();
+  await expect(remove).toHaveText("Delete?");
+  await page.locator("#uimp").focus();
+  await page.evaluate(() => {
+    window.profileCardElements = [
+      document.querySelector("#v-info .acct-box"),
+      document.querySelector("#uimp"),
+      document.querySelector("#ufile"),
+    ];
+    setCloudSyncStatus("🌙 Syncing <b>safe</b>");
+  });
+  await expect(page.locator("#syncst")).toContainText("Syncing <b>safe</b>");
+  await expect(page.locator("#syncst .ic svg")).toHaveCount(1);
+  await expect(page.locator("#syncst b")).toHaveCount(0);
+  await expect(remove).toHaveText("Delete?");
+  await expect(page.locator("#uimp")).toBeFocused();
+  expect(await page.evaluate(() => window.profileCardElements.every((element, index) =>
+    element === document.querySelector(["#v-info .acct-box", "#uimp", "#ufile"][index])))).toBe(true);
+
+  await page.evaluate(() => {
+    reportPersistenceError("Changes not saved. Check browser storage and retry.", new Error("test"));
+    setCloudSyncStatus("Syncing");
+  });
+  await expect(page.locator("#syncst")).toContainText("not saved");
+  await page.evaluate(() => save());
+  await expect(page.locator("#syncst")).toHaveText("Syncing");
+  await page.evaluate(() => setCloudSyncStatus(""));
+  await expect(page.locator("#syncst")).toHaveText("All data saved ✓");
+  await expect(remove).toHaveText("Delete?");
 });
 
 test("profile changes and separate habit progress survive switching and reload", async ({

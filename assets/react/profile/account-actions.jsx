@@ -1,10 +1,6 @@
 import { useRef } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
 
-const root = createRoot(document.getElementById("account-actions"));
-
-function AccountActions({ onCreate, onExport, onRestore }) {
+export function AccountActions({ onCreate, onExport, onRestore }) {
   const file = useRef(null);
   return (
     <>
@@ -14,8 +10,4 @@ function AccountActions({ onCreate, onExport, onRestore }) {
       <input ref={file} type="file" id="ufile" accept=".json,application/json" hidden onChange={onRestore} />
     </>
   );
-}
-
-export function renderAccountActions(props) {
-  flushSync(() => root.render(<AccountActions {...props} />));
 }

@@ -22,10 +22,14 @@ function initAccounts() {
     view("info");
     $("pm").classList.add("show");
   };
-  DailyWalkReact.renderAccountActions({
-    onCreate: createNewUser,
-    onExport: exportSave,
-    onRestore: restoreSave,
+  DailyWalkReact.renderUserProfilesCard({
+    icon: icoSvg,
+    iconTextParts,
+    actions: {
+      onCreate: createNewUser,
+      onExport: exportSave,
+      onRestore: restoreSave,
+    },
   });
   DailyWalkReact.renderLeaderboardActions({
     onShare: shareFriendCode,
@@ -58,14 +62,14 @@ function updateUserBar(justSaved) {
     userBarStatus = cloudSyncStatus || "All data saved ✓";
     renderUserBar();
   }, 1800);
-  if ($("syncst"))
-    $("syncst").textContent =
-      cloudSyncStatus || "Saved " +
+  DailyWalkReact.renderUserProfilesCard({
+    status: cloudSyncStatus || "Saved " +
       new Date().toLocaleTimeString([], {
         hour: "numeric",
         minute: "2-digit",
       }) +
-      " ✓";
+      " ✓",
+  });
 }
 function setCloudSyncStatus(status) {
   cloudSyncStatus = status;
@@ -73,7 +77,7 @@ function setCloudSyncStatus(status) {
   clearTimeout(userBarStatusTimer);
   userBarStatus = status || "All data saved ✓";
   renderUserBar();
-  if ($("syncst")) $("syncst").textContent = userBarStatus;
+  DailyWalkReact.renderUserProfilesCard({ status: userBarStatus });
 }
 function reportPersistenceError(message, error) {
   console.error(message, error);
@@ -81,7 +85,7 @@ function reportPersistenceError(message, error) {
   clearTimeout(userBarStatusTimer);
   userBarStatus = message;
   renderUserBar();
-  if ($("syncst")) $("syncst").textContent = message;
+  DailyWalkReact.renderUserProfilesCard({ status: message });
 }
 
 function profileMetadata(id, state, users) {
@@ -139,7 +143,7 @@ function save(userInitiated = false) {
   return true;
 }
 function renderUsers() {
-  DailyWalkReact.renderProfileList({
+  DailyWalkReact.renderUserProfilesCard({ list: {
     users: USERS,
     currentId: CUR_UID,
     icon: icoSvg,
@@ -160,7 +164,7 @@ function renderUsers() {
       renderUsers();
       toast("Profile removed");
     }
-  });
+  } });
 }
 function switchUser(id) {
   if (!save()) return;

@@ -200,8 +200,9 @@ existing account actions.
 Dashboard profile, index, reset, and add-habit controls render in React. The
 profile button receives the same traveler artwork and pet from the legacy
 appearance renderer.
-Profile creation, backup export, and restore controls render in React while
-account logic remains responsible for storage and validation.
+The User Profiles card, its save status, profile list, and backup controls
+render in React while account logic remains responsible for status updates,
+storage, and validation.
 Buddy details and stats dialogs render their shells and controls in React;
 town logic still owns their data, visibility, and refresh timing.
 The town scenery and globe render through React-owned SVG roots. Town logic
@@ -225,8 +226,8 @@ Its scrollable content remains centered on wider screens, except for the
 edge-to-edge wardrobe. The profile shell renders its banner, menu, info, wardrobe categories, wardrobe
 panels, and complete levels-and-rewards view through one root and portals into
 the existing screen containers. The three profile traveler previews and their
-pets render in separate React roots; account list and sign-in also remain
-independent roots. The shell controls which existing profile view is
+pets render in separate React roots; the User Profiles card and sign-in also
+remain independent roots. The shell controls which existing profile view is
 visible; legacy code supplies avatar artwork and owns account actions.
 `profileBridge` supplies current profile snapshots and actions to the profile
 UI on explicit refreshes. `refreshProfile` prepares each view through the bridge
@@ -269,7 +270,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 | People met, pet definitions, and unlocks        | [`people-index.jsx`](assets/react/world/people-index.jsx), [`town.js`](assets/js/features/town.js), [`buddy-render.js`](assets/js/features/buddy-render.js), [`pets.js`](assets/js/features/pets.js), [`collection.js`](assets/js/features/collection.js) |
 | Shared icon artwork and rendering               | [`icon-art.js`](assets/js/ui/icon-art.js), [`icons.js`](assets/js/ui/icons.js)                                                             |
 | Streak celebration                              | [`streak-overlay.jsx`](assets/react/progress/streak-overlay.jsx), [`streak-week.jsx`](assets/react/progress/streak-week.jsx), [`collection.js`](assets/js/features/collection.js) |
-| Profiles, backup/restore, and leaderboard       | [`accounts.js`](assets/js/core/accounts.js), [`storage.js`](assets/js/core/storage.js), [`profile-info.jsx`](assets/react/profile/profile-info.jsx), [`profile-list.jsx`](assets/react/profile/profile-list.jsx), [`leaderboard-list.jsx`](assets/react/leaderboard/leaderboard-list.jsx), [`leaderboard-summary.jsx`](assets/react/leaderboard/leaderboard-summary.jsx) |
+| Profiles, backup/restore, and leaderboard       | [`accounts.js`](assets/js/core/accounts.js), [`storage.js`](assets/js/core/storage.js), [`profile-info.jsx`](assets/react/profile/profile-info.jsx), [`user-profiles-card.jsx`](assets/react/profile/user-profiles-card.jsx), [`profile-list.jsx`](assets/react/profile/profile-list.jsx), [`leaderboard-list.jsx`](assets/react/leaderboard/leaderboard-list.jsx), [`leaderboard-summary.jsx`](assets/react/leaderboard/leaderboard-summary.jsx) |
 | Onboarding, Supabase sign-in providers, and profile sync | [`onboarding.jsx`](assets/react/auth/onboarding.jsx), [`supabase-auth.jsx`](assets/react/auth/supabase-auth.jsx), [`auth-providers.js`](assets/react/auth/auth-providers.js), [`auth-provider-options.jsx`](assets/react/auth/auth-provider-options.jsx), [`use-supabase-session.jsx`](assets/react/auth/use-supabase-session.jsx), [`startup-experience.jsx`](assets/react/auth/startup-experience.jsx), [`use-startup-flow.jsx`](assets/react/auth/use-startup-flow.jsx), [`account-panel.jsx`](assets/react/auth/account-panel.jsx), [`use-profile-sync-controller.jsx`](assets/react/auth/use-profile-sync-controller.jsx), [`profile-link.js`](assets/react/auth/profile-link.js), [`profile-sync.js`](assets/react/auth/profile-sync.js) |
 | Guided introduction                             | [`tutorial.jsx`](assets/react/tutorial/tutorial.jsx), [`tutorial.js`](assets/js/features/tutorial.js)                                                |
 | Defaults, saved-state hydration, and migrations | [`state.js`](assets/js/core/state.js)                                                                                                       |

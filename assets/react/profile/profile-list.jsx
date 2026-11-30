@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
-
-const root = createRoot(document.getElementById("ulist"));
-let revision = 0;
 
 function ProfileRow({ user, index, active, canDelete, icon, iconTextParts, onSwitch, onDelete }) {
   const [armed, setArmed] = useState(false);
@@ -35,13 +30,9 @@ function ProfileRow({ user, index, active, canDelete, icon, iconTextParts, onSwi
   );
 }
 
-function ProfileList({ users, currentId, ...props }) {
+export function ProfileList({ users, currentId, ...props }) {
   return users.map((user, index) =>
     <ProfileRow key={user.id} user={user} index={index} active={user.id === currentId}
       canDelete={users.length > 1} {...props} />,
   );
-}
-
-export function renderProfileList(props) {
-  flushSync(() => root.render(<ProfileList key={revision++} {...props} />));
 }
