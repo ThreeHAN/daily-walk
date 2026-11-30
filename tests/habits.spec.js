@@ -29,6 +29,31 @@ async function habitState(page) {
   }));
 }
 
+test("React Habits tree preserves controls and journal drafts across updates and navigation", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await expect(page.locator("#pg-h")).toHaveAttribute("data-react-root", "");
+  const selectors = ["#dashboard-heading", "#dashboard-controls", "#ubar", "#hero",
+    "#progress-summary", "#list", "#water-journal", "#water-card", "#cups",
+    "#journal", "#jt", "#week", "#reset-control"];
+  await page.evaluate((ids) => { window.habitShellNodes = ids.map((id) => document.querySelector(id)); }, selectors);
+  expect(await page.evaluate(() => window.habitShellNodes.every(Boolean))).toBe(true);
+
+  await page.locator("#jt").fill("Unsaved journal draft");
+  await clickHabit(page, "wake");
+  await page.locator('#cups button[aria-label="Cup 2"]').click();
+  await page.locator('button[data-p="t"]').click();
+  await expect(page.locator("#pg-h")).toBeHidden();
+  await page.locator('button[data-p="h"]').click();
+  await expect(page.locator("#pg-h")).toBeVisible();
+  await expect(page.locator("#jt")).toHaveValue("Unsaved journal draft");
+  await expect(page.locator("#wn")).toHaveText("2 / 8 cups");
+  await expect(page.locator('input[data-id="wake"]')).toBeChecked();
+  expect(await page.evaluate((ids) => window.habitShellNodes.every((node, index) =>
+    node === document.querySelector(ids[index])), selectors)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("keeps titles pixel-styled and uses readable fonts for supporting text", async ({ page }) => {
   const font = (locator) => locator.evaluate((element) => getComputedStyle(element).fontFamily);
   const wake = page.locator('#list .item').filter({ has: page.locator('input[data-id="wake"]') });
@@ -521,7 +546,7 @@ test("dashboard bridge prepares a consistent snapshot without changing saved sta
 
 test("the React water card preserves the water and journal tutorial target and icon while updating", async ({ page }) => {
   const card = page.locator("#water-card");
-  await expect(card).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#pg-h")).toHaveAttribute("data-react-root", "");
   await expect(card.locator(".xh b .ic svg")).toHaveCount(1);
   await page.evaluate(() => {
     window.waterTarget = document.getElementById("water-journal");
@@ -857,7 +882,7 @@ test("tab buttons keep their appearance while identifying the current page", asy
 });
 
 test("React dashboard controls preserve focus and actions across updates", async ({ page }) => {
-  await expect(page.locator("#dashboard-controls")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#pg-h")).toHaveAttribute("data-react-root", "");
   const profile = page.locator("#prof");
   await profile.focus();
   await page.evaluate(() => {
@@ -950,6 +975,17 @@ test("a new habit is highlighted and can still be removed", async ({ page }) => 
   await remove.evaluate((button) => button.click());
   const confirm = page.getByRole("dialog", { name: "Are you sure?" });
   await expect(confirm).toContainText("Delete Take a walk?");
+  await page.evaluate(() => {
+    window.habitConfirmation = document.querySelector(".habit-delete-confirm");
+    window.waterCup = document.querySelector("#cups button");
+    tickClock();
+    save();
+    drawHero();
+  });
+  await expect(confirm).toBeVisible();
+  await expect(confirm.getByRole("button", { name: "Keep habit" })).toBeFocused();
+  expect(await page.evaluate(() => window.habitConfirmation === document.querySelector(".habit-delete-confirm") &&
+    window.waterCup === document.querySelector("#cups button"))).toBe(true);
   const bounds = await confirm.boundingBox();
   const viewport = page.viewportSize();
   expect(Math.abs(bounds.x + bounds.width / 2 - viewport.width / 2)).toBeLessThan(2);

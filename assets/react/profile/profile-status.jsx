@@ -1,10 +1,6 @@
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-const root = createRoot(document.getElementById("ubar"));
-
-function ProfileStatus({ name, status, icon, iconTextParts }) {
+export function ProfileStatus({ name, status, icon, iconTextParts }) {
   return (
     <>
       <span className="ubl">
@@ -16,8 +12,4 @@ function ProfileStatus({ name, status, icon, iconTextParts }) {
       </span>
     </>
   );
-}
-
-export function renderProfileStatus(props) {
-  flushSync(() => root.render(<ProfileStatus {...props} />));
 }

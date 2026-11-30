@@ -1,11 +1,4 @@
-import { createPortal, flushSync } from "react-dom";
-import { createRoot, markReactRoot } from "../shared/react-root.js";
-
-const root = createRoot(document.getElementById("dashboard-controls"));
-const resetTarget = markReactRoot(document.getElementById("reset-control"));
-const addTarget = markReactRoot(document.getElementById("add-habit-control"));
-
-function DashboardControls({ portrait, pet, currentPage, onIndex, onProfile, onReset, onAdd, icon }) {
+export function DashboardControls({ portrait, pet, onIndex, onProfile, icon }) {
   return (
     <>
       <button id="ixh" className="pbtn" type="button" aria-label="People index" onClick={onIndex}>
@@ -17,18 +10,19 @@ function DashboardControls({ portrait, pet, currentPage, onIndex, onProfile, onR
           {pet && <img src={pet.art + "?v=pixel-pets-1"} alt="" />}
         </span>
       </button>
-      {createPortal(<button className="reset" id="reset" onClick={onReset}>Uncheck everything</button>, resetTarget)}
-      {createPortal(
-        <button className="fab" id="fab" type="button" aria-label="Add a new habit"
-          hidden={currentPage !== "h"} onClick={onAdd}>
-          <i className="ic" data-i="plus" dangerouslySetInnerHTML={{ __html: icon("plus") }} /><span>New habit</span>
-        </button>,
-        addTarget,
-      )}
     </>
   );
 }
 
-export function renderDashboardControls(props) {
-  flushSync(() => root.render(<DashboardControls {...props} />));
+export function ResetControl({ onReset }) {
+  return <button className="reset" id="reset" onClick={onReset}>Uncheck everything</button>;
+}
+
+export function AddHabitControl({ currentPage, onAdd, icon }) {
+  return (
+    <button className="fab" id="fab" type="button" aria-label="Add a new habit"
+      hidden={currentPage !== "h"} onClick={onAdd}>
+      <i className="ic" data-i="plus" dangerouslySetInnerHTML={{ __html: icon("plus") }} /><span>New habit</span>
+    </button>
+  );
 }

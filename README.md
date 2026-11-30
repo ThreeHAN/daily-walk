@@ -199,7 +199,9 @@ Leaderboard friend-code and restore controls render in React and use the
 existing account actions.
 Dashboard profile, index, reset, and add-habit controls render in React. The
 profile button receives the same traveler artwork and pet from the legacy
-appearance renderer.
+appearance renderer. The Habits page and its feature components share one
+React root, with the add-habit control rendered through a portal. Legacy
+bridges update the components and navigation shows and hides the page.
 The User Profiles card, its save status, profile list, and backup controls
 render in React while account logic remains responsible for status updates,
 storage, and validation.
@@ -261,7 +263,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 | Profile banner, menu, pets, and wardrobe        | [`profile-shell.jsx`](assets/react/profile/profile-shell.jsx), [`profile-banner.jsx`](assets/react/profile/profile-banner.jsx), [`profile-menu.jsx`](assets/react/profile/profile-menu.jsx), [`profile-portraits.jsx`](assets/react/profile/profile-portraits.jsx), [`wardrobe-tabs.jsx`](assets/react/profile/wardrobe-tabs.jsx), [`wardrobe-panels.jsx`](assets/react/profile/wardrobe-panels.jsx), [`profile.js`](assets/js/features/profile.js) |
 | XP, levels, and rewards                         | [`level-hero.jsx`](assets/react/progress/level-hero.jsx), [`level-list.jsx`](assets/react/progress/level-list.jsx), [`level-title.jsx`](assets/react/progress/level-title.jsx), [`level-up.jsx`](assets/react/progress/level-up.jsx), [`profile.js`](assets/js/features/profile.js) |
 | New habit editor                                | [`habit-editor.jsx`](assets/react/habits/habit-editor.jsx), [`habits.js`](assets/js/features/habits.js)                                            |
-| Habit checklist, progress, water, journal, and weekly activity | [`habit-list.jsx`](assets/react/habits/habit-list.jsx), [`progress-summary.jsx`](assets/react/habits/progress-summary.jsx), [`water-tracker.jsx`](assets/react/habits/water-tracker.jsx), [`journal.jsx`](assets/react/habits/journal.jsx), [`weekly-chart.jsx`](assets/react/habits/weekly-chart.jsx), [`app.js`](assets/js/app.js), [`habits.js`](assets/js/features/habits.js) |
+| Habit checklist, progress, water, journal, and weekly activity | [`dashboard-shell.jsx`](assets/react/habits/dashboard-shell.jsx), [`habit-list.jsx`](assets/react/habits/habit-list.jsx), [`progress-summary.jsx`](assets/react/habits/progress-summary.jsx), [`water-tracker.jsx`](assets/react/habits/water-tracker.jsx), [`journal.jsx`](assets/react/habits/journal.jsx), [`weekly-chart.jsx`](assets/react/habits/weekly-chart.jsx), [`app.js`](assets/js/app.js), [`habits.js`](assets/js/features/habits.js) |
 | Pixel traveler and appearance                   | [`buddy-render.js`](assets/js/features/buddy-render.js), [`buddies.js`](assets/js/features/buddies.js), [`profile.js`](assets/js/features/profile.js) |
 | Town data, rewards, and progression            | [`town-data.js`](assets/js/features/town-data.js), [`town-progress.js`](assets/js/features/town-progress.js)                               |
 | World status and counters                      | [`town-status.jsx`](assets/react/world/town-status.jsx), [`town-scene.js`](assets/js/features/town-scene.js) |

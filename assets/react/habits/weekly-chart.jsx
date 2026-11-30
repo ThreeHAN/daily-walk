@@ -1,9 +1,4 @@
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
-
-const root = createRoot(document.getElementById("week"));
-let revision = 0;
 
 function localDateKey(date) {
   return [
@@ -13,7 +8,7 @@ function localDateKey(date) {
   ].join("-");
 }
 
-function WeeklyChart({ tasks, checks, now, previousWidths, icon, iconTextParts }) {
+export function WeeklyChart({ tasks, checks, now, previousWidths, icon, iconTextParts }) {
   let sum = 0;
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(now);
@@ -63,11 +58,5 @@ function WeeklyChart({ tasks, checks, now, previousWidths, icon, iconTextParts }
         })}
       </div>
     </>
-  );
-}
-
-export function renderWeeklyChart(props) {
-  flushSync(() =>
-    root.render(<WeeklyChart key={revision++} {...props} />),
   );
 }

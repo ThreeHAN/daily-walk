@@ -1,12 +1,7 @@
 import { Fragment } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-const root = createRoot(document.getElementById("water-card"));
-let renderId = 0;
-
-function WaterTracker({ cups, lastCup, onSelect, icon, iconTextParts, revision }) {
+export function WaterTracker({ cups, lastCup, onSelect, icon, iconTextParts, revision }) {
   return (
     <>
       <div className="xh">
@@ -30,9 +25,4 @@ function WaterTracker({ cups, lastCup, onSelect, icon, iconTextParts, revision }
       </div>
     </>
   );
-}
-
-export function renderWater(props) {
-  // Recreate cups on each update to preserve the existing pop animation.
-  flushSync(() => root.render(<WaterTracker revision={renderId++} {...props} />));
 }

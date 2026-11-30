@@ -317,6 +317,7 @@ function initDashboard() {
   });
   renderDashboardControls();
 }
+DailyWalkReact.initDashboardShell();
 initProfile();
 initAccounts();
 initTownScene();

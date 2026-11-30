@@ -1,12 +1,7 @@
 import { useLayoutEffect, useState } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-const root = createRoot(document.getElementById("journal"));
-let revision = 0;
-
-function Journal({ entry, entries, day, onSave, icon, iconTextParts, revision, preserveDraft }) {
+export function Journal({ entry, entries, day, onSave, icon, iconTextParts, revision, preserveDraft }) {
   const [draft, setDraft] = useState(entry);
 
   useLayoutEffect(() => {
@@ -49,8 +44,4 @@ function Journal({ entry, entries, day, onSave, icon, iconTextParts, revision, p
       </div>
     </>
   );
-}
-
-export function renderJournal(props) {
-  flushSync(() => root.render(<Journal {...props} revision={++revision} />));
 }

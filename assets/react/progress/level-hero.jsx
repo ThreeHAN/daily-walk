@@ -1,11 +1,7 @@
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
 import { LevelTitle } from "./level-title.jsx";
 
-const root = createRoot(document.getElementById("hero"));
-
-function LevelHero({ level, title, into, need, percent, max, icon, iconTextParts }) {
+export function LevelHero({ level, title, into, need, percent, max, icon, iconTextParts }) {
   return (
     <>
       <div className="hl">
@@ -20,8 +16,4 @@ function LevelHero({ level, title, into, need, percent, max, icon, iconTextParts
       <div className="xbar"><i id="xfill" style={{ width: percent + "%" }} /></div>
     </>
   );
-}
-
-export function renderLevelHero(props) {
-  flushSync(() => root.render(<LevelHero {...props} />));
 }

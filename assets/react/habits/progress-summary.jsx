@@ -1,10 +1,6 @@
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-const root = createRoot(document.getElementById("progress-summary"));
-
-function ProgressSummary({ completed, total, percent, streak, icon, iconTextParts }) {
+export function ProgressSummary({ completed, total, percent, streak, icon, iconTextParts }) {
   return (
     <>
       <div className="bar"><i id="fill" style={{ width: percent + "%" }} /></div>
@@ -16,8 +12,4 @@ function ProgressSummary({ completed, total, percent, streak, icon, iconTextPart
       </div>
     </>
   );
-}
-
-export function renderProgressSummary(props) {
-  flushSync(() => root.render(<ProgressSummary {...props} />));
 }

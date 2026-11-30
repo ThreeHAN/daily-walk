@@ -1,11 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
 import { DeleteConfirmation } from "../shared/delete-confirmation.jsx";
-
-const root = createRoot(document.getElementById("list"));
-let renderId = 0;
 
 function HabitRow({ task, checks, effects, icon, iconTextParts, defaultIcons, groupIcons, onCheck, onRemove }) {
   const now = new Date();
@@ -62,7 +57,7 @@ function HabitGroup({ group, tasks, checks, effects, closed, firstRender, index,
   );
 }
 
-function HabitList({ groups, tasks, checks, closedGroups, effects, firstRender, previousWidths, onToggle, ...rowProps }) {
+export function HabitList({ groups, tasks, checks, closedGroups, effects, firstRender, previousWidths, onToggle, ...rowProps }) {
   const [target, setTarget] = useState(null);
   const [error, setError] = useState("");
   let index = 0;
@@ -79,10 +74,4 @@ function HabitList({ groups, tasks, checks, closedGroups, effects, firstRender, 
         if (!rowProps.onRemove(target)) setError("Could not save the deletion. Check browser storage and try again.");
       }} />}
   </>;
-}
-
-export function render(props) {
-  // The legacy renderer replaced the list each time, restarting its visual effects.
-  flushSync(() => root.render(<HabitList key={renderId++} {...props} />));
-  return document.querySelector("#list .bounceG");
 }

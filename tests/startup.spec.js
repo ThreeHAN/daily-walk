@@ -97,15 +97,13 @@ test("feature handlers are wired at bootstrap and work after startup", async ({ 
   const navigation = page.goto(site);
   try {
     await requested;
-    const handlers = await page.evaluate(() =>
-      ["ubar"].map((id) => document.getElementById(id).onclick),
-    );
-    expect(handlers).toEqual([null]);
+    expect(await page.locator("#ubar").count()).toBe(0);
   } finally {
     release();
   }
   await navigation;
   await continueLocally(page);
+  expect(await page.evaluate(() => typeof document.getElementById("ubar").onclick)).toBe("function");
   await page.locator("#prof").click();
   await expect(page.locator("#pm")).toHaveClass(/show/);
   await page.locator("#go-info").click();
