@@ -4,7 +4,7 @@ import { IconText } from "../shared/icon-text.jsx";
 import { AccountActions } from "./account-actions.jsx";
 import { ProfileList } from "./profile-list.jsx";
 
-const root = createRoot(document.getElementById("user-profiles-card"));
+let root;
 const state = { status: "Auto-saved ✓" };
 let listRevision = 0;
 
@@ -26,6 +26,7 @@ function UserProfilesCard({ status, icon, iconTextParts, actions, list }) {
 }
 
 export function renderUserProfilesCard(update) {
+  if (!root) root = createRoot(document.getElementById("user-profiles-card"));
   if (update.list) listRevision++;
   Object.assign(state, update);
   flushSync(() => root.render(<UserProfilesCard {...state} />));

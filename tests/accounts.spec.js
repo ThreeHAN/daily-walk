@@ -265,6 +265,14 @@ test("profile info updates names and stats without losing focus or profile data"
     S.checks = { "2026-01-01": { wake: true, cold: false }, "2026-01-02": { wake: true } };
   });
   await click(page, "#ubar");
+  await expect(page.locator("#v-info")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#v-info h3")).toHaveText("My info & Profiles");
+  await expect(page.locator("#profile-info-stage .pv")).toBeAttached();
+  await page.evaluate(() => {
+    window.infoNodes = ["#profile-info-stage .pv", "#profile-info",
+      "#user-profiles-card .acct-box", "#uimp", "#ufile"]
+      .map((selector) => document.querySelector(selector));
+  });
   await expect(page.locator("#s1")).toHaveText("2");
   await expect(page.locator("#s2")).toHaveText("3");
   await expect(page.locator("#s3")).toHaveText("2");
@@ -292,6 +300,9 @@ test("profile info updates names and stats without losing focus or profile data"
   await click(page, "#go-info");
   await expect(name).toHaveValue("Walker");
   await expect(buddy).toHaveValue("Pal ⭐");
+  expect(await page.evaluate(() => window.infoNodes.every((node, index) => node ===
+    document.querySelector(["#profile-info-stage .pv", "#profile-info",
+      "#user-profiles-card .acct-box", "#uimp", "#ufile"][index])))).toBe(true);
   expect(errors).toEqual([]);
 });
 

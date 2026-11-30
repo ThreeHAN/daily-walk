@@ -10,7 +10,7 @@ import { WardrobeTabs } from "./wardrobe-tabs.jsx";
 
 const root = createRoot(document.getElementById("profile-react-shell"));
 const targets = Object.fromEntries([
-  "profile-header", "v-menu", "v-wd", "profile-info", "v-lv",
+  "profile-header", "v-menu", "v-wd", "v-info", "v-lv",
 ].map((id) => [id, markReactRoot(document.getElementById(id))]));
 const state = { view: "menu" };
 let bannerRevision = 0;
@@ -46,7 +46,17 @@ function ProfileShell({ view, onClose, onBackToMenu, banner, menu, info, tabs, p
         </>,
         targets["v-menu"],
       )}
-      {info && createPortal(<ProfileInfo {...info.props} revision={info.revision} />, targets["profile-info"])}
+      {createPortal(
+        <>
+          <div className="stage sm" id="profile-info-stage"></div>
+          <h3 className="vt">My info &amp; Profiles</h3>
+          <div id="profile-info">
+            {info && <ProfileInfo {...info.props} revision={info.revision} />}
+          </div>
+          <div id="user-profiles-card"></div>
+        </>,
+        targets["v-info"],
+      )}
       {createPortal(
         <div className="wardrobe-layout">
           <div className="wardrobe-preview">

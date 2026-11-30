@@ -317,8 +317,8 @@ function initDashboard() {
   });
   renderDashboardControls();
 }
-initAccounts();
 initProfile();
+initAccounts();
 initTownScene();
 initWorldMap();
 initTown();
