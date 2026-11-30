@@ -1,7 +1,7 @@
 import { flushSync } from "react-dom";
 import { createStore } from "zustand/vanilla";
 
-export const appStore = createStore(() => ({ currentPage: "h" }));
+export const appStore = createStore(() => ({ currentPage: "h", dashboard: {} }));
 
 export function getCurrentPage() {
   return appStore.getState().currentPage;

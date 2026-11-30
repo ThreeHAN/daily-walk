@@ -77,9 +77,6 @@ function go(p) {
   const prevIdx = PG_ORD.indexOf(previous),
     nextIdx = PG_ORD.indexOf(p);
   DailyWalkReact.setCurrentPage(p);
-  $("pg-h").hidden = p !== "h";
-  $("pg-t").hidden = p !== "t";
-  $("pg-l").hidden = p !== "l";
   const el = $("pg-" + p);
   el.classList.remove("sl", "sr");
   void el.offsetWidth;
@@ -92,11 +89,7 @@ function go(p) {
 let sx = 0,
   sy = 0,
   sok = false;
-function renderBottomNavigation() {
-  DailyWalkReact.renderBottomNav({ onNavigate: go, icon: icoSvg });
-}
 function initHabits() {
-  renderBottomNavigation();
   addEventListener(
     "touchstart",
     (e) => {

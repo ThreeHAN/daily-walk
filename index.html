@@ -11,31 +11,7 @@
   </head>
   <body>
     <div id="buddy"></div>
-    <main id="pg-h"></main>
-    <main id="pg-t" hidden>
-      <div id="world-status"></div>
-      <div class="scene" id="scene">
-        <svg id="tsvg" viewBox="0 0 360 300" aria-hidden="true"></svg>
-        <div id="walkers"></div>
-      </div>
-      <div class="tstats" id="town-stats"></div>
-      <div id="world-actions"></div>
-      <div id="daily-verse"></div>
-      <div id="town-completion"></div>
-      <div class="gcard" id="gcard" hidden>
-        <div>
-          <b>🎓 Your buddy reached max level!</b
-          ><span>Move them into town and start a new buddy.</span>
-        </div>
-        <button class="done" id="gbtn" type="button">Graduate</button>
-      </div>
-      <footer class="verse-notices" id="verse-notices" aria-label="Bible source and copyright"></footer>
-    </main>
-    <main id="pg-l" hidden>
-      <div id="leaderboard-summary"></div>
-      <div id="lblist"></div>
-      <div id="leaderboard-actions"></div>
-    </main>
+    <div id="app-shell"></div>
     <div class="profile-screen" id="pm" role="region" aria-label="Profile"></div>
     <div class="splash" id="sp"></div>
     <div class="lvup" id="lu"></div>
@@ -54,7 +30,7 @@
     <script src="assets/js/core/storage.js"></script>
     <script src="assets/js/core/state.js?v=onboarding-habits-4"></script>
     <script src="assets/js/ui/icon-art.js?v=habit-icons-2"></script>
-    <script src="assets/js/ui/icons.js?v=react-profile-shell-1"></script>
+    <script src="assets/js/ui/icons.js?v=react-app-shell-1"></script>
     <script src="assets/js/core/runtime.js?v=react-confetti-1"></script>
     <script src="assets/js/features/buddies.js?v=organization-1"></script>
     <script src="assets/js/features/buddy-art.js?v=organization-1"></script>
@@ -66,11 +42,11 @@
     <script src="assets/js/features/world-map.js?v=zustand-navigation-1"></script>
     <script src="assets/js/features/town.js?v=zustand-navigation-1"></script>
     <script src="assets/js/features/town-progress.js"></script>
-    <script src="assets/js/features/habits.js?v=zustand-navigation-1"></script>
+    <script src="assets/js/features/habits.js?v=react-app-shell-1"></script>
     <script src="assets/js/features/collection.js?v=react-buddy-widget-1"></script>
     <script src="assets/js/features/tutorial.js?v=zustand-navigation-1"></script>
     <script src="assets/js/core/accounts.js?v=zustand-navigation-1"></script>
-    <script src="assets/js/generated/react-ui.js?v=zustand-navigation-1"></script>
-    <script src="assets/js/app.js?v=zustand-navigation-1"></script>
+    <script src="assets/js/generated/react-ui.js?v=react-app-shell-1"></script>
+    <script src="assets/js/app.js?v=react-app-shell-1"></script>
   </body>
 </html>

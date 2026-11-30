@@ -1,10 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
-import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { appStore } from "../app-store.js";
-import { createRoot } from "../shared/react-root.js";
 
-const root = createRoot(document.getElementById("nav"));
 const pages = [
   { id: "h", label: "Habits", icon: "check" },
   { id: "t", label: "World", icon: "globe" },
@@ -26,14 +23,10 @@ function NavigationButton({ page, current, onNavigate, icon }) {
   );
 }
 
-function BottomNav({ onNavigate, icon }) {
+export function BottomNav({ onNavigate, icon }) {
   const currentPage = useStore(appStore, (state) => state.currentPage);
   return pages.map((page) => (
     <NavigationButton key={page.id} page={page} current={page.id === currentPage}
       onNavigate={onNavigate} icon={icon} />
   ));
-}
-
-export function renderBottomNav(props) {
-  flushSync(() => root.render(<BottomNav {...props} />));
 }

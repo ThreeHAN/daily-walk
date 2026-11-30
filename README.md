@@ -73,6 +73,7 @@ sign-in (currently Google and YouVersion) enables synchronization between device
     │       └── _town.scss
     ├── react
     │   ├── app.jsx
+    │   ├── app-shell.jsx     # Page containers and shared navigation root
     │   ├── app-store.js      # Shared transient React and classic-script state
     │   ├── auth              # Onboarding, sign-in, and profile sync
     │   ├── habits            # Dashboard, habits, water, and journal
@@ -111,7 +112,7 @@ sign-in (currently Google and YouVersion) enables synchronization between device
             └── icons.js
 ```
 
-- `index.html` contains the page structure and screen templates.
+- `index.html` contains the app mount and remaining screen templates.
 - `assets/scss/` contains the editable Sass source, split into ordered feature
   partials.
 - `assets/css/styles.css` is generated from Sass and remains the stylesheet
@@ -157,15 +158,20 @@ Keep that order when moving code, and update the version in a changed script's
 URL so browsers do not use a stale cached copy. React roots use the shared
 `createRoot` helper in `assets/react/shared/react-root.js`, which marks their
 containers with `data-react-root`. Portal targets use the same marker. Legacy
-icon hydration and text replacement skip marked subtrees. Legacy code only
-mutates React-owned elements for the guided tour's temporary highlights, profile
-view and wardrobe transition effects, the town building wobble effect, the buddy
-hop and badge pulse, and the streak flame animation.
+icon hydration and text replacement skip marked subtrees except explicitly
+marked legacy-owned areas such as the town walkers. Legacy code also updates
+shell transition classes and the graduation card, plus the guided tour's
+temporary highlights, profile and wardrobe transitions, town building wobble,
+buddy hop and badge pulse, and streak flame animation.
 
-The Zustand store in `assets/react/app-store.js` owns the current page; this
-transient selection starts on Habits and is not saved. React's bottom navigation
-and add-habit button subscribe to it, while `habits.js` bridges classic scripts
-to the store and retains page switching, swipe navigation, and screen effects.
+The app shell in `assets/react/app-shell.jsx` renders the page containers and
+dashboard under one root, with bottom navigation and the add-habit button in
+portals at their existing locations. World and Ranks retain their independent
+feature roots. The shell mounts their stable containers before those roots are
+created. The Zustand store in `assets/react/app-store.js` owns the current
+page; this transient selection starts on Habits and is not saved. React shows
+the selected page, and the navigation and add-habit button subscribe to it,
+while `habits.js` retains swipe navigation and screen effects.
 Navigation buttons stay mounted across page changes so the guided tour can
 retain its target and temporary highlight.
 
@@ -202,9 +208,9 @@ Leaderboard friend-code and restore controls render in React and use the
 existing account actions.
 Dashboard profile, index, reset, and add-habit controls render in React. The
 profile button receives the same traveler artwork and pet from the legacy
-appearance renderer. The Habits page and its feature components share one
-React root, with the add-habit control rendered through a portal. Legacy
-bridges update the components and navigation shows and hides the page.
+appearance renderer. Dashboard components are children of the app shell; legacy
+bridges update their transient snapshots in the shared store without remounting
+the page or changing persisted game state.
 The User Profiles card, its save status, profile list, and backup controls
 render in React while account logic remains responsible for status updates,
 storage, and validation.
@@ -257,7 +263,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 
 | Feature                                         | Main implementation                                                                                                                         |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bottom navigation and swipes                    | [`app-store.js`](assets/react/app-store.js), [`bottom-nav.jsx`](assets/react/navigation/bottom-nav.jsx), [`habits.js`](assets/js/features/habits.js) |
+| Bottom navigation and swipes                    | [`app-shell.jsx`](assets/react/app-shell.jsx), [`app-store.js`](assets/react/app-store.js), [`bottom-nav.jsx`](assets/react/navigation/bottom-nav.jsx), [`habits.js`](assets/js/features/habits.js) |
 | Dashboard heading and clock                     | [`dashboard-heading.jsx`](assets/react/habits/dashboard-heading.jsx), [`habits.js`](assets/js/features/habits.js)                                  |
 | Dashboard buddy, messages, and streak badge      | [`buddy-widget.jsx`](assets/react/habits/buddy-widget.jsx), [`app.js`](assets/js/app.js), [`collection.js`](assets/js/features/collection.js) |
 | Toast notifications                             | [`toast.jsx`](assets/react/shared/toast.jsx), [`profile.js`](assets/js/features/profile.js) |

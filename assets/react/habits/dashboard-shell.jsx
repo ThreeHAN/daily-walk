@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { createRoot, markReactRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { ProfileStatus } from "../profile/profile-status.jsx";
 import { LevelHero } from "../progress/level-hero.jsx";
 import { AddHabitControl, DashboardControls, ResetControl } from "./dashboard-controls.jsx";
@@ -11,9 +12,6 @@ import { ProgressSummary } from "./progress-summary.jsx";
 import { WaterTracker } from "./water-tracker.jsx";
 import { WeeklyChart } from "./weekly-chart.jsx";
 
-const root = createRoot(document.getElementById("pg-h"));
-const addTarget = markReactRoot(document.getElementById("add-habit-control"));
-const state = {};
 let listRevision = 0;
 let waterRevision = 0;
 let journalRevision = 0;
@@ -28,7 +26,9 @@ const Water = memo(WaterTracker);
 const JournalView = memo(Journal);
 const Week = memo(WeeklyChart);
 
-function DashboardShell({ heading, controls, status, hero, progress, list, water, journal, week }) {
+export function DashboardShell({ addTarget }) {
+  const { heading, controls, status, hero, progress, list, water, journal, week } =
+    useStore(appStore, (state) => state.dashboard);
   return (
     <>
       <div className="top">
@@ -52,12 +52,7 @@ function DashboardShell({ heading, controls, status, hero, progress, list, water
 }
 
 function updateDashboard(update) {
-  Object.assign(state, update);
-  flushSync(() => root.render(<DashboardShell {...state} />));
-}
-
-export function initDashboardShell() {
-  updateDashboard({});
+  flushSync(() => appStore.setState((state) => ({ dashboard: { ...state.dashboard, ...update } })));
 }
 
 export function renderDashboardHeading(heading) { updateDashboard({ heading }); }

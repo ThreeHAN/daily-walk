@@ -55,6 +55,8 @@ const icoSvg = (n) =>
   '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   (ICONS[n] || ICONS.star) +
   "</svg>";
+const isReactOwned = (element) =>
+  element?.closest("[data-react-root], [data-legacy-dom]")?.hasAttribute("data-react-root");
 function icoSpan(n) {
   const e = document.createElement("span");
   e.className = "ic";
@@ -64,7 +66,7 @@ function icoSpan(n) {
 }
 function fixText(t) {
   const v = t.nodeValue;
-  if (!v || v.search(ICRE) < 0 || !t.parentNode || t.parentElement?.closest("[data-react-root]")) return;
+  if (!v || v.search(ICRE) < 0 || !t.parentNode || isReactOwned(t.parentElement)) return;
   const f = document.createDocumentFragment();
   iconTextParts(v).forEach((part) => {
     if (part.icon) f.appendChild(icoSpan(part.icon));
@@ -97,7 +99,7 @@ function iconize(root) {
 }
 function hydrate() {
   document.querySelectorAll("[data-i]").forEach((e) => {
-    if (e.closest("[data-react-root]")) return;
+    if (isReactOwned(e)) return;
     e.innerHTML = icoSvg(e.dataset.i);
   });
 }

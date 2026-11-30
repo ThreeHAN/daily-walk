@@ -32,7 +32,7 @@ async function habitState(page) {
 test("React Habits tree preserves controls and journal drafts across updates and navigation", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await expect(page.locator("#pg-h")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell")).toHaveAttribute("data-react-root", "");
   const selectors = ["#dashboard-heading", "#dashboard-controls", "#ubar", "#hero",
     "#progress-summary", "#list", "#water-journal", "#water-card", "#cups",
     "#journal", "#jt", "#week", "#reset-control"];
@@ -546,7 +546,7 @@ test("dashboard bridge prepares a consistent snapshot without changing saved sta
 
 test("the React water card preserves the water and journal tutorial target and icon while updating", async ({ page }) => {
   const card = page.locator("#water-card");
-  await expect(page.locator("#pg-h")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell")).toHaveAttribute("data-react-root", "");
   await expect(card.locator(".xh b .ic svg")).toHaveCount(1);
   await page.evaluate(() => {
     window.waterTarget = document.getElementById("water-journal");
@@ -882,7 +882,7 @@ test("tab buttons keep their appearance while identifying the current page", asy
 });
 
 test("React dashboard controls preserve focus and actions across updates", async ({ page }) => {
-  await expect(page.locator("#pg-h")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell")).toHaveAttribute("data-react-root", "");
   const profile = page.locator("#prof");
   await profile.focus();
   await page.evaluate(() => {
@@ -919,6 +919,23 @@ test("page selection stays synchronized between the store, classic navigation, a
   await page.reload();
   await expect(page.locator('.nv[data-p="h"]')).toHaveAttribute("aria-current", "page");
   expect(await page.evaluate(() => DailyWalkReact.getCurrentPage())).toBe("h");
+});
+
+test("the app shell keeps page and feature containers mounted across navigation", async ({ page }) => {
+  const selectors = ["#pg-h", "#pg-t", "#pg-l", "#scene", "#tsvg", "#walkers",
+    "#world-status", "#daily-verse", "#lblist", "#nav .nv[data-p='t']"];
+  await page.evaluate((ids) => { window.shellNodes = ids.map((id) => document.querySelector(id)); }, selectors);
+  expect(await page.evaluate(() => window.shellNodes.every(Boolean))).toBe(true);
+  await page.evaluate(() => {
+    go("t");
+    townStop();
+    sayW(TW.ws[0], "📖 Hello", 10000);
+  });
+  await expect(page.locator("#walkers .say .ic svg").first()).toHaveCount(1);
+  await expect(page.locator("#gcard b .ic svg")).toHaveCount(1);
+  await page.evaluate(() => { go("l"); go("h"); tickClock(); });
+  expect(await page.evaluate((ids) => window.shellNodes.every((node, index) =>
+    node === document.querySelector(ids[index])), selectors)).toBe(true);
 });
 
 test("React navigation preserves keyboard focus and the guided tour target across updates", async ({ page }) => {

@@ -1,3 +1,4 @@
+export { initAppShell } from "./app-shell.jsx";
 export { renderBuddyDetails } from "./world/buddy-details.jsx";
 export { getCurrentPage, setCurrentPage } from "./app-store.js";
 export { renderBuddyStats } from "./world/buddy-stats.jsx";
@@ -6,12 +7,11 @@ export { renderBuddyShell, renderBuddyStatsShell } from "./world/buddy-modal-she
 export { renderDailyVerse, getDailyVerse, loadDailyVerse } from "./world/daily-verse.jsx";
 export { renderGlobe } from "./world/globe.jsx";
 export {
-  initDashboardShell, renderDashboardHeading, renderDashboardControls, renderProfileStatus,
+  renderDashboardHeading, renderDashboardControls, renderProfileStatus,
   renderLevelHero, renderProgressSummary, renderHabitList, renderWater, renderJournal,
   renderWeeklyChart,
 } from "./habits/dashboard-shell.jsx";
 export { renderSupabaseAuth } from "./auth/supabase-auth.jsx";
-export { renderBottomNav } from "./navigation/bottom-nav.jsx";
 export { linkKey, newProfileId, profileFingerprint } from "./auth/profile-link.js";
 export { renderHabitEditor } from "./habits/habit-editor.jsx";
 export { renderLeaderboardList } from "./leaderboard/leaderboard-list.jsx";
