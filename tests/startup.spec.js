@@ -122,6 +122,26 @@ test("first-time onboarding saves the name and avatar before choosing local mode
   await welcome.getByRole("button", { name: "Ready" }).click();
   const avatar = page.getByRole("main", { name: "Edit your avatar" });
   await avatar.getByLabel("Your name").fill("  River  ");
+  await expect(page.locator("#google-auth")).not.toHaveAttribute("data-react-root", "");
+  const stable = await page.evaluate(() => {
+    const startup = document.querySelector(".startup-page");
+    const name = startup.querySelector('input[maxlength="20"]');
+    const account = document.querySelector("#google-auth .acct-box");
+    name.setSelectionRange(2, 5);
+    DailyWalkReact.renderProfile({ view: "menu" });
+    paint();
+    tickClock();
+    go("l");
+    go("h");
+    return {
+      startup: startup === document.querySelector(".startup-page"),
+      account: !!account && account === document.querySelector("#google-auth .acct-box"),
+      focus: name === document.activeElement,
+      selection: [name.selectionStart, name.selectionEnd],
+    };
+  });
+  expect(stable).toEqual({ startup: true, account: true, focus: true, selection: [2, 5] });
+  await expect(avatar.getByLabel("Your name")).toHaveValue("  River  ");
   expect(await font(avatar.locator("p"))).toContain("Tiny5");
   expect(await font(avatar.getByLabel("Skin color"))).toContain("Tiny5");
   const initialPreview = await avatar.getByRole("img", { name: "Traveler preview" }).innerHTML();

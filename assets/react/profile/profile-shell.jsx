@@ -1,5 +1,6 @@
 import { flushSync } from "react-dom";
 import { createRoot } from "../shared/react-root.js";
+import { SupabaseAuth } from "../auth/supabase-auth.jsx";
 import { LevelList } from "../progress/level-list.jsx";
 import { ProfileBanner } from "./profile-banner.jsx";
 import { ProfileInfo } from "./profile-info.jsx";
@@ -32,7 +33,7 @@ function ProfileShell({ view, onClose, onBackToMenu, banner, menu, info, tabs, p
             </div>
           </div>
           <div id="profile-menu">{menu && <ProfileMenu {...menu} />}</div>
-          <div id="google-auth"></div>
+          <div id="google-auth"><SupabaseAuth /></div>
           <button className="done" id="pdone" type="button" onClick={onClose}>Done</button>
         </div>
         <div id="v-wd" role="region" aria-label="Wardrobe" hidden={view !== "wd"}>

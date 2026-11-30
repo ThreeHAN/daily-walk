@@ -247,10 +247,11 @@ Its scrollable content remains centered on wider screens, except for the
 edge-to-edge wardrobe. React renders the profile screen's header and section
 layouts, including the menu, info, wardrobe, and levels-and-rewards views.
 Each section remains mounted while React controls which is visible. The three
-traveler previews, pets, and User Profiles card are children of the profile
-shell and retain their state and DOM across unrelated updates. Sign-in remains
-an independent root in its stable container. The profile shell initializes
-before the account controls.
+traveler previews, pets, User Profiles card, and sign-in are children of the
+profile shell and retain their state and DOM across unrelated updates. Startup
+still renders above the app through a portal, and the sign-in and sync hooks stay
+mounted while profile sections change. The profile shell initializes before the
+account controls.
 The shell controls which existing profile view is
 visible; legacy code supplies avatar artwork and owns account actions.
 `profileBridge` supplies current profile snapshots and actions to the profile

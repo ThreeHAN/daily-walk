@@ -1,4 +1,6 @@
-import { createRoot } from "../shared/react-root.js";
+import { memo } from "react";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { AccountPanel } from "./account-panel.jsx";
 import { useYouVersionSdkLogin } from "./youversion-sdk-login.jsx";
 import { StartupExperience } from "./startup-experience.jsx";
@@ -6,7 +8,7 @@ import { useProfileSyncController } from "./use-profile-sync-controller.jsx";
 import { useStartupFlow } from "./use-startup-flow.jsx";
 import { useSupabaseSession } from "./use-supabase-session.jsx";
 
-function SupabaseAuth({
+function SupabaseAuthContents({
   getLocalProfile, getSyncLocalProfile, getSyncTargets, replaceLocalProfile, backupCloudProfile,
   hasCurrentLink, finishStartup, openCloudProfile, setSyncStatus: setBarSyncStatus,
   needsOnboarding, appearanceDefaults, appearanceOptions, renderAvatar,
@@ -49,6 +51,11 @@ function SupabaseAuth({
   </>;
 }
 
+export const SupabaseAuth = memo(function SupabaseAuth() {
+  const auth = useStore(appStore, (state) => state.supabaseAuth);
+  return auth && <SupabaseAuthContents {...auth} />;
+});
+
 export function renderSupabaseAuth(props) {
-  createRoot(document.getElementById("google-auth")).render(<SupabaseAuth {...props} />);
+  appStore.setState({ supabaseAuth: props });
 }
