@@ -554,17 +554,23 @@ test("pixel scenery keeps biome artwork, buildings, and the world map interactiv
   expect(errors).toEqual([]);
 });
 
-test("React World SVG roots retain animated elements across updates", async ({ page }) => {
+test("React World SVGs retain animated elements across updates", async ({ page }) => {
   await page.locator('button[data-p="t"]').evaluate((button) => button.click());
-  await expect(page.locator("#tsvg")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell")).toHaveAttribute("data-react-root", "");
   const sceneStable = await page.evaluate(() => {
     const bird = document.querySelector("#town-birds .fly");
     const building = document.querySelector("#bld .bd");
+    const flight = bird.getAnimations()[0];
+    tickClock();
+    renderWorldActions();
+    const unrelatedStable = !!flight && bird === document.querySelector("#town-birds .fly") &&
+      flight === bird.getAnimations()[0] && building === document.querySelector("#bld .bd");
     dayShade();
     const shadeStable = bird === document.querySelector("#town-birds .fly") &&
-      building === document.querySelector("#bld .bd");
+      flight === bird.getAnimations()[0] && building === document.querySelector("#bld .bd");
     drawScene(false);
-    return shadeStable && bird === document.querySelector("#town-birds .fly") &&
+    return unrelatedStable && shadeStable && bird === document.querySelector("#town-birds .fly") &&
+      flight === bird.getAnimations()[0] &&
       building !== document.querySelector("#bld .bd");
   });
   expect(sceneStable).toBe(true);

@@ -8,6 +8,7 @@ import { IconText } from "./shared/icon-text.jsx";
 import { createRoot, markReactRoot } from "./shared/react-root.js";
 import { DailyVerse } from "./world/daily-verse.jsx";
 import { TownCompletion } from "./world/town-completion.jsx";
+import { TownScene } from "./world/town-scene.jsx";
 import { TownStatus } from "./world/town-status.jsx";
 import { WorldActions } from "./world/world-actions.jsx";
 
@@ -25,7 +26,7 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
       <main id="pg-t" hidden={currentPage !== "t"}>
         <TownStatus>
           <div className="scene" id="scene">
-            <svg id="tsvg" viewBox="0 0 360 300" aria-hidden="true" />
+            <TownScene />
             <div id="walkers" data-legacy-dom="" />
           </div>
         </TownStatus>

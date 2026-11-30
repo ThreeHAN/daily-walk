@@ -1,11 +1,12 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { TownBirds } from "./town-birds.jsx";
 
-const root = createRoot(document.getElementById("tsvg"));
-let current = { shade: { night: 0, stars: 0, sun: 1, moon: 0 } };
+const initialShade = { night: 0, stars: 0, sun: 1, moon: 0 };
 
-function TownScene({ biome, back, front, butterflies, buildings, sleep, buildingRevision, shade, onBuilding }) {
+function SceneContents({ biome, back, front, butterflies, buildings, sleep, buildingRevision, shade, onBuilding }) {
   return (
     <>
       <defs>
@@ -48,7 +49,17 @@ function TownScene({ biome, back, front, butterflies, buildings, sleep, building
   );
 }
 
+export const TownScene = memo(function TownScene() {
+  const scene = useStore(appStore, (state) => state.world.scene);
+  return (
+    <svg id="tsvg" viewBox="0 0 360 300" aria-hidden="true">
+      {scene && <SceneContents {...scene} />}
+    </svg>
+  );
+});
+
 export function renderTownScene(props) {
-  current = { ...current, ...props };
-  flushSync(() => root.render(<TownScene {...current} />));
+  const scene = { shade: initialShade, ...appStore.getState().world.scene, ...props };
+  if (!scene.biome) throw new Error("Town scene requires a biome");
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, scene } })));
 }
