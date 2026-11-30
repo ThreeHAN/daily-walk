@@ -21,6 +21,26 @@ test("level-up content updates for unlocks, empty rewards, and max level", async
   await expect(page.locator("#lun")).toHaveText("2");
   await expect(page.locator("#lut .level-title")).toHaveAttribute("data-level", "2");
   await expect(page.locator("#luu")).toContainText("Unlocked:");
+  await page.locator("#lugo").focus();
+  const updated = await page.evaluate(() => {
+    const portrait = document.querySelector("#lu .pv");
+    const before = portrait.innerHTML;
+    const button = document.getElementById("lugo");
+    S.p.skin = Object.keys(SKIN).find((skin) => skin !== S.p.skin);
+    paint();
+    tickClock();
+    go("l");
+    go("h");
+    return {
+      portraitStable: portrait === document.querySelector("#lu .pv"),
+      portraitChanged: portrait.innerHTML !== before,
+      focused: button === document.activeElement,
+      visible: document.getElementById("lu").classList.contains("show"),
+    };
+  });
+  expect(updated).toEqual({ portraitStable: true, portraitChanged: true, focused: true, visible: true });
+  await expect(page.locator("#lun")).toHaveText("2");
+  await expect(page.locator("#luu")).toContainText("Unlocked:");
   await page.locator("#lugo").click();
   await expect(page.locator("#lu")).not.toHaveClass(/show/);
 

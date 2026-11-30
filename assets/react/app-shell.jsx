@@ -6,6 +6,8 @@ import { DashboardShell } from "./habits/dashboard-shell.jsx";
 import { HabitEditor } from "./habits/habit-editor.jsx";
 import { LeaderboardShell } from "./leaderboard/leaderboard-shell.jsx";
 import { BottomNav } from "./navigation/bottom-nav.jsx";
+import { LevelUp } from "./progress/level-up.jsx";
+import { StreakOverlay } from "./progress/streak-overlay.jsx";
 import { IconText } from "./shared/icon-text.jsx";
 import { createRoot, markReactRoot } from "./shared/react-root.js";
 import { BuddyShell, StatsShell } from "./world/buddy-modal-shells.jsx";
@@ -24,6 +26,8 @@ const buddyDetailsTarget = markReactRoot(document.getElementById("bm"));
 const buddyStatsTarget = markReactRoot(document.getElementById("sm"));
 const peopleIndexTarget = markReactRoot(document.getElementById("ix"));
 const habitEditorTarget = markReactRoot(document.getElementById("hm"));
+const streakTarget = markReactRoot(document.getElementById("sp"));
+const levelUpTarget = markReactRoot(document.getElementById("lu"));
 const worldMapTarget = markReactRoot(document.getElementById("gl"));
 const travelTarget = markReactRoot(document.getElementById("tv"));
 const navTarget = markReactRoot(document.getElementById("nav"));
@@ -38,6 +42,8 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
       {createPortal(<StatsShell />, buddyStatsTarget)}
       {createPortal(<PeopleIndex />, peopleIndexTarget)}
       {createPortal(<HabitEditor />, habitEditorTarget)}
+      {createPortal(<StreakOverlay />, streakTarget)}
+      {createPortal(<LevelUp />, levelUpTarget)}
       {createPortal(<WorldMapShell />, worldMapTarget)}
       {createPortal(<TravelOverlay />, travelTarget)}
       <main id="pg-h" hidden={currentPage !== "h"}>

@@ -1,12 +1,10 @@
-import { useLayoutEffect, useState } from "react";
+import { memo, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { StreakWeek } from "./streak-week.jsx";
 
-const root = createRoot(document.getElementById("sp"));
-let revision = 0;
-
-function StreakOverlay({ tier, days, count, onDone, revision }) {
+function StreakOverlayContents({ tier, days, count, onDone, revision }) {
   const [number, setNumber] = useState(0);
   useLayoutEffect(() => {
     setNumber(0);
@@ -44,6 +42,13 @@ function StreakOverlay({ tier, days, count, onDone, revision }) {
   );
 }
 
+export const StreakOverlay = memo(function StreakOverlay() {
+  const streak = useStore(appStore, (state) => state.streakOverlay);
+  return streak && <StreakOverlayContents {...streak.props} revision={streak.revision} />;
+});
+
 export function renderStreakOverlay(props) {
-  flushSync(() => root.render(<StreakOverlay {...props} revision={++revision} />));
+  flushSync(() => appStore.setState((state) => ({
+    streakOverlay: { props, revision: (state.streakOverlay?.revision ?? 0) + 1 },
+  })));
 }

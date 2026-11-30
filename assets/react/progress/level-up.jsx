@@ -1,12 +1,11 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 import { LevelTitle } from "./level-title.jsx";
 
-const root = createRoot(document.getElementById("lu"));
-let current;
-
-function LevelUp({ level, title, unlocks, icon, iconTextParts, portrait, onDone }) {
+function LevelUpContents({ level, title, unlocks, icon, iconTextParts, portrait, onDone }) {
   const message = level >= 10
     ? "Max level! Keep helping towns and exploring the world."
     : unlocks.length
@@ -25,7 +24,11 @@ function LevelUp({ level, title, unlocks, icon, iconTextParts, portrait, onDone 
   );
 }
 
+export const LevelUp = memo(function LevelUp() {
+  const levelUp = useStore(appStore, (state) => state.levelUp);
+  return levelUp && <LevelUpContents {...levelUp} />;
+});
+
 export function renderLevelUp(props) {
-  current = { ...current, ...props };
-  flushSync(() => root.render(<LevelUp {...current} />));
+  flushSync(() => appStore.setState((state) => ({ levelUp: { ...state.levelUp, ...props } })));
 }

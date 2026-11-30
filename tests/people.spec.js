@@ -601,6 +601,50 @@ test("streak overlay keeps its tutorial button and restarts the counter", async 
   expect(await page.evaluate(() => FIRE_ANIM.raf)).toBe(0);
 });
 
+test("the app shell preserves the streak animation and focus across unrelated updates", async ({ page }) => {
+  const time = Date.now();
+  await page.clock.install({ time });
+  await page.clock.pauseAt(time + 5000);
+  await page.evaluate(() => { curStreak = 40; showSplash(true); });
+  await page.locator("#spgo").focus();
+  await page.clock.runFor(135);
+  await expect(page.locator("#spn")).toHaveText("9");
+  const stable = await page.evaluate(() => {
+    const canvas = document.getElementById("fcan");
+    const flame = document.getElementById("fsvg");
+    const button = document.getElementById("spgo");
+    const weekDay = document.querySelector("#spw .wd");
+    const color = document.getElementById("fp1").getAttribute("fill");
+    const width = flame.style.width;
+    tickClock();
+    renderWorldActions();
+    go("l");
+    go("h");
+    window.streakNodes = { canvas, flame, button, weekDay };
+    return canvas === document.getElementById("fcan") &&
+      flame === document.getElementById("fsvg") && button === document.activeElement &&
+      weekDay === document.querySelector("#spw .wd") &&
+      color === document.getElementById("fp1").getAttribute("fill") &&
+      width === flame.style.width && !!FIRE_ANIM.raf;
+  });
+  expect(stable).toBe(true);
+  await expect(page.locator("#spn")).toHaveText("9");
+  await page.clock.runFor(45);
+  await expect(page.locator("#spn")).toHaveText("12");
+  await page.evaluate(() => showSplash(true));
+  await expect(page.locator("#spn")).toHaveText("0");
+  expect(await page.evaluate(() =>
+    window.streakNodes.canvas === document.getElementById("fcan") &&
+    window.streakNodes.flame === document.getElementById("fsvg") &&
+    window.streakNodes.button === document.activeElement &&
+    window.streakNodes.weekDay !== document.querySelector("#spw .wd"))).toBe(true);
+  await page.clock.runFor(45);
+  await expect(page.locator("#spn")).toHaveText("3");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#sp")).not.toHaveClass(/show/);
+  expect(await page.evaluate(() => FIRE_ANIM.raf)).toBe(0);
+});
+
 test("levels and rewards reflect XP thresholds when reopened and after reload", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
