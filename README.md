@@ -157,9 +157,9 @@ URL so browsers do not use a stale cached copy. React roots use the shared
 `createRoot` helper in `assets/react/shared/react-root.js`, which marks their
 containers with `data-react-root`. Portal targets use the same marker. Legacy
 icon hydration and text replacement skip marked subtrees. Legacy code only
-mutates React-owned elements for the guided tour's temporary highlights, the
-town building wobble effect, the buddy hop and badge pulse, and the streak
-flame animation.
+mutates React-owned elements for the guided tour's temporary highlights, profile
+view and wardrobe transition effects, the town building wobble effect, the buddy
+hop and badge pulse, and the streak flame animation.
 
 The React bottom navigation renders its selected page and icons while
 `habits.js` retains page switching, swipe navigation, and screen effects.
@@ -223,12 +223,13 @@ The full-screen profile view opens over the current page. Its always-visible
 Back button returns from a section to the profile menu, then closes the profile;
 Done also closes the main menu.
 Its scrollable content remains centered on wider screens, except for the
-edge-to-edge wardrobe. The profile shell renders its menu layout, banner, Done button, info, wardrobe categories, wardrobe
-panels, and complete levels-and-rewards view through one root and portals into
+edge-to-edge wardrobe. The profile shell renders its menu layout, banner, Done button, info, wardrobe layout,
+categories and panels, and complete levels-and-rewards view through one root and portals into
 the existing screen containers. The three profile traveler previews and their
 pets render in separate React roots; the User Profiles card and sign-in also
-remain independent roots. The menu's portrait and sign-in containers stay
-mounted when the shell updates; their roots initialize after the menu layout.
+remain independent roots. The menu and wardrobe portrait containers and the
+sign-in container stay mounted when the shell updates; their roots initialize
+after their layouts.
 The shell controls which existing profile view is
 visible; legacy code supplies avatar artwork and owns account actions.
 `profileBridge` supplies current profile snapshots and actions to the profile

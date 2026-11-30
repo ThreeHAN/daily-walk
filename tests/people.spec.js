@@ -478,6 +478,12 @@ test("wardrobe categories retain selection across repeated updates", async ({ pa
   await continueLocally(page);
   await click(page, "#prof");
   await click(page, "#go-wd");
+  await expect(page.locator("#v-wd")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#profile-wardrobe-stage .pv")).toBeAttached();
+  await page.evaluate(() => {
+    window.wardrobeNodes = ["#v-wd .wardrobe-layout", "#profile-wardrobe-stage .pv",
+      "#wardrobe-subcategories", "#wbody"].map((selector) => document.querySelector(selector));
+  });
   const categories = page.getByRole("group", { name: "Wardrobe categories" });
   const hats = categories.getByRole("button", { name: "Hats", exact: true });
   const appearance = categories.getByRole("button", { name: "Appearance", exact: true });
@@ -488,6 +494,7 @@ test("wardrobe categories retain selection across repeated updates", async ({ pa
   await expect(appearance).toHaveAttribute("aria-pressed", "true");
   await expect(appearance).toBeFocused();
   await expect(page.locator('#wbody [data-k="Gender"]')).toBeVisible();
+  await expect(page.locator("#wbody")).toHaveClass(/fx/);
   await page.locator('#wbody [data-k="Gender"] button').first().click();
   await expect(appearance).toHaveAttribute("aria-pressed", "true");
   await hats.click();
@@ -495,6 +502,9 @@ test("wardrobe categories retain selection across repeated updates", async ({ pa
   await click(page, "#profile-header button");
   await click(page, "#go-wd");
   await expect(hats).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => window.wardrobeNodes.every((node, index) => node ===
+    document.querySelector(["#v-wd .wardrobe-layout", "#profile-wardrobe-stage .pv",
+      "#wardrobe-subcategories", "#wbody"][index])))).toBe(true);
   expect(errors).toEqual([]);
 });
 

@@ -10,7 +10,7 @@ import { WardrobeTabs } from "./wardrobe-tabs.jsx";
 
 const root = createRoot(document.getElementById("profile-react-shell"));
 const targets = Object.fromEntries([
-  "profile-header", "v-menu", "profile-info", "wbody", "v-lv", "wardrobe-subcategories",
+  "profile-header", "v-menu", "v-wd", "profile-info", "v-lv",
 ].map((id) => [id, markReactRoot(document.getElementById(id))]));
 const state = { view: "menu" };
 let bannerRevision = 0;
@@ -47,8 +47,16 @@ function ProfileShell({ view, onClose, onBackToMenu, banner, menu, info, tabs, p
         targets["v-menu"],
       )}
       {info && createPortal(<ProfileInfo {...info.props} revision={info.revision} />, targets["profile-info"])}
-      {tabs && createPortal(<WardrobeTabs {...tabs} />, targets["wardrobe-subcategories"])}
-      {panels && createPortal(<WardrobePanels {...panels} />, targets.wbody)}
+      {createPortal(
+        <div className="wardrobe-layout">
+          <div className="wardrobe-preview">
+            <div className="stage sm" id="profile-wardrobe-stage"></div>
+            <div id="wardrobe-subcategories">{tabs && <WardrobeTabs {...tabs} />}</div>
+          </div>
+          <div id="wbody">{panels && <WardrobePanels {...panels} />}</div>
+        </div>,
+        targets["v-wd"],
+      )}
       {createPortal(
         <>
           <h3 className="vt">Levels &amp; rewards</h3>
