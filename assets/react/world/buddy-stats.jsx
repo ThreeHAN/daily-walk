@@ -1,10 +1,10 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-let root;
-
-function BuddyStats({ buddies, level, icon, iconTextParts }) {
+function BuddyStatsContents({ buddies, level, icon, iconTextParts }) {
   const mostClicks = Math.max(...buddies.map((buddy) => buddy.stats.clicks || 0));
   const mostTasks = Math.max(...buddies.map((buddy) => buddy.stats.tasks || 0));
   const totalTasks = buddies.reduce((total, buddy) => total + (buddy.stats.tasks || 0), 0);
@@ -47,7 +47,11 @@ function BuddyStats({ buddies, level, icon, iconTextParts }) {
   );
 }
 
+export const BuddyStats = memo(function BuddyStats() {
+  const stats = useStore(appStore, (state) => state.world.buddyStats);
+  return stats && <BuddyStatsContents {...stats} />;
+});
+
 export function renderBuddyStats(props) {
-  root ||= createRoot(document.getElementById("buddy-stats"));
-  flushSync(() => root.render(<BuddyStats {...props} />));
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, buddyStats: props } })));
 }

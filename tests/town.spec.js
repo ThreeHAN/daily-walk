@@ -216,6 +216,59 @@ test("React buddy modal shells open and dismiss through controls and backdrop", 
   await expect(page.locator("#bm")).not.toHaveClass(/show/);
 });
 
+test("buddy dialogs retain their controls and focus across app and content updates", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.evaluate(() => {
+    S.vday = today();
+    go("t");
+    townStop();
+    openBuddyModal({ k: "me", n: "Pal", p: { ...S.p, pet: "puppy" } }, "b");
+    window.dialogNodes = ["bbody", "bsl-p", "bdone"].map((id) => document.getElementById(id));
+  });
+  await expect(page.locator("#bbody")).not.toHaveAttribute("data-react-root", "");
+  await page.locator("#bsl-p").click();
+  await expect(page.locator("#bsl-p")).toBeFocused();
+  await expect(page.locator("#bbody")).toContainText("Unlock Streak");
+  await page.evaluate(() => {
+    tickClock();
+    renderGlobeFrame();
+    go("l");
+    go("t");
+    townStop();
+    renderBuddyModal();
+  });
+  await expect(page.locator("#bm")).toHaveClass(/show/);
+  await expect(page.locator("#bsl-p")).toBeFocused();
+  await expect(page.locator("#bbody")).toContainText("Unlock Streak");
+  expect(await page.evaluate(() => window.dialogNodes.every((node) =>
+    node === document.getElementById(node.id)))).toBe(true);
+  await page.locator("#bdone").click();
+  await page.evaluate(() => { S.res = []; });
+  await page.locator("#sbtn").click();
+  await expect(page.locator("#buddy-stats")).not.toHaveAttribute("data-react-root", "");
+  await page.locator("#sdone").focus();
+  const stable = await page.evaluate(() => {
+    const body = document.getElementById("buddy-stats");
+    const done = document.getElementById("sdone");
+    S.bs.clicks = 9;
+    fillStats();
+    tickClock();
+    return body === document.getElementById("buddy-stats") &&
+      done === document.activeElement && document.getElementById("sm").classList.contains("show");
+  });
+  expect(stable).toBe(true);
+  await expect(page.locator("#ssum")).toContainText("9 taps");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#sm")).not.toHaveClass(/show/);
+  expect(errors).toEqual([]);
+});
+
 test("the React local daily verse refreshes with the date and opens its Bible passage", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));

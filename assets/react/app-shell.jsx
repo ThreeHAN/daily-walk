@@ -7,6 +7,7 @@ import { LeaderboardShell } from "./leaderboard/leaderboard-shell.jsx";
 import { BottomNav } from "./navigation/bottom-nav.jsx";
 import { IconText } from "./shared/icon-text.jsx";
 import { createRoot, markReactRoot } from "./shared/react-root.js";
+import { BuddyShell, StatsShell } from "./world/buddy-modal-shells.jsx";
 import { DailyVerse } from "./world/daily-verse.jsx";
 import { TownCompletion } from "./world/town-completion.jsx";
 import { TownScene } from "./world/town-scene.jsx";
@@ -17,6 +18,8 @@ import { WorldMapShell } from "./world/world-map-shell.jsx";
 
 const root = createRoot(document.getElementById("app-shell"));
 const buddyTarget = markReactRoot(document.getElementById("buddy"));
+const buddyDetailsTarget = markReactRoot(document.getElementById("bm"));
+const buddyStatsTarget = markReactRoot(document.getElementById("sm"));
 const worldMapTarget = markReactRoot(document.getElementById("gl"));
 const travelTarget = markReactRoot(document.getElementById("tv"));
 const navTarget = markReactRoot(document.getElementById("nav"));
@@ -27,6 +30,8 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
   return (
     <>
       {createPortal(<BuddyWidget />, buddyTarget)}
+      {createPortal(<BuddyShell />, buddyDetailsTarget)}
+      {createPortal(<StatsShell />, buddyStatsTarget)}
       {createPortal(<WorldMapShell />, worldMapTarget)}
       {createPortal(<TravelOverlay />, travelTarget)}
       <main id="pg-h" hidden={currentPage !== "h"}>

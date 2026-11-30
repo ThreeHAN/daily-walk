@@ -167,9 +167,9 @@ buddy hop and badge pulse, and streak flame animation.
 The app shell in `assets/react/app-shell.jsx` renders the page containers,
 dashboard, leaderboard, and World status, scenery, counters, action and
 completion cards, and daily verse under one root, with the buddy widget, bottom
-navigation, world map, travel overlay, and add-habit button in portals at their
-existing locations. Other World features retain independent roots; the shell
-mounts their stable containers before those roots are created. The Zustand store in `assets/react/app-store.js`
+navigation, world map, travel overlay, buddy dialogs, and add-habit button in
+portals at their existing locations. Other features retain independent roots;
+the shell mounts their stable containers before those roots are created. The Zustand store in `assets/react/app-store.js`
 owns the current page and transient React snapshots; the page selection
 starts on Habits and is not saved. React shows
 the selected page, and the navigation and add-habit button subscribe to it,
@@ -216,8 +216,9 @@ the page or changing persisted game state.
 The User Profiles card, its save status, profile list, and backup controls
 render in React while account logic remains responsible for status updates,
 storage, and validation.
-Buddy details and stats dialogs render their shells and controls in React;
-town logic still owns their data, visibility, and refresh timing.
+Buddy details and stats dialogs, including their contents and controls, are
+part of the app shell; town logic still owns their data, visibility, and refresh
+timing.
 The town scenery is a child of the app shell; town logic supplies biome artwork,
 buildings, and day/night shading. Shading updates preserve bird animations while
 explicit scene redraws refresh buildings. Walkers and companions remain managed

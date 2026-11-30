@@ -1,10 +1,10 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-let root;
-
-function BuddyDetails({ walker, pet, showPet, portrait, townName, level, streak, profileName, duration, icon, iconTextParts }) {
+function BuddyDetailsContents({ walker, pet, showPet, portrait, townName, level, streak, profileName, duration, icon, iconTextParts }) {
   const isTraveler = walker.k === "me";
   const text = (value) => <IconText text={value} icon={icon} iconTextParts={iconTextParts} />;
   let badges;
@@ -61,7 +61,11 @@ function BuddyDetails({ walker, pet, showPet, portrait, townName, level, streak,
   );
 }
 
+export const BuddyDetails = memo(function BuddyDetails() {
+  const details = useStore(appStore, (state) => state.world.buddyDetails);
+  return details && <BuddyDetailsContents {...details} />;
+});
+
 export function renderBuddyDetails(props) {
-  root ||= createRoot(document.getElementById("bbody"));
-  flushSync(() => root.render(<BuddyDetails {...props} />));
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, buddyDetails: props } })));
 }
