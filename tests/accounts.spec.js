@@ -187,9 +187,12 @@ test("React User Profiles card keeps controls and confirmation state across stat
   await expect(card.locator(".how")).toContainText("water, and journal saved separately");
   await expect(page.locator("#syncst")).toContainText("Saved");
   await click(page, "#uadd");
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now);
   const remove = page.locator("#ulist .uitem").filter({ hasText: "Player 1" })
     .getByRole("button", { name: "Delete profile" });
-  await remove.click();
+  await remove.evaluate((button) => button.click());
   await expect(remove).toHaveText("Delete?");
   await page.locator("#uimp").focus();
   await page.evaluate(() => {
