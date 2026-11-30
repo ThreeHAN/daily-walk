@@ -144,6 +144,23 @@ test(`${provider.name} sign-in and sign-out preserve an existing local profile`,
   expect(authorization.searchParams.get("code_challenge")).toBeTruthy();
   expect(await page.evaluate((id) => ({ name: readStoredProfile(id).p.name, xp: readStoredProfile(id).xp }), profileId))
     .toEqual({ name: "Local Walker", xp: 123 });
+  await openAccounts(page);
+  const signOut = page.getByRole("button", { name: "Sign out" });
+  await signOut.focus();
+  const stable = await page.evaluate(() => {
+    const account = document.querySelector("#google-auth .acct-box");
+    const button = document.activeElement;
+    tickClock();
+    paint();
+    go("l");
+    go("h");
+    return account === document.querySelector("#google-auth .acct-box") &&
+      button === document.activeElement && document.getElementById("pm").classList.contains("show");
+  });
+  expect(stable).toBe(true);
+  await expect(page.locator("#google-auth")).toContainText("Signed in as walker@example.com");
+  await expect(page.locator("#google-auth")).toContainText("Linked Player 1");
+  expect(saves).toHaveLength(1);
   await page.reload();
   await openAccounts(page);
   await expect(page.locator("#google-auth")).toContainText("Signed in as walker@example.com");

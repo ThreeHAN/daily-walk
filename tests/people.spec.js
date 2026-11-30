@@ -1492,6 +1492,43 @@ test("the tour spotlight respects reduced motion and follows viewport changes", 
   await page.locator("#tour-skip").click();
 });
 
+test("the app shell keeps the active tour and spotlight stable across updates", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.evaluate(() => startTour());
+  await page.locator(".tour-interactive").click();
+  await expect(page.locator("#tour-next")).toBeEnabled();
+  await expect(page.locator("#tour-next")).toBeFocused();
+  const stable = await page.evaluate(() => {
+    const card = document.querySelector("#tour .tour-card");
+    const spotlight = document.getElementById("tour-spotlight");
+    const target = document.querySelector("#list");
+    const button = document.getElementById("tour-next");
+    const spotlightStyle = spotlight.style.cssText;
+    const cardStyle = card.style.cssText;
+    tickClock();
+    paint();
+    renderGlobeFrame();
+    go("l");
+    go("h");
+    return card === document.querySelector("#tour .tour-card") &&
+      spotlight === document.getElementById("tour-spotlight") &&
+      target === document.getElementById("list") && target.classList.contains("tour-highlight") &&
+      button === document.activeElement && !button.disabled &&
+      spotlight.style.cssText === spotlightStyle && card.style.cssText === cardStyle;
+  });
+  expect(stable).toBe(true);
+  await expect(page.locator("#tour-title")).toHaveText("Your daily checklist");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#tour-title")).toHaveText("XP, levels and streaks");
+  await page.locator("#tour-skip").click();
+  await expect(page.locator("#tour")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test("the flashing spotlight outline stays on screen when its target is clipped", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 480 });
   await page.evaluate(() => startTour());

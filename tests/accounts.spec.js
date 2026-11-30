@@ -16,7 +16,7 @@ test("React toast restarts its animation and dismissal timer for repeated messag
   const time = Date.now();
   await page.clock.install({ time });
   await page.clock.pauseAt(time + 5000);
-  await expect(page.locator("#toast-root")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #toast-root")).toHaveCount(1);
   const notification = page.locator("#toast");
   await page.evaluate(() => {
     toast("🏗️ First <b>safe</b>");

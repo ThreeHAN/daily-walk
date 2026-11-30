@@ -1,5 +1,7 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { SupabaseAuth } from "../auth/supabase-auth.jsx";
 import { LevelList } from "../progress/level-list.jsx";
 import { ProfileBanner } from "./profile-banner.jsx";
@@ -10,12 +12,10 @@ import { UserProfilesCard } from "./user-profiles-card.jsx";
 import { WardrobePanels } from "./wardrobe-panels.jsx";
 import { WardrobeTabs } from "./wardrobe-tabs.jsx";
 
-const root = createRoot(document.getElementById("pm"));
-const state = { view: "menu" };
 let bannerRevision = 0;
 let infoRevision = 0;
 
-function ProfileShell({ view, onClose, onBackToMenu, banner, menu, info, tabs, panels, levels }) {
+function ProfileContents({ view, onClose, onBackToMenu, banner, menu, info, tabs, panels, levels }) {
   return (
     <>
       <div className="profile-header" id="profile-header">
@@ -66,10 +66,16 @@ function ProfileShell({ view, onClose, onBackToMenu, banner, menu, info, tabs, p
   );
 }
 
+export const ProfileShell = memo(function ProfileShell() {
+  const profile = useStore(appStore, (state) => state.profile);
+  return profile && <ProfileContents {...profile} />;
+});
+
 export function renderProfile(update) {
   const next = { ...update };
   if (next.banner) next.banner = { props: next.banner, revision: ++bannerRevision };
   if (next.info) next.info = { props: next.info, revision: ++infoRevision };
-  Object.assign(state, next);
-  flushSync(() => root.render(<ProfileShell {...state} />));
+  flushSync(() => appStore.setState((state) => ({
+    profile: { view: "menu", ...state.profile, ...next },
+  })));
 }

@@ -1,9 +1,9 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 
-const root = createRoot(document.getElementById("tour"));
-
-function Tutorial({ step, index, total, ready, icon, onBack, onNext, onSkip }) {
+function TutorialContents({ step, index, total, ready, icon, onBack, onNext, onSkip }) {
   return (
     <>
     <div className="tour-spotlight" id="tour-spotlight" aria-hidden="true" />
@@ -30,6 +30,11 @@ function Tutorial({ step, index, total, ready, icon, onBack, onNext, onSkip }) {
   );
 }
 
+export const Tutorial = memo(function Tutorial() {
+  const tutorial = useStore(appStore, (state) => state.tutorial);
+  return tutorial && <TutorialContents {...tutorial} />;
+});
+
 export function renderTutorial(props) {
-  flushSync(() => root.render(<Tutorial {...props} />));
+  flushSync(() => appStore.setState({ tutorial: props }));
 }

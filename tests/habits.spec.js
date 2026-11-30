@@ -111,7 +111,7 @@ test("React floating XP keeps overlapping rewards positioned and expires each in
   });
   await clickHabit(page, "wake");
   const root = page.locator("#visual-effects-root");
-  await expect(root).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #visual-effects-root")).toHaveCount(1);
   const effects = root.locator(".fxp");
   await expect(effects).toHaveCount(1);
   await expect(effects.first()).toHaveText("+10 XP");
@@ -163,7 +163,7 @@ test("React confetti preserves burst styling, stacking order, and independent cl
   await clickHabit(page, "wake");
   const root = page.locator("#visual-effects-root");
   const confetti = root.locator(".cf");
-  await expect(root).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #visual-effects-root")).toHaveCount(1);
   await expect(confetti).toHaveCount(10);
   await expect(root.locator(".fxp")).toHaveCount(1);
   const first = await page.evaluate(() => {
@@ -235,6 +235,31 @@ test("React confetti preserves burst styling, stacking order, and independent cl
   await expect(confetti).toHaveCount(0);
 });
 
+test("shell-owned toast and effects retain their stacking above dialogs", async ({ page }) => {
+  await freezeClock(page);
+  await page.locator("#fab").click();
+  await expect(page.locator("#hm")).toHaveClass(/show/);
+  const stacking = await page.evaluate(() => {
+    burst(30, 30, 1, ["#123456"]);
+    floatXP(30, 30, "+10 XP");
+    toast("Test notification");
+    const notification = document.getElementById("toast");
+    const xp = document.querySelector(".fxp");
+    const particle = document.querySelector(".cf");
+    for (const element of [notification, xp, particle]) {
+      Object.assign(element.style, {
+        left: "30px", top: "30px", width: "20px", height: "20px",
+        transform: "none", animation: "none", pointerEvents: "auto",
+      });
+    }
+    const layers = document.elementsFromPoint(35, 35);
+    return [notification, xp, particle, document.getElementById("hm")]
+      .map((element) => layers.indexOf(element));
+  });
+  expect(stacking.every((index) => index >= 0)).toBe(true);
+  expect(stacking).toEqual([...stacking].sort((a, b) => a - b));
+});
+
 test("completed habits show buddy encouragement for ten seconds", async ({ page }) => {
   await freezeClock(page);
   const bubble = page.locator("#bubble");
@@ -276,7 +301,7 @@ test("completed habits show buddy encouragement for ten seconds", async ({ page 
 });
 
 test("React buddy keeps its message through avatar updates and opens the streak overlay", async ({ page }) => {
-  await expect(page.locator("#buddy")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #buddy")).toHaveCount(1);
   await clickHabit(page, "wake");
   const bubble = page.locator("#bubble");
   const message = await bubble.textContent();
@@ -965,7 +990,7 @@ test("page selection stays synchronized between the store, classic navigation, a
 });
 
 test("the app shell keeps page and feature containers mounted across navigation", async ({ page }) => {
-  const selectors = ["#pg-h", "#pg-t", "#pg-l", "#scene", "#tsvg", "#walkers",
+  const selectors = ["#buddy", "#nav", "#pg-h", "#pg-t", "#pg-l", "#scene", "#tsvg", "#walkers",
     "#world-status", "#daily-verse", "#lblist", "#nav .nv[data-p='t']"];
   await page.evaluate((ids) => { window.shellNodes = ids.map((id) => document.querySelector(id)); }, selectors);
   expect(await page.evaluate(() => window.shellNodes.every(Boolean))).toBe(true);
@@ -987,8 +1012,7 @@ test("React navigation preserves keyboard focus and the guided tour target acros
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  const nav = page.locator("#nav");
-  await expect(nav).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell > #nav")).toHaveCount(1);
   const world = page.locator('.nv[data-p="t"]');
   await world.focus();
   await page.keyboard.press("Enter");

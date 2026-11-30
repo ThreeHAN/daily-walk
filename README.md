@@ -165,19 +165,19 @@ temporary highlights, profile and wardrobe transitions, town building wobble,
 buddy hop and badge pulse, and streak flame animation.
 
 The app shell in `assets/react/app-shell.jsx` renders the page containers,
-dashboard, leaderboard, and World status, scenery, counters, action and
-completion cards, and daily verse under one root, with the buddy widget, bottom
-navigation, world map, travel overlay, buddy dialogs, People index, habit editor,
-celebrations, notifications, effects, and add-habit button in portals at their
-existing locations.
-Other features retain independent roots; the shell mounts their stable
-containers before those roots are created. The Zustand store in `assets/react/app-store.js`
+dashboard, buddy widget, bottom navigation, leaderboard, toast, visual effects,
+and World status, scenery, counters, action and completion cards, and daily verse
+under one root. Profile, world map, travel overlay, buddy dialogs, People index,
+habit editor, celebrations, guided tour, and add-habit button use portals at
+their existing locations. The Zustand store in `assets/react/app-store.js`
 owns the current page and transient React snapshots; the page selection
 starts on Habits and is not saved. React shows
 the selected page, and the navigation and add-habit button subscribe to it,
 while `habits.js` retains swipe navigation and screen effects.
 Navigation buttons stay mounted across page changes so the guided tour can
 retain its target and temporary highlight.
+The guided tour card is part of the app shell; its classic controller retains
+step transitions, spotlight positioning, interaction gating, and completion.
 
 The dashboard buddy widget is part of the app shell, including its avatar,
 streak badge, and message. Legacy dashboard and collection logic still supply
@@ -244,7 +244,7 @@ The full-screen profile view opens over the current page. Its always-visible
 Back button returns from a section to the profile menu, then closes the profile;
 Done also closes the main menu.
 Its scrollable content remains centered on wider screens, except for the
-edge-to-edge wardrobe. React renders the profile screen's header and section
+edge-to-edge wardrobe. The app shell renders the profile screen's header and section
 layouts, including the menu, info, wardrobe, and levels-and-rewards views.
 Each section remains mounted while React controls which is visible. The three
 traveler previews, pets, User Profiles card, and sign-in are children of the

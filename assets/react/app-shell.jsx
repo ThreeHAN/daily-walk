@@ -8,10 +8,12 @@ import { LeaderboardShell } from "./leaderboard/leaderboard-shell.jsx";
 import { BottomNav } from "./navigation/bottom-nav.jsx";
 import { LevelUp } from "./progress/level-up.jsx";
 import { StreakOverlay } from "./progress/streak-overlay.jsx";
+import { ProfileShell } from "./profile/profile-shell.jsx";
 import { IconText } from "./shared/icon-text.jsx";
 import { createRoot, markReactRoot } from "./shared/react-root.js";
 import { Toast } from "./shared/toast.jsx";
 import { VisualEffects } from "./shared/visual-effects.jsx";
+import { Tutorial } from "./tutorial/tutorial.jsx";
 import { BuddyShell, StatsShell } from "./world/buddy-modal-shells.jsx";
 import { DailyVerse } from "./world/daily-verse.jsx";
 import { PeopleIndex } from "./world/people-index.jsx";
@@ -23,7 +25,7 @@ import { WorldActions } from "./world/world-actions.jsx";
 import { WorldMapShell } from "./world/world-map-shell.jsx";
 
 const root = createRoot(document.getElementById("app-shell"));
-const buddyTarget = markReactRoot(document.getElementById("buddy"));
+const profileTarget = markReactRoot(document.getElementById("pm"));
 const buddyDetailsTarget = markReactRoot(document.getElementById("bm"));
 const buddyStatsTarget = markReactRoot(document.getElementById("sm"));
 const peopleIndexTarget = markReactRoot(document.getElementById("ix"));
@@ -32,16 +34,14 @@ const streakTarget = markReactRoot(document.getElementById("sp"));
 const levelUpTarget = markReactRoot(document.getElementById("lu"));
 const worldMapTarget = markReactRoot(document.getElementById("gl"));
 const travelTarget = markReactRoot(document.getElementById("tv"));
-const toastTarget = markReactRoot(document.getElementById("toast-root"));
-const effectsTarget = markReactRoot(document.getElementById("visual-effects-root"));
-const navTarget = markReactRoot(document.getElementById("nav"));
+const tutorialTarget = markReactRoot(document.getElementById("tour"));
 const addTarget = markReactRoot(document.getElementById("add-habit-control"));
 
 function AppShell({ onNavigate, icon, iconTextParts }) {
   const currentPage = useStore(appStore, (state) => state.currentPage);
   return (
     <>
-      {createPortal(<BuddyWidget />, buddyTarget)}
+      {createPortal(<ProfileShell />, profileTarget)}
       {createPortal(<BuddyShell />, buddyDetailsTarget)}
       {createPortal(<StatsShell />, buddyStatsTarget)}
       {createPortal(<PeopleIndex />, peopleIndexTarget)}
@@ -50,8 +50,8 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
       {createPortal(<LevelUp />, levelUpTarget)}
       {createPortal(<WorldMapShell />, worldMapTarget)}
       {createPortal(<TravelOverlay />, travelTarget)}
-      {createPortal(<Toast />, toastTarget)}
-      {createPortal(<VisualEffects />, effectsTarget)}
+      {createPortal(<Tutorial />, tutorialTarget)}
+      <div id="buddy"><BuddyWidget /></div>
       <main id="pg-h" hidden={currentPage !== "h"}>
         <DashboardShell addTarget={addTarget} />
       </main>
@@ -77,12 +77,14 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
       <main id="pg-l" hidden={currentPage !== "l"}>
         <LeaderboardShell />
       </main>
-      {icon && createPortal(<BottomNav onNavigate={onNavigate} icon={icon} />, navTarget)}
+      <div id="toast-root"><Toast /></div>
+      <div id="visual-effects-root"><VisualEffects /></div>
+      <nav id="nav">{icon && <BottomNav onNavigate={onNavigate} icon={icon} />}</nav>
     </>
   );
 }
 
-// Feature modules create roots in these containers as the bundle initializes.
+// Mount page containers before classic feature initializers run.
 flushSync(() => root.render(<AppShell />));
 
 export function initAppShell(props) {
