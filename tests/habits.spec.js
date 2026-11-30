@@ -281,6 +281,34 @@ test("React buddy keeps its message through avatar updates and opens the streak 
   await expect(bubble).toBeHidden();
 });
 
+test("the app shell keeps the buddy and its message timer stable across page updates", async ({ page }) => {
+  await freezeClock(page);
+  await clickHabit(page, "wake");
+  const avatar = page.locator("#av");
+  const bubble = page.locator("#bubble");
+  const message = await bubble.textContent();
+  await avatar.focus();
+  await page.evaluate(() => {
+    window.buddyNodes = ["buddy", "av", "pal", "sb", "bubble"]
+      .map((id) => document.getElementById(id));
+    S.vday = today();
+    go("t");
+    townStop();
+    go("l");
+    go("h");
+    tickClock();
+  });
+  await expect(avatar).toBeFocused();
+  await expect(bubble).toBeVisible();
+  await expect(bubble).toHaveText(message);
+  expect(await page.evaluate(() => window.buddyNodes.every((node) =>
+    node === document.getElementById(node.id)))).toBe(true);
+  await page.clock.fastForward(10000);
+  await expect(bubble).toHaveClass(/fading/);
+  await page.clock.fastForward(300);
+  await expect(bubble).toBeHidden();
+});
+
 test("buddy rotates task-related reflections across checks and reloads", async ({ page }) => {
   const bubble = page.locator("#bubble");
   await clickHabit(page, "wake");

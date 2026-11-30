@@ -1,6 +1,7 @@
 import { createPortal, flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { appStore } from "./app-store.js";
+import { BuddyWidget } from "./habits/buddy-widget.jsx";
 import { DashboardShell } from "./habits/dashboard-shell.jsx";
 import { LeaderboardShell } from "./leaderboard/leaderboard-shell.jsx";
 import { BottomNav } from "./navigation/bottom-nav.jsx";
@@ -13,6 +14,7 @@ import { TownStatus } from "./world/town-status.jsx";
 import { WorldActions } from "./world/world-actions.jsx";
 
 const root = createRoot(document.getElementById("app-shell"));
+const buddyTarget = markReactRoot(document.getElementById("buddy"));
 const navTarget = markReactRoot(document.getElementById("nav"));
 const addTarget = markReactRoot(document.getElementById("add-habit-control"));
 
@@ -20,6 +22,7 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
   const currentPage = useStore(appStore, (state) => state.currentPage);
   return (
     <>
+      {createPortal(<BuddyWidget />, buddyTarget)}
       <main id="pg-h" hidden={currentPage !== "h"}>
         <DashboardShell addTarget={addTarget} />
       </main>

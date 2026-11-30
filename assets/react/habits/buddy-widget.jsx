@@ -1,11 +1,12 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-const root = createRoot(document.getElementById("buddy"));
-const state = { portrait: "", streak: 0, message: "", visible: false, fading: false };
+const initialBuddy = { portrait: "", streak: 0, message: "", visible: false, fading: false };
 
-function BuddyWidget({ portrait, streak, message, visible, fading, onToggle, onDismiss, onStreak, icon, iconTextParts }) {
+function BuddyContent({ portrait, streak, message, visible, fading, onToggle, onDismiss, onStreak, icon, iconTextParts }) {
   return (
     <>
       <button id="av" aria-label="Bible Buddy" onClick={onToggle}>
@@ -24,7 +25,11 @@ function BuddyWidget({ portrait, streak, message, visible, fading, onToggle, onD
   );
 }
 
+export const BuddyWidget = memo(function BuddyWidget() {
+  const buddy = useStore(appStore, (state) => state.buddy);
+  return buddy && <BuddyContent {...buddy} />;
+});
+
 export function renderBuddyWidget(update) {
-  Object.assign(state, update);
-  flushSync(() => root.render(<BuddyWidget {...state} />));
+  flushSync(() => appStore.setState((state) => ({ buddy: { ...initialBuddy, ...state.buddy, ...update } })));
 }

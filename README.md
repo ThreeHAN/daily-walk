@@ -166,19 +166,20 @@ buddy hop and badge pulse, and streak flame animation.
 
 The app shell in `assets/react/app-shell.jsx` renders the page containers,
 dashboard, leaderboard, and World status, scenery, counters, action and
-completion cards, and daily verse under one root, with bottom navigation and
-the add-habit button in portals at their existing locations. Other World features retain independent roots;
-the shell mounts their stable containers before those roots are created. The Zustand store in
-`assets/react/app-store.js` owns the current page; this transient selection
+completion cards, and daily verse under one root, with the buddy widget, bottom
+navigation, and add-habit button in portals at their existing locations. Other
+World features retain independent roots; the shell mounts their stable containers
+before those roots are created. The Zustand store in `assets/react/app-store.js`
+owns the current page and transient React snapshots; the page selection
 starts on Habits and is not saved. React shows
 the selected page, and the navigation and add-habit button subscribe to it,
 while `habits.js` retains swipe navigation and screen effects.
 Navigation buttons stay mounted across page changes so the guided tour can
 retain its target and temporary highlight.
 
-The dashboard buddy widget renders in React, including its avatar, streak
-badge, and message. Legacy dashboard and collection logic still supply the
-artwork, streak, encouragement timing, and celebration actions.
+The dashboard buddy widget is part of the app shell, including its avatar,
+streak badge, and message. Legacy dashboard and collection logic still supply
+the artwork, streak, encouragement timing, and celebration actions.
 Toast notifications render in React; profile logic retains their animation
 restart and dismissal timing.
 Floating XP and confetti render in a shared React root, preserving their
