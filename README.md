@@ -246,11 +246,11 @@ Done also closes the main menu.
 Its scrollable content remains centered on wider screens, except for the
 edge-to-edge wardrobe. React renders the profile screen's header and section
 layouts, including the menu, info, wardrobe, and levels-and-rewards views.
-Each section remains mounted while React controls which is visible. The three profile traveler previews and their
-pets render in separate React roots; the User Profiles card and sign-in also
-remain independent roots. The portrait, sign-in, and User Profiles card
-containers stay mounted when the shell updates; their roots initialize after
-their layouts. The profile shell initializes before the account controls.
+Each section remains mounted while React controls which is visible. The three
+traveler previews, pets, and User Profiles card are children of the profile
+shell and retain their state and DOM across unrelated updates. Sign-in remains
+an independent root in its stable container. The profile shell initializes
+before the account controls.
 The shell controls which existing profile view is
 visible; legacy code supplies avatar artwork and owns account actions.
 `profileBridge` supplies current profile snapshots and actions to the profile

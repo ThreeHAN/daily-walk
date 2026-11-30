@@ -4,6 +4,8 @@ import { LevelList } from "../progress/level-list.jsx";
 import { ProfileBanner } from "./profile-banner.jsx";
 import { ProfileInfo } from "./profile-info.jsx";
 import { ProfileMenu } from "./profile-menu.jsx";
+import { ProfilePortrait } from "./profile-portraits.jsx";
+import { UserProfilesCard } from "./user-profiles-card.jsx";
 import { WardrobePanels } from "./wardrobe-panels.jsx";
 import { WardrobeTabs } from "./wardrobe-tabs.jsx";
 
@@ -24,7 +26,7 @@ function ProfileShell({ view, onClose, onBackToMenu, banner, menu, info, tabs, p
       <div className="sheet">
         <div id="v-menu" hidden={view !== "menu"}>
           <div className="banner">
-            <div className="stage" id="profile-banner-stage"></div>
+            <div className="stage" id="profile-banner-stage"><ProfilePortrait stage="banner" /></div>
             <div id="profile-banner">
               {banner && <ProfileBanner key={banner.revision} {...banner.props} />}
             </div>
@@ -36,7 +38,7 @@ function ProfileShell({ view, onClose, onBackToMenu, banner, menu, info, tabs, p
         <div id="v-wd" role="region" aria-label="Wardrobe" hidden={view !== "wd"}>
           <div className="wardrobe-layout">
             <div className="wardrobe-preview">
-              <div className="stage sm" id="profile-wardrobe-stage"></div>
+              <div className="stage sm" id="profile-wardrobe-stage"><ProfilePortrait stage="wardrobe" /></div>
               <div id="wardrobe-subcategories">{tabs && <WardrobeTabs {...tabs} />}</div>
             </div>
             <div id="wbody">{panels && <WardrobePanels {...panels} />}</div>
@@ -51,12 +53,12 @@ function ProfileShell({ view, onClose, onBackToMenu, banner, menu, info, tabs, p
           <div id="lvlist">{levels && <LevelList {...levels} />}</div>
         </div>
         <div id="v-info" hidden={view !== "info"}>
-          <div className="stage sm" id="profile-info-stage"></div>
+          <div className="stage sm" id="profile-info-stage"><ProfilePortrait stage="info" /></div>
           <h3 className="vt">My info &amp; Profiles</h3>
           <div id="profile-info">
             {info && <ProfileInfo {...info.props} revision={info.revision} />}
           </div>
-          <div id="user-profiles-card"></div>
+          <div id="user-profiles-card"><UserProfilesCard /></div>
         </div>
       </div>
     </>

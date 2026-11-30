@@ -206,7 +206,7 @@ test("profile status updates after a save and the bar still opens profile settin
 
 test("React profile restore control opens the file picker and reports invalid backups", async ({ page }) => {
   await click(page, "#ubar");
-  await expect(page.locator("#user-profiles-card")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#user-profiles-card")).not.toHaveAttribute("data-react-root", "");
   const chooserPromise = page.waitForEvent("filechooser");
   await page.locator("#uimp").click();
   const chooser = await chooserPromise;
@@ -218,7 +218,7 @@ test("React profile restore control opens the file picker and reports invalid ba
 test("React User Profiles card keeps controls and confirmation state across status updates", async ({ page }) => {
   await click(page, "#ubar");
   const card = page.locator("#user-profiles-card");
-  await expect(card).toHaveAttribute("data-react-root", "");
+  await expect(card).not.toHaveAttribute("data-react-root", "");
   await expect(card.locator(".acct-h b .ic svg")).toHaveCount(1);
   await expect(card.locator(".how")).toContainText("water, and journal saved separately");
   await expect(page.locator("#syncst")).toContainText("Saved");
@@ -238,6 +238,8 @@ test("React User Profiles card keeps controls and confirmation state across stat
       document.querySelector("#ufile"),
     ];
     setCloudSyncStatus("🌙 Syncing <b>safe</b>");
+    paint();
+    DailyWalkReact.renderProfile({ view: "info" });
   });
   await expect(page.locator("#syncst")).toContainText("Syncing <b>safe</b>");
   await expect(page.locator("#syncst .ic svg")).toHaveCount(1);

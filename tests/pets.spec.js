@@ -110,7 +110,7 @@ test("React profile portraits update together with their pets without replacing 
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
   await continueLocally(page);
   const ids = ["profile-banner-stage", "profile-wardrobe-stage", "profile-info-stage"];
-  for (const id of ids) await expect(page.locator("#" + id)).toHaveAttribute("data-react-root", "");
+  for (const id of ids) await expect(page.locator("#" + id)).not.toHaveAttribute("data-react-root", "");
   await expect(page.locator("#profile-wardrobe-stage .pv")).toHaveAttribute("aria-label", "Traveler preview");
   await expect(page.locator("#profile-banner-stage .pv")).toHaveAttribute("aria-hidden", "true");
 
@@ -121,6 +121,7 @@ test("React profile portraits update together with their pets without replacing 
     S.p.hat = S.p.hat === "cap" ? "beanie" : "cap";
     S.p.pet = "chick";
     paint();
+    DailyWalkReact.renderProfile({ view: "menu" });
     const expected = document.getElementById("pal").innerHTML;
     return stages.map((stage, index) => ({
       stable: previews[index] === stage.querySelector(".pv"),
