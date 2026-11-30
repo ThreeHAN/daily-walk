@@ -114,6 +114,27 @@ test("completed habits show buddy encouragement for ten seconds", async ({ page 
   await expect(bubble).toBeVisible();
 });
 
+test("React buddy keeps its message through avatar updates and opens the streak overlay", async ({ page }) => {
+  await expect(page.locator("#buddy")).toHaveAttribute("data-react-root", "");
+  await clickHabit(page, "wake");
+  const bubble = page.locator("#bubble");
+  const message = await bubble.textContent();
+  const portrait = await page.locator("#pal").innerHTML();
+  await page.evaluate(() => {
+    S.p.hat = S.p.hat === "cap" ? "beanie" : "cap";
+    paint();
+  });
+  expect(await page.locator("#pal").innerHTML()).not.toBe(portrait);
+  await expect(bubble).toBeVisible();
+  await expect(bubble).toHaveText(message);
+  await page.locator("#sb").evaluate((element) => element.click());
+  await expect(page.locator("#sp")).toBeVisible();
+  await expect(bubble).toHaveText(message);
+  await page.locator("#spgo").evaluate((element) => element.click());
+  await page.locator("#av").evaluate((element) => element.click());
+  await expect(bubble).toBeHidden();
+});
+
 test("buddy rotates task-related reflections across checks and reloads", async ({ page }) => {
   const bubble = page.locator("#bubble");
   await clickHabit(page, "wake");

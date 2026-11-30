@@ -535,6 +535,7 @@ function clickTownBuilding(e) {
 }
 function initTownScene() {
   drawScene(false);
+  DailyWalkReact.renderTownCompletion({ completed: false, onChooseNext: openWorld });
 }
 function renderWorldActions(people = S.peopleMet.length) {
   DailyWalkReact.renderWorldActions({
@@ -569,11 +570,10 @@ function townInfo() {
   renderDailyVerse();
   $("gcard").hidden = true;
   const fin = nbDone(id);
-  $("ncard").hidden = !fin;
-  if (fin)
-    $("nct").textContent =
-      "Your traveler earned " +
-      townRewardNames(id) +
-      ". Choose your next town on the world map.";
+  DailyWalkReact.renderTownCompletion({
+    completed: fin,
+    rewards: fin ? townRewardNames(id) : "",
+    onChooseNext: openWorld,
+  });
   renderWorldActions();
 }

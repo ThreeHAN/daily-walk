@@ -1,5 +1,6 @@
 export { renderBuddyDetails } from "./world/buddy-details.jsx";
 export { renderBuddyStats } from "./world/buddy-stats.jsx";
+export { renderBuddyWidget } from "./habits/buddy-widget.jsx";
 export { renderBuddyShell, renderBuddyStatsShell } from "./world/buddy-modal-shells.jsx";
 export { renderDailyVerse, getDailyVerse, loadDailyVerse } from "./world/daily-verse.jsx";
 export { renderGlobe } from "./world/globe.jsx";
@@ -25,6 +26,7 @@ export { renderProfileStatus } from "./profile/profile-status.jsx";
 export { renderProgressSummary } from "./habits/progress-summary.jsx";
 export { renderStreakOverlay } from "./progress/streak-overlay.jsx";
 export { renderTownScene } from "./world/town-scene.jsx";
+export { renderTownCompletion } from "./world/town-completion.jsx";
 export { renderTownStatus } from "./world/town-status.jsx";
 export { renderTravelLandscape } from "./world/travel-landscape.jsx";
 export { renderTutorial } from "./tutorial/tutorial.jsx";

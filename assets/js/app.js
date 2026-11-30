@@ -3,6 +3,7 @@ let hideT,
   busy = false,
   cheerVersion = 0;
 const buddyMessagePositions = new Map();
+const buddyMessage = { message: "", visible: false, fading: false };
 const buddyMessageClosings = [
   "",
   " Ask Jesus to guide your next step in love.",
@@ -106,34 +107,31 @@ function hop() {
 }
 function say(txt) {
   last = txt;
-  const b = $("bubble");
-  b.textContent = lbl(txt);
-  b.classList.remove("fading");
-  b.classList.add("show");
-  $("dot").classList.remove("on");
+  Object.assign(buddyMessage, { message: lbl(txt), visible: true, fading: false });
+  DailyWalkReact.renderBuddyWidget(buddyMessage);
   clearTimeout(hideT);
   hideT = setTimeout(() => {
-    b.classList.add("fading");
+    buddyMessage.fading = true;
+    DailyWalkReact.renderBuddyWidget(buddyMessage);
     hideT = setTimeout(dismissBuddyMessage, 300);
   }, 10000);
 }
 function dismissBuddyMessage() {
   clearTimeout(hideT);
   hideT = undefined;
-  $("bubble").classList.remove("show", "fading");
+  Object.assign(buddyMessage, { visible: false, fading: false });
+  DailyWalkReact.renderBuddyWidget(buddyMessage);
 }
 function toggleBuddyMessage() {
   hop();
-  const b = $("bubble");
-  if (b.classList.contains("show")) {
+  if (buddyMessage.visible) {
     dismissBuddyMessage();
   } else {
-    b.textContent = lbl(
-      last ||
-        "Hi! Check something off, and I'll share encouragement for doing it for God.",
-    );
-    b.classList.add("show");
-    $("dot").classList.remove("on");
+    Object.assign(buddyMessage, {
+      message: lbl(last || "Hi! Check something off, and I'll share encouragement for doing it for God."),
+      visible: true,
+    });
+    DailyWalkReact.renderBuddyWidget(buddyMessage);
   }
 }
 async function cheer(t, all) {
@@ -155,9 +153,10 @@ async function cheer(t, all) {
       { cache: false },
     );
     if (r && r.text && version === cheerVersion && hideT !== undefined &&
-        !$("bubble").classList.contains("fading")) {
+        !buddyMessage.fading) {
       last = r.text + end;
-      $("bubble").textContent = lbl(last);
+      buddyMessage.message = lbl(last);
+      DailyWalkReact.renderBuddyWidget(buddyMessage);
     }
   } catch (e) {
     console.warn("Could not get buddy encouragement:", e);
@@ -242,11 +241,9 @@ const dashboardBridge = {
 };
 function renderHabitProgress(snapshot) {
   DailyWalkReact.renderProgressSummary(dashboardBridge.progressProps(snapshot));
-  const sbT = "🔥" + snapshot.streak;
-  if ($("sb").textContent !== sbT) {
-    $("sb").textContent = sbT;
-    rerun($("sb"), "pulse");
-  }
+  const streakChanged = curStreak !== snapshot.streak;
+  DailyWalkReact.renderBuddyWidget({ streak: snapshot.streak });
+  if (streakChanged) rerun($("sb"), "pulse");
   curStreak = snapshot.streak;
   syncPetUnlocks(snapshot.streak);
 }
@@ -311,8 +308,13 @@ function renderDashboardControls(portrait = personLayers({ ...S.p, pet: "none" }
   });
 }
 function initDashboard() {
-  $("av").onclick = toggleBuddyMessage;
-  $("bubble").onclick = dismissBuddyMessage;
+  DailyWalkReact.renderBuddyWidget({
+    onToggle: toggleBuddyMessage,
+    onDismiss: dismissBuddyMessage,
+    onStreak: () => showSplash(true),
+    icon: icoSvg,
+    iconTextParts,
+  });
   renderDashboardControls();
 }
 initAccounts();
@@ -321,8 +323,8 @@ initTownScene();
 initWorldMap();
 initTown();
 initHabits();
-initCollection();
 initDashboard();
+initCollection();
 save();
 paint();
 function getSavedProfileForSync(id = CUR_UID) {

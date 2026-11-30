@@ -187,7 +187,6 @@ function initWorldMap() {
     }),
   );
   $("gsvg").onclick = selectWorldTown;
-  $("nbtn").onclick = openWorld;
   $("glx").onclick = () => {
     $("gl").classList.remove("show");
     stopGlobe();

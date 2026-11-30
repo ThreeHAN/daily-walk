@@ -10,19 +10,7 @@
     <link rel="stylesheet" href="assets/css/styles.css?v=verse-app-link-1" />
   </head>
   <body>
-    <div id="buddy">
-      <button id="av" aria-label="Bible Buddy">
-        <svg
-          id="pal"
-          width="56"
-          height="64"
-          viewBox="0 0 56 64"
-          aria-hidden="true"
-        ></svg
-        ><span class="dot" id="dot"></span><span class="sb" id="sb">🔥0</span>
-      </button>
-      <div id="bubble" role="status" aria-live="polite"></div>
-    </div>
+    <div id="buddy"></div>
     <main id="pg-h">
       <div class="top">
         <div id="dashboard-heading"></div>
@@ -54,10 +42,7 @@
       <div class="tstats" id="town-stats"></div>
       <div id="world-actions"></div>
       <div id="daily-verse"></div>
-      <div class="gcard ncard" id="ncard" hidden>
-        <div><b>Town helped!</b><span id="nct"></span></div>
-        <button class="done" id="nbtn" type="button">Choose next</button>
-      </div>
+      <div id="town-completion"></div>
       <div class="gcard" id="gcard" hidden>
         <div>
           <b>🎓 Your buddy reached max level!</b
@@ -189,19 +174,19 @@
     <script src="assets/js/core/runtime.js?v=react-town-status-1"></script>
     <script src="assets/js/features/buddies.js?v=organization-1"></script>
     <script src="assets/js/features/buddy-art.js?v=organization-1"></script>
-    <script src="assets/js/features/buddy-render.js?v=react-celebrations-1"></script>
+    <script src="assets/js/features/buddy-render.js?v=react-buddy-widget-1"></script>
     <script src="assets/js/features/pets.js?v=pixel-pets-1"></script>
     <script src="assets/js/features/profile.js?v=wardrobe-categories-1"></script>
     <script src="assets/js/features/town-data.js?v=verse-app-link-1"></script>
-    <script src="assets/js/features/town-scene.js?v=verse-app-link-1"></script>
-    <script src="assets/js/features/world-map.js?v=react-world-scene-1"></script>
+    <script src="assets/js/features/town-scene.js?v=react-town-completion-1"></script>
+    <script src="assets/js/features/world-map.js?v=react-town-completion-1"></script>
     <script src="assets/js/features/town.js?v=verse-app-link-1"></script>
     <script src="assets/js/features/town-progress.js"></script>
     <script src="assets/js/features/habits.js?v=tour-scroll-1"></script>
-    <script src="assets/js/features/collection.js?v=react-celebrations-1"></script>
+    <script src="assets/js/features/collection.js?v=react-buddy-widget-1"></script>
     <script src="assets/js/features/tutorial.js?v=tour-water-journal-1"></script>
     <script src="assets/js/core/accounts.js?v=react-account-actions-1"></script>
-    <script src="assets/js/generated/react-ui.js?v=verse-session-cache-1"></script>
-    <script src="assets/js/app.js?v=onboarding-name-1"></script>
+    <script src="assets/js/generated/react-ui.js?v=react-buddy-town-1"></script>
+    <script src="assets/js/app.js?v=react-buddy-widget-1"></script>
   </body>
 </html>

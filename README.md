@@ -158,12 +158,17 @@ URL so browsers do not use a stale cached copy. React roots use the shared
 containers with `data-react-root`. Portal targets use the same marker. Legacy
 icon hydration and text replacement skip marked subtrees. Legacy code only
 mutates React-owned elements for the guided tour's temporary highlights, the
-town building wobble effect, and the streak flame animation.
+town building wobble effect, the buddy hop and badge pulse, and the streak
+flame animation.
 
 The React bottom navigation renders its selected page and icons while
 `habits.js` retains page switching, swipe navigation, and screen effects.
 Navigation buttons stay mounted across page changes so the guided tour can
 retain its target and temporary highlight.
+
+The dashboard buddy widget renders in React, including its avatar, streak
+badge, and message. Legacy dashboard and collection logic still supply the
+artwork, streak, encouragement timing, and celebration actions.
 
 The React daily verse card uses the YouVersion JavaScript SDK and TanStack Query
 to retrieve the daily selection and its NIV text, with current version attribution.
@@ -183,6 +188,8 @@ rendered into their existing location via a portal. Town logic supplies the
 current town, progress, and counts when the World page opens.
 The World action cards render in React and receive their actions and updated
 town and people counts from the existing feature logic.
+The town-completion card also renders in React; town logic supplies its reward
+and opens the existing world map when the player chooses the next town.
 Leaderboard friend-code and restore controls render in React and use the
 existing account actions.
 Dashboard profile, index, reset, and add-habit controls render in React. The
@@ -231,6 +238,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Bottom navigation and swipes                    | [`bottom-nav.jsx`](assets/react/navigation/bottom-nav.jsx), [`habits.js`](assets/js/features/habits.js) |
 | Dashboard heading and clock                     | [`dashboard-heading.jsx`](assets/react/habits/dashboard-heading.jsx), [`habits.js`](assets/js/features/habits.js)                                  |
+| Dashboard buddy, messages, and streak badge      | [`buddy-widget.jsx`](assets/react/habits/buddy-widget.jsx), [`app.js`](assets/js/app.js), [`collection.js`](assets/js/features/collection.js) |
 | Profile status bar                              | [`profile-status.jsx`](assets/react/profile/profile-status.jsx), [`accounts.js`](assets/js/core/accounts.js)                                       |
 | Profile banner, menu, pets, and wardrobe        | [`profile-shell.jsx`](assets/react/profile/profile-shell.jsx), [`profile-banner.jsx`](assets/react/profile/profile-banner.jsx), [`profile-menu.jsx`](assets/react/profile/profile-menu.jsx), [`profile-pets.jsx`](assets/react/profile/profile-pets.jsx), [`wardrobe-tabs.jsx`](assets/react/profile/wardrobe-tabs.jsx), [`wardrobe-panels.jsx`](assets/react/profile/wardrobe-panels.jsx), [`profile.js`](assets/js/features/profile.js) |
 | XP, levels, and rewards                         | [`level-hero.jsx`](assets/react/progress/level-hero.jsx), [`level-list.jsx`](assets/react/progress/level-list.jsx), [`level-title.jsx`](assets/react/progress/level-title.jsx), [`level-up.jsx`](assets/react/progress/level-up.jsx), [`profile.js`](assets/js/features/profile.js) |
@@ -239,6 +247,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 | Pixel traveler and appearance                   | [`buddy-render.js`](assets/js/features/buddy-render.js), [`buddies.js`](assets/js/features/buddies.js), [`profile.js`](assets/js/features/profile.js) |
 | Town data, rewards, and progression            | [`town-data.js`](assets/js/features/town-data.js), [`town-progress.js`](assets/js/features/town-progress.js)                               |
 | World status and counters                      | [`town-status.jsx`](assets/react/world/town-status.jsx), [`town-scene.js`](assets/js/features/town-scene.js) |
+| Town completion and next-town action            | [`town-completion.jsx`](assets/react/world/town-completion.jsx), [`town-scene.js`](assets/js/features/town-scene.js), [`world-map.js`](assets/js/features/world-map.js) |
 | Town buildings, scenery, and cast               | [`town-scene.jsx`](assets/react/world/town-scene.jsx), [`town-scene.js`](assets/js/features/town-scene.js), [`town-birds.jsx`](assets/react/world/town-birds.jsx) |
 | Town walkers, pets, sleep, and interactions    | [`town.js`](assets/js/features/town.js), [`buddy-details.jsx`](assets/react/world/buddy-details.jsx), [`buddy-stats.jsx`](assets/react/world/buddy-stats.jsx) |
 | Daily verse card                                | [`daily-verse.jsx`](assets/react/world/daily-verse.jsx), [`daily-verse-query.js`](assets/react/world/daily-verse-query.js), [`town.js`](assets/js/features/town.js), [`town-scene.js`](assets/js/features/town-scene.js) |

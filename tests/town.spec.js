@@ -39,6 +39,34 @@ test("town and planet unlocks follow completion progress", async ({ page }) => {
   await expect(page.locator("#ncard")).toBeVisible();
 });
 
+test("React town completion card tracks the viewed town and opens the map", async ({ page }) => {
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.evaluate(() => {
+    S.nb.cur = "meadow";
+    S.nb.view = "meadow";
+    S.nb.xp.meadow = MAXAT - 1;
+    go("t");
+  });
+  await expect(page.locator("#town-completion")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#ncard")).toBeHidden();
+  const rewards = await page.evaluate(() => {
+    S.nb.xp.meadow = MAXAT;
+    townInfo();
+    return townRewardNames("meadow");
+  });
+  await expect(page.locator("#ncard")).toBeVisible();
+  await expect(page.locator("#nct")).toContainText(rewards);
+  await page.locator("#nbtn").evaluate((button) => button.click());
+  await expect(page.locator("#gl")).toBeVisible();
+  await page.locator("#glx").evaluate((button) => button.click());
+  await page.evaluate(() => {
+    S.nb.xp.meadow = MAXAT - 1;
+    townInfo();
+  });
+  await expect(page.locator("#ncard")).toBeHidden();
+});
+
 test("React World status preserves progress and restarts animated counters safely", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));

@@ -448,7 +448,7 @@ function layers(pp) {
 function paint() {
   const l = personLayers(S.p);
   const profileLook = personLayers({ ...S.p, pet: "none" });
-  $("pal").innerHTML = profileLook;
+  DailyWalkReact.renderBuddyWidget({ portrait: profileLook });
   renderDashboardControls(profileLook);
   document.querySelectorAll(".pv:not(#lu .pv)").forEach((e) => {
     e.innerHTML = e.closest("#pm") ? profileLook : l;

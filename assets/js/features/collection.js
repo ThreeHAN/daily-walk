@@ -202,8 +202,4 @@ function initCollection() {
   $("sp").onclick = (e) => {
     if (e.target === $("sp")) closeSplash();
   };
-  $("sb").onclick = (e) => {
-    e.stopPropagation();
-    showSplash(true);
-  };
 }
