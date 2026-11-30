@@ -5,6 +5,7 @@ export { renderBuddyStats } from "./world/buddy-stats.jsx";
 export { renderBuddyWidget } from "./habits/buddy-widget.jsx";
 export { renderBuddyShell, renderBuddyStatsShell } from "./world/buddy-modal-shells.jsx";
 export { renderDailyVerse, getDailyVerse, loadDailyVerse } from "./world/daily-verse.jsx";
+export { renderGraduation } from "./world/graduation.jsx";
 export { renderGlobe } from "./world/globe.jsx";
 export {
   renderDashboardHeading, renderDashboardControls, renderProfileStatus,

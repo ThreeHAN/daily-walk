@@ -14,7 +14,7 @@ function ToastContents({ message, visible, icon, iconTextParts }) {
 
 export const Toast = memo(function Toast() {
   const toast = useStore(appStore, (state) => state.toast);
-  return toast && <ToastContents {...toast} />;
+  return <div id="toast-root">{toast && <ToastContents {...toast} />}</div>;
 });
 
 export function renderToast(props) {

@@ -37,12 +37,12 @@ function StatsShellContents({ onDone, icon, iconTextParts }) {
 
 export const BuddyShell = memo(function BuddyShell() {
   const shell = useStore(appStore, (state) => state.world.buddyShell);
-  return shell && <BuddyShellContents {...shell} />;
+  return <div className="modal" id="bm">{shell && <BuddyShellContents {...shell} />}</div>;
 });
 
 export const StatsShell = memo(function StatsShell() {
   const shell = useStore(appStore, (state) => state.world.buddyStatsShell);
-  return shell && <StatsShellContents {...shell} />;
+  return <div className="modal" id="sm">{shell && <StatsShellContents {...shell} />}</div>;
 });
 
 export function renderBuddyShell(props) {

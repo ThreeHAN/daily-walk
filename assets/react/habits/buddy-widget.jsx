@@ -27,7 +27,7 @@ function BuddyContent({ portrait, streak, message, visible, fading, onToggle, on
 
 export const BuddyWidget = memo(function BuddyWidget() {
   const buddy = useStore(appStore, (state) => state.buddy);
-  return buddy && <BuddyContent {...buddy} />;
+  return <div id="buddy">{buddy && <BuddyContent {...buddy} />}</div>;
 });
 
 export function renderBuddyWidget(update) {

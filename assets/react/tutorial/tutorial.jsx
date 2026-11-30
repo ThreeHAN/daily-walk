@@ -32,7 +32,7 @@ function TutorialContents({ step, index, total, ready, icon, onBack, onNext, onS
 
 export const Tutorial = memo(function Tutorial() {
   const tutorial = useStore(appStore, (state) => state.tutorial);
-  return tutorial && <TutorialContents {...tutorial} />;
+  return <div className="tour" id="tour" hidden>{tutorial && <TutorialContents {...tutorial} />}</div>;
 });
 
 export function renderTutorial(props) {

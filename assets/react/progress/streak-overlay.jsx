@@ -44,7 +44,9 @@ function StreakOverlayContents({ tier, days, count, onDone, revision }) {
 
 export const StreakOverlay = memo(function StreakOverlay() {
   const streak = useStore(appStore, (state) => state.streakOverlay);
-  return streak && <StreakOverlayContents {...streak.props} revision={streak.revision} />;
+  return <div className="splash" id="sp">
+    {streak && <StreakOverlayContents {...streak.props} revision={streak.revision} />}
+  </div>;
 });
 
 export function renderStreakOverlay(props) {

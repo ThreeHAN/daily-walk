@@ -77,7 +77,9 @@ function HabitEditorContents({ groups, groupIcons, icons, icon, iconTextParts, o
 
 export const HabitEditor = memo(function HabitEditor() {
   const editor = useStore(appStore, (state) => state.habitEditor);
-  return editor && <HabitEditorContents key={editor.revision} {...editor.props} />;
+  return <div className="modal" id="hm">
+    {editor && <HabitEditorContents key={editor.revision} {...editor.props} />}
+  </div>;
 });
 
 export function renderHabitEditor(props) {

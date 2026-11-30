@@ -1503,6 +1503,7 @@ test("the app shell keeps the active tour and spotlight stable across updates", 
   await expect(page.locator("#tour-next")).toBeEnabled();
   await expect(page.locator("#tour-next")).toBeFocused();
   const stable = await page.evaluate(() => {
+    const overlay = document.getElementById("tour");
     const card = document.querySelector("#tour .tour-card");
     const spotlight = document.getElementById("tour-spotlight");
     const target = document.querySelector("#list");
@@ -1514,7 +1515,8 @@ test("the app shell keeps the active tour and spotlight stable across updates", 
     renderGlobeFrame();
     go("l");
     go("h");
-    return card === document.querySelector("#tour .tour-card") &&
+    return overlay === document.getElementById("tour") && !overlay.hidden &&
+      card === document.querySelector("#tour .tour-card") &&
       spotlight === document.getElementById("tour-spotlight") &&
       target === document.getElementById("list") && target.classList.contains("tour-highlight") &&
       button === document.activeElement && !button.disabled &&

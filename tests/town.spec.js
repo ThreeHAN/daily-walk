@@ -3,31 +3,94 @@ const { continueLocally } = require("./helpers/onboarding");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 
-test("the shell-owned graduation keeps its legacy content, icons, and actions", async ({ page }) => {
+test("React graduation preserves chest timing, state, and actions", async ({ page }) => {
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
   await continueLocally(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.clock.install();
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 1000);
   const residentsBefore = await page.evaluate(() => {
+    S.p.buddy = "Pal 🌙 <b>";
     askGrad();
     window.graduationNodes = [document.getElementById("cs"), document.getElementById("csb")];
     return S.res.length;
   });
-  await expect(page.locator("#app-shell > #cs #csb")).toHaveAttribute("data-legacy-dom", "");
-  await expect(page.locator("#csb .cstitle .ic svg")).toHaveCount(1);
+  await expect(page.locator("#app-shell > #cs #csb")).not.toHaveAttribute("data-legacy-dom", "");
+  await expect(page.locator("#csb .cstitle .ic svg")).toHaveCount(2);
+  await expect(page.locator("#csb .cstitle")).toContainText("<b>");
+  await expect(page.locator("#csb .cstitle b")).toHaveCount(0);
   await page.evaluate(() => { go("l"); go("h"); tickClock(); });
   await expect(page.locator("#cs")).toHaveClass(/show/);
   expect(await page.evaluate(() => window.graduationNodes.every((node) =>
     node === document.getElementById(node.id)))).toBe(true);
   await page.getByRole("button", { name: "Continue ›" }).click();
   await expect(page.locator("#csb .chest")).toHaveCount(3);
+  await page.evaluate(() => { Math.random = () => 0.999999; });
   await page.locator("#csb .chest").first().click({ force: true });
-  await page.clock.runFor(2600);
+  await page.locator("#csb .chest").nth(1).click({ force: true });
+  await expect(page.locator("#csb .chest").first()).toHaveClass(/shake/);
+  await expect(page.locator("#csb .cw.fade")).toHaveCount(2);
+  expect(await page.evaluate(() => S.seenK.duck)).toBe(1);
+  await page.clock.runFor(999);
+  await expect(page.locator("#csb .cw.open")).toHaveCount(0);
+  await page.clock.runFor(1);
+  await expect(page.locator("#csb .cw.open")).toHaveCount(1);
+  await expect(page.locator("#cs")).toHaveClass(/leg/);
+  await expect(page.locator("#csb .rar")).toContainText("LEGENDARY!");
+  await page.clock.runFor(700);
+  await expect(page.locator("#csb .cw.open")).toHaveCount(3);
+  await expect(page.locator("#csb .cw.dimc")).toHaveCount(2);
+  await page.clock.runFor(800);
   await page.locator("#csn").fill("New Buddy");
+  await page.locator("#csn").focus();
+  await page.evaluate(() => {
+    window.graduationInput = document.getElementById("csn");
+    tickClock();
+    go("l");
+    go("h");
+  });
+  await expect(page.locator("#csn")).toBeFocused();
+  await expect(page.locator("#csn")).toHaveValue("New Buddy");
+  expect(await page.evaluate(() => window.graduationInput === document.getElementById("csn"))).toBe(true);
   await page.locator("#csb .csf button").click();
   await expect(page.locator("#cs")).not.toHaveClass(/show/);
-  expect(await page.evaluate(() => ({ name: S.p.buddy, residents: S.res.length, xp: S.xp })))
-    .toEqual({ name: "New Buddy", residents: residentsBefore + 1, xp: 0 });
+  const expected = { name: "New Buddy", residents: residentsBefore + 1, previous: "Pal 🌙 <b>", xp: 0 };
+  const state = () => page.evaluate(() => ({
+    name: S.p.buddy, residents: S.res.length, previous: S.res.at(-1).n, xp: S.xp,
+  }));
+  expect(await state()).toEqual(expected);
+  await page.reload();
+  await continueLocally(page);
+  expect(await state()).toEqual(expected);
+});
+
+test("graduation can be cancelled and restarted without stale chest reveals", async ({ page }) => {
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 1000);
+  const before = await page.evaluate(() => {
+    const snapshot = JSON.stringify({ player: S.p, residents: S.res, xp: S.xp });
+    askGrad();
+    return snapshot;
+  });
+  await page.getByRole("button", { name: "Not yet" }).click();
+  await expect(page.locator("#cs")).not.toHaveClass(/show/);
+  expect(await page.evaluate(() => JSON.stringify({ player: S.p, residents: S.res, xp: S.xp }))).toBe(before);
+  await page.evaluate(() => askGrad());
+  await page.getByRole("button", { name: "Continue ›" }).click();
+  await page.evaluate(() => { Math.random = () => 0; });
+  await page.locator("#csb .chest").first().click({ force: true });
+  await page.clock.runFor(1000);
+  await expect(page.locator("#cs")).not.toHaveClass(/leg/);
+  await expect(page.locator("#csb .rar")).toHaveText("COMMON!");
+  await page.evaluate(() => askGrad());
+  await page.clock.runFor(2600);
+  await expect(page.locator("#csb .cstitle")).toContainText("reached Level 10!");
+  await expect(page.locator("#csb .rar, #csn")).toHaveCount(0);
 });
 
 test("town and planet unlocks follow completion progress", async ({ page }) => {

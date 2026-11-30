@@ -26,7 +26,7 @@ function LevelUpContents({ level, title, unlocks, icon, iconTextParts, portrait,
 
 export const LevelUp = memo(function LevelUp() {
   const levelUp = useStore(appStore, (state) => state.levelUp);
-  return levelUp && <LevelUpContents {...levelUp} />;
+  return <div className="lvup" id="lu">{levelUp && <LevelUpContents {...levelUp} />}</div>;
 });
 
 export function renderLevelUp(props) {

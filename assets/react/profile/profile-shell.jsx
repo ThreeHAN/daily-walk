@@ -68,7 +68,9 @@ function ProfileContents({ view, onClose, onBackToMenu, banner, menu, info, tabs
 
 export const ProfileShell = memo(function ProfileShell() {
   const profile = useStore(appStore, (state) => state.profile);
-  return profile && <ProfileContents {...profile} />;
+  return <div className="profile-screen" id="pm" role="region" aria-label="Profile">
+    {profile && <ProfileContents {...profile} />}
+  </div>;
 });
 
 export function renderProfile(update) {

@@ -57,7 +57,9 @@ function PeopleIndexContents({ people, towns, icon, iconTextParts, onClose }) {
 
 export const PeopleIndex = memo(function PeopleIndex() {
   const index = useStore(appStore, (state) => state.world.peopleIndex);
-  return index && <PeopleIndexContents key={index.revision} {...index.props} />;
+  return <div className="modal" id="ix">
+    {index && <PeopleIndexContents key={index.revision} {...index.props} />}
+  </div>;
 });
 
 export function renderPeopleIndex(props, reset) {

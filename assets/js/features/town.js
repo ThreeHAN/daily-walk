@@ -429,12 +429,6 @@ function fmtDur(ms) {
     " min"
   );
 }
-const el = (t, c, x) => {
-  const e = document.createElement(t);
-  if (c) e.className = c;
-  if (x != null) e.textContent = x;
-  return e;
-};
 function svgOf(look, w, hh) {
   const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   sv.setAttribute("viewBox", "0 -6 56 62");
@@ -500,144 +494,73 @@ function rollKind() {
   }
   return "circle";
 }
-const CHEST =
-  '<svg viewBox="0 0 80 70" width="92" height="80" aria-hidden="true"><rect x="8" y="32" width="64" height="34" rx="4" fill="#8b5a2b"/><rect x="8" y="42" width="64" height="6" fill="#f0c14b"/><rect x="33" y="40" width="14" height="14" rx="2" fill="#f0c14b"/><circle cx="40" cy="46" r="2.2" fill="#6b4423"/><g class="lid"><path d="M8 32Q8 8 40 8Q72 8 72 32Z" fill="#a0692f"/><rect x="34" y="9" width="12" height="23" fill="#f0c14b"/></g></svg>';
+let graduationSession = 0;
 function askGrad() {
+  graduationSession++;
   $("cs").className = "cs show";
-  csIntro();
-}
-function csIntro() {
-  const b = $("csb");
-  b.innerHTML = "";
-  const nm = S.p.buddy || "Buddy";
-  b.append(el("div", "cstitle", "🎓 " + nm + " reached Level 10!"));
-  const bw = el("div", "csbud");
-  bw.appendChild(svgOf(S.p, 110, 122));
-  b.appendChild(bw);
-  b.append(
-    el(
-      "p",
-      "cssub",
-      nm + " is ready to move into Faith Town. Time to meet your next buddy!",
-    ),
-  );
-  const go = el("button", "done", "Continue ›");
-  go.type = "button";
-  go.onclick = csChests;
-  b.appendChild(go);
-  const no = el("button", "back", "Not yet");
-  no.type = "button";
-  no.onclick = () => {
-    $("cs").className = "cs";
-  };
-  b.appendChild(no);
+  DailyWalkReact.renderGraduation({
+    stage: "intro",
+    name: S.p.buddy || "Buddy",
+    portrait: svgOf(S.p, 110, 122).outerHTML,
+    onContinue: csChests,
+    onCancel: () => { graduationSession++; $("cs").className = "cs"; },
+    icon: icoSvg,
+    iconTextParts,
+  });
   setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 36, CONF), 300);
 }
 function csChests() {
-  const b = $("csb");
-  b.innerHTML = "";
-  const picked = { v: false };
-  b.append(el("div", "cstitle", "Pick a chest!"));
-  b.append(el("p", "cssub", "Which buddy will join you next?"));
-  const lg = el("div", "leg2");
-  chestPool().forEach((r) => {
-    const kd = KINDS[r[0]];
-    const c = el("span", "stag", kd.n + " · " + kd.r);
-    c.style.background = kd.c;
-    lg.appendChild(c);
+  const session = graduationSession;
+  const describeKind = (id) => ({
+    id, name: KINDS[id].n, rarity: KINDS[id].r, color: KINDS[id].c,
   });
-  b.appendChild(lg);
-  const row = el("div", "crow"),
-    cws = [];
-  for (let i = 0; i < 3; i++) {
-    const cw = el("div", "cw");
-    cw.style.setProperty("--d", -i * 0.7 + "s");
-    const slot = el("div", "slot"),
-      ch = el("button", "chest");
-    ch.type = "button";
-    ch.innerHTML = CHEST;
-    const lt = el("div", "light"),
-      lb = el("div", "clbl", "?");
-    cw.append(lt, slot, ch, lb);
-    row.appendChild(cw);
-    cws.push({ cw, slot, ch, lb });
-    ch.onclick = () => {
-      if (picked.v) return;
-      picked.v = true;
-      pickChest(i, cws, b);
-    };
+  let state = {
+    stage: "chests",
+    pool: chestPool().map(([id]) => describeKind(id)),
+    chests: [{}, {}, {}],
+    selected: null,
+    revealed: false,
+    showName: false,
+    icon: icoSvg,
+    iconTextParts,
+    onPick: pickChest,
+  };
+  function update(update) {
+    state = { ...state, ...update };
+    DailyWalkReact.renderGraduation(state);
   }
-  b.appendChild(row);
-  b.appendChild(el("div", "cshint", "Tap a chest to open it"));
-}
-function showKind(c, kind, dim) {
-  const w = el("div", "bud" + (dim ? " dim" : ""));
-  w.appendChild(svgOf(freshLook(kind), 56, 62));
-  c.slot.appendChild(w);
-  c.lb.textContent = KINDS[kind].n + " · " + KINDS[kind].r;
-  c.lb.style.color = KINDS[kind].c;
-}
-function pickChest(i, cws, b) {
-  const rolls = [rollKind(), rollKind(), rollKind()],
-    kind = rolls[i],
-    c = cws[i],
-    k = KINDS[kind];
-  rolls.forEach((r) => {
-    S.seenK[r] = 1;
-  });
-  save();
-  b.querySelector(".cshint").remove();
-  cws.forEach((x, n) => {
-    if (n !== i) x.cw.classList.add("fade");
-  });
-  c.ch.classList.add("shake");
-  setTimeout(() => {
-    c.ch.classList.remove("shake");
-    c.cw.classList.add("open");
-    showKind(c, kind, false);
-    const cs = $("cs");
-    if (kind === "duck") {
-      cs.classList.add("leg", "flash");
-      burst(innerWidth / 2, innerHeight / 2, 80, [
-        "#ffd23f",
-        "#ffb300",
-        "#fff3b0",
-        "#ff9d2e",
-        "#fff",
-      ]);
-    } else burst(innerWidth / 2, innerHeight / 2, 34, [k.c, "#fff", "#f0c14b"]);
-    const rb = el(
-      "div",
-      "rar",
-      kind === "duck" ? "✨ LEGENDARY! ✨" : k.r.toUpperCase() + "!",
-    );
-    rb.style.color = k.c;
-    if (kind === "duck") rb.classList.add("gold");
-    b.appendChild(rb);
+  function pickChest(i) {
+    if (state.selected !== null) return;
+    const rolls = [rollKind(), rollKind(), rollKind()];
+    const kind = rolls[i], k = KINDS[kind];
+    rolls.forEach((r) => { S.seenK[r] = 1; });
+    save();
+    update({ selected: i, kind: describeKind(kind), onFinish: () => finishCut(kind) });
     setTimeout(() => {
-      cws.forEach((x, n) => {
-        if (n !== i) {
-          x.cw.classList.remove("fade");
-          x.cw.classList.add("open", "dimc");
-          showKind(x, rolls[n], true);
-        }
-      });
-    }, 700);
-    setTimeout(() => {
-      const f = el("div", "csf");
-      f.append(el("p", "cssub", "Name your new " + k.n + " buddy:"));
-      const inp = document.createElement("input");
-      inp.id = "csn";
-      inp.maxLength = 20;
-      inp.placeholder = "Buddy";
-      f.appendChild(inp);
-      const go = el("button", "done", "Welcome, " + k.n + " Buddy! ›");
-      go.type = "button";
-      go.onclick = () => finishCut(kind);
-      f.appendChild(go);
-      b.appendChild(f);
-    }, 1500);
-  }, 1000);
+      if (session !== graduationSession) return;
+      const chests = state.chests.slice();
+      chests[i] = { ...describeKind(kind), portrait: svgOf(freshLook(kind), 56, 62).outerHTML };
+      update({ chests, revealed: true });
+      if (kind === "duck") {
+        $("cs").classList.add("leg", "flash");
+        burst(innerWidth / 2, innerHeight / 2, 80, [
+          "#ffd23f", "#ffb300", "#fff3b0", "#ff9d2e", "#fff",
+        ]);
+      } else burst(innerWidth / 2, innerHeight / 2, 34, [k.c, "#fff", "#f0c14b"]);
+      setTimeout(() => {
+        if (session !== graduationSession) return;
+        const chests = state.chests.slice();
+        rolls.forEach((roll, n) => {
+          if (n !== i) chests[n] = { ...describeKind(roll), portrait: svgOf(freshLook(roll), 56, 62).outerHTML };
+        });
+        update({ chests });
+      }, 700);
+      setTimeout(() => {
+        if (session === graduationSession) update({ showName: true });
+      }, 1500);
+    }, 1000);
+  }
+  update({});
 }
 function finishCut(kind) {
   const nm = ($("csn").value || "").trim() || "Buddy",
@@ -673,6 +596,7 @@ function finishCut(kind) {
   paint();
   drawHero();
   render();
+  graduationSession++;
   $("cs").className = "cs";
   if (currentPage() !== "t") go("t");
   else townOpen();

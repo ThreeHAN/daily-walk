@@ -24,7 +24,7 @@ function TravelContents({ name, description, hill, ground, foliage, icon, iconTe
 
 export const TravelOverlay = memo(function TravelOverlay() {
   const travel = useStore(appStore, (state) => state.world.travel);
-  return travel && <TravelContents {...travel} />;
+  return <div className="tv" id="tv">{travel && <TravelContents {...travel} />}</div>;
 });
 
 export function renderTravelOverlay(props) {

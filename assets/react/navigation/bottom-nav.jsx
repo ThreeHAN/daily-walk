@@ -25,8 +25,8 @@ function NavigationButton({ page, current, onNavigate, icon }) {
 
 export function BottomNav({ onNavigate, icon }) {
   const currentPage = useStore(appStore, (state) => state.currentPage);
-  return pages.map((page) => (
+  return <nav id="nav">{icon && pages.map((page) => (
     <NavigationButton key={page.id} page={page} current={page.id === currentPage}
       onNavigate={onNavigate} icon={icon} />
-  ));
+  ))}</nav>;
 }

@@ -17,6 +17,7 @@ import { VisualEffects } from "./shared/visual-effects.jsx";
 import { Tutorial } from "./tutorial/tutorial.jsx";
 import { BuddyShell, StatsShell } from "./world/buddy-modal-shells.jsx";
 import { DailyVerse } from "./world/daily-verse.jsx";
+import { Graduation } from "./world/graduation.jsx";
 import { PeopleIndex } from "./world/people-index.jsx";
 import { TownCompletion } from "./world/town-completion.jsx";
 import { TownScene } from "./world/town-scene.jsx";
@@ -31,7 +32,7 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
   const currentPage = useStore(appStore, (state) => state.currentPage);
   return (
     <>
-      <div id="buddy"><BuddyWidget /></div>
+      <BuddyWidget />
       <main id="pg-h" hidden={currentPage !== "h"}>
         <DashboardShell />
       </main>
@@ -57,21 +58,21 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
       <main id="pg-l" hidden={currentPage !== "l"}>
         <LeaderboardShell />
       </main>
-      <div className="profile-screen" id="pm" role="region" aria-label="Profile"><ProfileShell /></div>
-      <div className="splash" id="sp"><StreakOverlay /></div>
-      <div className="lvup" id="lu"><LevelUp /></div>
-      <div className="cs" id="cs"><div className="csb" id="csb" data-legacy-dom="" /></div>
-      <div className="modal" id="sm"><StatsShell /></div>
-      <div className="modal" id="bm"><BuddyShell /></div>
-      <div className="gl" id="gl"><WorldMapShell /></div>
-      <div className="tv" id="tv"><TravelOverlay /></div>
-      <div className="modal" id="hm"><HabitEditor /></div>
-      <div className="modal" id="ix"><PeopleIndex /></div>
-      <div id="add-habit-control"><AddHabitControl /></div>
-      <div id="toast-root"><Toast /></div>
-      <div id="visual-effects-root"><VisualEffects /></div>
-      <nav id="nav">{icon && <BottomNav onNavigate={onNavigate} icon={icon} />}</nav>
-      <div className="tour" id="tour" hidden><Tutorial /></div>
+      <ProfileShell />
+      <StreakOverlay />
+      <LevelUp />
+      <Graduation />
+      <StatsShell />
+      <BuddyShell />
+      <WorldMapShell />
+      <TravelOverlay />
+      <HabitEditor />
+      <PeopleIndex />
+      <AddHabitControl />
+      <Toast />
+      <VisualEffects />
+      <BottomNav onNavigate={onNavigate} icon={icon} />
+      <Tutorial />
     </>
   );
 }

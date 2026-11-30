@@ -24,12 +24,10 @@ export function ResetControl({ onReset }) {
 export function AddHabitControl() {
   const currentPage = useStore(appStore, (state) => state.currentPage);
   const controls = useStore(appStore, (state) => state.dashboard.controls);
-  if (!controls) return null;
-  const { onAdd, icon } = controls;
-  return (
+  return <div id="add-habit-control">{controls && (
     <button className="fab" id="fab" type="button" aria-label="Add a new habit"
-      hidden={currentPage !== "h"} onClick={onAdd}>
-      <i className="ic" data-i="plus" dangerouslySetInnerHTML={{ __html: icon("plus") }} /><span>New habit</span>
+      hidden={currentPage !== "h"} onClick={controls.onAdd}>
+      <i className="ic" data-i="plus" dangerouslySetInnerHTML={{ __html: controls.icon("plus") }} /><span>New habit</span>
     </button>
-  );
+  )}</div>;
 }

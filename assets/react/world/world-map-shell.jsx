@@ -25,7 +25,7 @@ function WorldMapContent({ helped, total, onClose, onPointerDown, onPointerMove,
 
 export const WorldMapShell = memo(function WorldMapShell() {
   const map = useStore(appStore, (state) => state.world.map);
-  return map && <WorldMapContent {...map} />;
+  return <div className="gl" id="gl">{map && <WorldMapContent {...map} />}</div>;
 });
 
 export function renderWorldMapShell(props) {

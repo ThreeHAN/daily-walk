@@ -25,7 +25,7 @@ function VisualEffectsContents({ effects, icon, iconTextParts }) {
 
 export const VisualEffects = memo(function VisualEffects() {
   const effects = useStore(appStore, (state) => state.visualEffects);
-  return effects && <VisualEffectsContents {...effects} />;
+  return <div id="visual-effects-root">{effects && <VisualEffectsContents {...effects} />}</div>;
 });
 
 export function renderVisualEffects(props) {

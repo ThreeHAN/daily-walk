@@ -238,6 +238,9 @@ test("the app shell preserves the world map controls and town list across update
   await expect(page.locator("#glt .ic svg")).toBeAttached();
   await page.locator("#glx").focus();
   const stable = await page.evaluate(() => {
+    const overlay = document.getElementById("gl");
+    overlay.scrollTop = 30;
+    const scrollTop = overlay.scrollTop;
     const shell = document.querySelector("#gl .glb");
     const globe = document.querySelector("#gsvg");
     const list = document.querySelector("#glist");
@@ -254,6 +257,8 @@ test("the app shell preserves the world map controls and town list across update
     S.nb.xp.meadow = MAXAT;
     drawWorld();
     return {
+      overlay: overlay === document.getElementById("gl") &&
+        overlay.classList.contains("show") && overlay.scrollTop === scrollTop,
       shell: shell === document.querySelector("#gl .glb"),
       globe: globe === document.querySelector("#gsvg"),
       list: list === document.querySelector("#glist"),
@@ -262,7 +267,7 @@ test("the app shell preserves the world map controls and town list across update
       focus: close === document.activeElement,
     };
   });
-  expect(stable).toEqual({ shell: true, globe: true, list: true, town: true, frameStable: true, focus: true });
+  expect(stable).toEqual({ overlay: true, shell: true, globe: true, list: true, town: true, frameStable: true, focus: true });
   await expect(page.locator("#glh")).toHaveText("Drag side to side to spin · 1 of 48 towns helped");
   await expect(page.locator("#wc-seaside .wbt")).toBeEnabled();
   await page.keyboard.press("Enter");
