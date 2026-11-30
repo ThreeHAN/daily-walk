@@ -8,29 +8,33 @@ function rerun(el, c) {
   el.classList.add(c);
 }
 const CONF = ["#ff8a1f", "#f0c14b", "#e5509a", "#3b6fd4", "#3f9d63", "#8a56c9"];
+let visualEffects = [];
+let visualEffectId = 0;
+function renderVisualEffects() {
+  DailyWalkReact.renderVisualEffects({ effects: visualEffects, icon: icoSvg, iconTextParts });
+}
+function addVisualEffect(effect, duration) {
+  const id = ++visualEffectId;
+  visualEffects.push({ ...effect, id });
+  renderVisualEffects();
+  setTimeout(() => {
+    visualEffects = visualEffects.filter((item) => item.id !== id);
+    renderVisualEffects();
+  }, duration);
+}
 function burst(x, y, n, cols) {
+  const particles = [];
   for (let i = 0; i < n; i++) {
-    const e = document.createElement("span");
-    e.className = "cf";
     const a = Math.random() * 6.28,
       r = 40 + Math.random() * 80;
-    e.style.cssText =
-      "left:" +
-      x +
-      "px;top:" +
-      y +
-      "px;background:" +
-      cols[i % cols.length] +
-      ";--dx:" +
-      Math.cos(a) * r +
-      "px;--dy:" +
-      (Math.sin(a) * r - 30) +
-      "px;--r:" +
-      Math.round(Math.random() * 540) +
-      "deg";
-    document.body.appendChild(e);
-    setTimeout(() => e.remove(), 900);
+    particles.push({
+      color: cols[i % cols.length],
+      dx: Math.cos(a) * r,
+      dy: Math.sin(a) * r - 30,
+      rotation: Math.round(Math.random() * 540),
+    });
   }
+  if (particles.length) addVisualEffect({ type: "confetti", x, y, particles }, 900);
 }
 function react() {
   const vs = [...document.querySelectorAll(".pv")].filter(

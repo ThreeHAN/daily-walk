@@ -95,19 +95,8 @@ function toast(t) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => DailyWalkReact.renderToast({ ...props, visible: false }), 2700);
 }
-let floatingXP = [];
-let floatingXPId = 0;
-function renderFloatingXP() {
-  DailyWalkReact.renderFloatingXP({ items: floatingXP, icon: icoSvg, iconTextParts });
-}
 function floatXP(x, y, t) {
-  const id = ++floatingXPId;
-  floatingXP.push({ id, x, y, text: t });
-  renderFloatingXP();
-  setTimeout(() => {
-    floatingXP = floatingXP.filter((item) => item.id !== id);
-    renderFloatingXP();
-  }, 1000);
+  addVisualEffect({ type: "xp", x, y, text: t }, 1000);
 }
 function levelUp(n) {
   DailyWalkReact.renderLevelUp({

@@ -16,7 +16,7 @@ export { renderLeaderboardActions } from "./leaderboard/leaderboard-actions.jsx"
 export { renderLeaderboardSummary } from "./leaderboard/leaderboard-summary.jsx";
 export { renderJournal } from "./habits/journal.jsx";
 export { renderLevelHero } from "./progress/level-hero.jsx";
-export { renderFloatingXP } from "./progress/floating-xp.jsx";
+export { renderVisualEffects } from "./shared/visual-effects.jsx";
 export { renderLevelUp } from "./progress/level-up.jsx";
 export { renderPeopleIndex } from "./world/people-index.jsx";
 export { renderProfile } from "./profile/profile-shell.jsx";

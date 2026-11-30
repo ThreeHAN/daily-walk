@@ -85,7 +85,7 @@ test("React floating XP keeps overlapping rewards positioned and expires each in
     };
   });
   await clickHabit(page, "wake");
-  const root = page.locator("#floating-xp-root");
+  const root = page.locator("#visual-effects-root");
   await expect(root).toHaveAttribute("data-react-root", "");
   const effects = root.locator(".fxp");
   await expect(effects).toHaveCount(1);
@@ -131,6 +131,68 @@ test("React floating XP keeps overlapping rewards positioned and expires each in
   await expect(effects.first()).toHaveText("+10 XP");
   await page.clock.fastForward(400);
   await expect(effects).toHaveCount(0);
+});
+
+test("React confetti preserves burst styling, stacking order, and independent cleanup", async ({ page }) => {
+  await freezeClock(page);
+  await clickHabit(page, "wake");
+  const root = page.locator("#visual-effects-root");
+  const confetti = root.locator(".cf");
+  await expect(root).toHaveAttribute("data-react-root", "");
+  await expect(confetti).toHaveCount(10);
+  await expect(root.locator(".fxp")).toHaveCount(1);
+  const first = await page.evaluate(() => {
+    const root = document.querySelector("#visual-effects-root");
+    const particle = root.querySelector(".cf");
+    window.firstConfetti = particle;
+    return {
+      order: [...root.children].map((element) => element.className),
+      position: getComputedStyle(particle).position,
+      animation: getComputedStyle(particle).animationName,
+      dx: parseFloat(particle.style.getPropertyValue("--dx")),
+      dy: parseFloat(particle.style.getPropertyValue("--dy")),
+      rotation: parseFloat(particle.style.getPropertyValue("--r")),
+    };
+  });
+  expect(first.order).toEqual([...Array(10).fill("cf"), "fxp"]);
+  expect(first.position).toBe("fixed");
+  expect(first.animation).toBe("fly");
+  expect(Math.hypot(first.dx, first.dy + 30)).toBeGreaterThanOrEqual(40);
+  expect(Math.hypot(first.dx, first.dy + 30)).toBeLessThan(120);
+  expect(first.rotation).toBeGreaterThanOrEqual(0);
+  expect(first.rotation).toBeLessThanOrEqual(540);
+
+  await page.clock.fastForward(400);
+  await page.evaluate(() => burst(30, 40, 3, ["#123456", "#abcdef"]));
+  await expect(confetti).toHaveCount(13);
+  const second = await page.evaluate(() => {
+    const root = document.querySelector("#visual-effects-root");
+    return {
+      stable: window.firstConfetti === root.querySelector(".cf"),
+      order: [...root.children].map((element) => element.className),
+      styles: [...root.querySelectorAll(".cf")].slice(-3).map((element) => ({
+        left: element.style.left, top: element.style.top, color: element.style.backgroundColor,
+      })),
+    };
+  });
+  expect(second.stable).toBe(true);
+  expect(second.order).toEqual([...Array(10).fill("cf"), "fxp", ...Array(3).fill("cf")]);
+  expect(second.styles).toEqual([
+    { left: "30px", top: "40px", color: "rgb(18, 52, 86)" },
+    { left: "30px", top: "40px", color: "rgb(171, 205, 239)" },
+    { left: "30px", top: "40px", color: "rgb(18, 52, 86)" },
+  ]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(confetti.first()).toHaveCSS("display", "none");
+  await page.clock.fastForward(499);
+  await expect(confetti).toHaveCount(13);
+  await page.clock.fastForward(1);
+  await expect(confetti).toHaveCount(3);
+  await expect(root.locator(".fxp")).toHaveCount(1);
+  await page.clock.fastForward(100);
+  await expect(root.locator(".fxp")).toHaveCount(0);
+  await page.clock.fastForward(300);
+  await expect(confetti).toHaveCount(0);
 });
 
 test("completed habits show buddy encouragement for ten seconds", async ({ page }) => {
