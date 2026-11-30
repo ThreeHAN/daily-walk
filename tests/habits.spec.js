@@ -902,6 +902,25 @@ test("React dashboard controls preserve focus and actions across updates", async
   await expect(page.locator('input[data-id="wake"]')).not.toBeChecked();
 });
 
+test("page selection stays synchronized between the store, classic navigation, and React", async ({ page }) => {
+  for (const id of ["t", "l", "h"]) {
+    const snapshot = await page.evaluate((nextPage) => {
+      go(nextPage);
+      return {
+        page: DailyWalkReact.getCurrentPage(),
+        selected: document.querySelector('.nv[aria-current="page"]').dataset.p,
+        visible: ["h", "t", "l"].filter((p) => !document.getElementById("pg-" + p).hidden),
+        addHidden: document.getElementById("fab").hidden,
+      };
+    }, id);
+    expect(snapshot).toEqual({ page: id, selected: id, visible: [id], addHidden: id !== "h" });
+  }
+  await page.evaluate(() => go("l"));
+  await page.reload();
+  await expect(page.locator('.nv[data-p="h"]')).toHaveAttribute("aria-current", "page");
+  expect(await page.evaluate(() => DailyWalkReact.getCurrentPage())).toBe("h");
+});
+
 test("React navigation preserves keyboard focus and the guided tour target across updates", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));

@@ -204,7 +204,7 @@ function renderTourStep() {
   document.body.classList.remove("tour-review");
   clearTourTarget();
   closeTourPanels();
-  if (PG !== step.page) go(step.page);
+  if (currentPage() !== step.page) go(step.page);
   if (step.prepare === "profile") {
     view("menu");
     $("pm").classList.add("show");

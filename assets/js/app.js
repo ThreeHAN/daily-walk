@@ -299,7 +299,6 @@ function renderDashboardControls(portrait = personLayers({ ...S.p, pet: "none" }
   DailyWalkReact.renderDashboardControls({
     portrait,
     pet: petById(S.p.pet),
-    currentPage: PG,
     onIndex: openIx,
     onProfile: openProfile,
     onReset: resetHabits,
@@ -534,7 +533,7 @@ DailyWalkReact.renderSupabaseAuth({
       render();
       drawWater();
       drawJr(preserveDraft);
-      if (PG === "t") townOpen();
+      if (currentPage() === "t") townOpen();
       if (!save()) throw new Error("Could not finish saving the cloud profile.");
     }
     return readStoredProfile(local.id);

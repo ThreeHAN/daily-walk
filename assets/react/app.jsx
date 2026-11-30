@@ -1,4 +1,5 @@
 export { renderBuddyDetails } from "./world/buddy-details.jsx";
+export { getCurrentPage, setCurrentPage } from "./app-store.js";
 export { renderBuddyStats } from "./world/buddy-stats.jsx";
 export { renderBuddyWidget } from "./habits/buddy-widget.jsx";
 export { renderBuddyShell, renderBuddyStatsShell } from "./world/buddy-modal-shells.jsx";

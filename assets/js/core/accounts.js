@@ -37,7 +37,7 @@ function initAccounts() {
     onRestore: restoreHiddenAccounts,
   });
   addEventListener("storage", () => {
-    if (PG === "l") renderLeaderboard();
+    if (currentPage() === "l") renderLeaderboard();
   });
 }
 
@@ -192,7 +192,7 @@ function switchUser(id) {
   render();
   drawWater();
   drawJr();
-  if (PG === "t") townOpen();
+  if (currentPage() === "t") townOpen();
   view("info");
   toast(
     "Switched to " +
@@ -221,7 +221,7 @@ function createNewUser() {
   render();
   drawWater();
   drawJr();
-  if (PG === "t") townOpen();
+  if (currentPage() === "t") townOpen();
   view("info");
   toast("Created fresh profile: Player " + num);
   setTimeout(() => {
@@ -503,7 +503,7 @@ function restoreSave(e) {
       render();
       drawWater();
       drawJr();
-      if (PG === "t") townOpen();
+      if (currentPage() === "t") townOpen();
       view("info");
       toast(
         saved

@@ -1,3 +1,6 @@
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
+
 export function DashboardControls({ portrait, pet, onIndex, onProfile, icon }) {
   return (
     <>
@@ -18,7 +21,8 @@ export function ResetControl({ onReset }) {
   return <button className="reset" id="reset" onClick={onReset}>Uncheck everything</button>;
 }
 
-export function AddHabitControl({ currentPage, onAdd, icon }) {
+export function AddHabitControl({ onAdd, icon }) {
+  const currentPage = useStore(appStore, (state) => state.currentPage);
   return (
     <button className="fab" id="fab" type="button" aria-label="Add a new habit"
       hidden={currentPage !== "h"} onClick={onAdd}>

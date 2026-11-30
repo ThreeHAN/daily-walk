@@ -73,6 +73,7 @@ sign-in (currently Google and YouVersion) enables synchronization between device
     │       └── _town.scss
     ├── react
     │   ├── app.jsx
+    │   ├── app-store.js      # Shared transient React and classic-script state
     │   ├── auth              # Onboarding, sign-in, and profile sync
     │   ├── habits            # Dashboard, habits, water, and journal
     │   ├── leaderboard
@@ -119,13 +120,13 @@ sign-in (currently Google and YouVersion) enables synchronization between device
   `app.jsx` exports their render bridges to the classic scripts.
   Their generated classic script,
   `assets/js/generated/react-ui.js`, is checked in so the site also works
-  directly from `index.html`. The bundle includes the MIT license for React,
-  React DOM, and Scheduler.
+  directly from `index.html`. The bundle includes the MIT licenses for React,
+  React DOM, Scheduler, and Zustand.
 - `assets/js/app.js` is the final bootstrap and bridges dashboard state and
   actions to React. It calls feature initializers once, after
   classic scripts and the React bundle have loaded, before the first save and
   render; the tutorial initializes after icon hydration. The legacy app remains
-  the state owner.
+  the owner of persisted game state.
 - `assets/js/core/` contains application state, shared UI helpers, profile
   storage, account UI, and leaderboard logic.
 - `assets/js/features/` contains the habits, profile, buddy, collection,
@@ -161,8 +162,10 @@ mutates React-owned elements for the guided tour's temporary highlights, profile
 view and wardrobe transition effects, the town building wobble effect, the buddy
 hop and badge pulse, and the streak flame animation.
 
-The React bottom navigation renders its selected page and icons while
-`habits.js` retains page switching, swipe navigation, and screen effects.
+The Zustand store in `assets/react/app-store.js` owns the current page; this
+transient selection starts on Habits and is not saved. React's bottom navigation
+and add-habit button subscribe to it, while `habits.js` bridges classic scripts
+to the store and retains page switching, swipe navigation, and screen effects.
 Navigation buttons stay mounted across page changes so the guided tour can
 retain its target and temporary highlight.
 
@@ -254,7 +257,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 
 | Feature                                         | Main implementation                                                                                                                         |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bottom navigation and swipes                    | [`bottom-nav.jsx`](assets/react/navigation/bottom-nav.jsx), [`habits.js`](assets/js/features/habits.js) |
+| Bottom navigation and swipes                    | [`app-store.js`](assets/react/app-store.js), [`bottom-nav.jsx`](assets/react/navigation/bottom-nav.jsx), [`habits.js`](assets/js/features/habits.js) |
 | Dashboard heading and clock                     | [`dashboard-heading.jsx`](assets/react/habits/dashboard-heading.jsx), [`habits.js`](assets/js/features/habits.js)                                  |
 | Dashboard buddy, messages, and streak badge      | [`buddy-widget.jsx`](assets/react/habits/buddy-widget.jsx), [`app.js`](assets/js/app.js), [`collection.js`](assets/js/features/collection.js) |
 | Toast notifications                             | [`toast.jsx`](assets/react/shared/toast.jsx), [`profile.js`](assets/js/features/profile.js) |

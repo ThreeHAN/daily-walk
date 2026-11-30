@@ -272,7 +272,7 @@ function visit(id) {
   if (NB[id] && NB[id].pl) S.nb.vplanet = NB[id].pl;
   save();
   closeWorld();
-  if (PG !== "t") go("t");
+  if (currentPage() !== "t") go("t");
   else townOpen();
 }
 function settle(id) {
@@ -316,7 +316,7 @@ function travel(id) {
   t.classList.add("show");
   setTimeout(() => {
     t.classList.remove("show");
-    if (PG !== "t") go("t");
+    if (currentPage() !== "t") go("t");
     else townOpen();
     setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 40, CONF), 500);
   }, 2600);

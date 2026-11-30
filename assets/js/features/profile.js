@@ -181,7 +181,7 @@ function townGearCards(items, p) {
           save();
           paint();
           buildWd();
-          if (PG === "t") townInit();
+          if (currentPage() === "t") townInit();
         } else {
           colorEditor = !equipped && gear.slot === "pantsStyle" ? "pants" :
             !equipped && gear.slot === "shoeStyle" ? "shoes" : null;
@@ -227,7 +227,7 @@ function setP(k, v) {
   save();
   paint();
   buildWd();
-  if (PG === "t") townInit();
+  if (currentPage() === "t") townInit();
 }
 function wardrobeChoice(title, field, options) {
   return {
@@ -299,7 +299,7 @@ function wardrobePanelProps(tab, p) {
             save();
             paint();
             buildWd();
-            if (PG === "t") townInit();
+            if (currentPage() === "t") townInit();
           } else {
             colorEditor = !selected && slot === "topStyle" ? "top" : null;
             setP(slot, selected ? (slot === "topStyle" ? "tee" : "none") : id);

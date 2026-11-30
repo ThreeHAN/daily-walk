@@ -1,5 +1,5 @@
-let PG = "h";
 const PG_ORD = ["h", "t", "l"];
+const currentPage = () => DailyWalkReact.getCurrentPage();
 
 function getHabitGroupProgress(tasks, checks, groupId) {
   const groupTasks = tasks.filter((task) => (task.g || "more") === groupId);
@@ -72,15 +72,14 @@ function handleHabitCheck(task, checked, day) {
 }
 
 function go(p) {
-  if (p === PG) return;
-  const prevIdx = PG_ORD.indexOf(PG),
+  const previous = currentPage();
+  if (p === previous) return;
+  const prevIdx = PG_ORD.indexOf(previous),
     nextIdx = PG_ORD.indexOf(p);
-  PG = p;
-  renderDashboardControls();
+  DailyWalkReact.setCurrentPage(p);
   $("pg-h").hidden = p !== "h";
   $("pg-t").hidden = p !== "t";
   $("pg-l").hidden = p !== "l";
-  renderBottomNavigation();
   const el = $("pg-" + p);
   el.classList.remove("sl", "sr");
   void el.offsetWidth;
@@ -94,7 +93,7 @@ let sx = 0,
   sy = 0,
   sok = false;
 function renderBottomNavigation() {
-  DailyWalkReact.renderBottomNav({ currentPage: PG, onNavigate: go, icon: icoSvg });
+  DailyWalkReact.renderBottomNav({ onNavigate: go, icon: icoSvg });
 }
 function initHabits() {
   renderBottomNavigation();
@@ -118,7 +117,7 @@ function initHabits() {
         dx = t.clientX - sx,
         dy = t.clientY - sy;
       if (Math.abs(dx) > 70 && Math.abs(dy) < 55) {
-        const i = PG_ORD.indexOf(PG);
+        const i = PG_ORD.indexOf(currentPage());
         const ni =
           dx < 0 ? Math.min(PG_ORD.length - 1, i + 1) : Math.max(0, i - 1);
         go(PG_ORD[ni]);
@@ -128,7 +127,7 @@ function initHabits() {
   );
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) townStop();
-    else if (PG === "t") {
+    else if (currentPage() === "t") {
       TW.on = true;
       TW.last = 0;
       cancelAnimationFrame(TW.raf);
@@ -136,13 +135,13 @@ function initHabits() {
     }
   });
   addEventListener("resize", () => {
-    if (PG === "t") {
+    if (currentPage() === "t") {
       TW.W = $("scene").clientWidth;
       TW.H = $("scene").clientHeight;
     }
   });
   setInterval(() => {
-    if (PG === "t") dayShade();
+    if (currentPage() === "t") dayShade();
   }, 60000);
   setInterval(refreshHabitClock, 20000);
   $("hm").onclick = (e) => {

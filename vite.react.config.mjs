@@ -13,7 +13,7 @@ export default defineConfig({
     emptyOutDir: false,
     rolldownOptions: {
       output: {
-        banner: `/*! React, React DOM, and Scheduler\n${readFileSync("node_modules/react/LICENSE", "utf8")} */`,
+        banner: `/*! React, React DOM, and Scheduler\n${readFileSync("node_modules/react/LICENSE", "utf8")} */\n/*! Zustand\n${readFileSync("node_modules/zustand/LICENSE", "utf8")} */`,
         comments: { legal: true },
       },
     },

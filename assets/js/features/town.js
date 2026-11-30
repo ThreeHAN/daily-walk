@@ -674,7 +674,7 @@ function finishCut(kind) {
   drawHero();
   render();
   $("cs").className = "cs";
-  if (PG !== "t") go("t");
+  if (currentPage() !== "t") go("t");
   else townOpen();
   setTimeout(() => {
     toast(
