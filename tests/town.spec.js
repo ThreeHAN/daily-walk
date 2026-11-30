@@ -90,8 +90,7 @@ test("React World status preserves progress and restarts animated counters safel
       people: townCast().length,
     };
   });
-  await expect(page.locator("#world-status")).toHaveAttribute("data-react-root", "");
-  await expect(page.locator("#town-stats")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell")).toHaveAttribute("data-react-root", "");
   await expect(page.locator("#tnb")).toHaveText(expected.name);
   await expect(page.locator("#tsub")).toHaveText(expected.region);
   await expect(page.locator("#tnx")).toContainText(`Next: ${expected.next}`);
@@ -104,6 +103,20 @@ test("React World status preserves progress and restarts animated counters safel
   const intermediate = Number(await page.locator("#tc3").textContent());
   expect(intermediate).toBeGreaterThan(0);
   expect(intermediate).toBeLessThan(55);
+  await page.evaluate(() => {
+    window.townStatusNodes = ["world-status", "scene", "tsvg", "walkers", "town-stats", "tc3"]
+      .map((id) => document.getElementById(id));
+    tickClock();
+    renderWorldActions();
+    go("h");
+    go("l");
+  });
+  await page.clock.runFor(80);
+  expect(Number(await page.locator("#tc3").textContent())).toBeGreaterThan(intermediate);
+  expect(await page.evaluate(() => window.townStatusNodes.every((node) =>
+    node === document.getElementById(node.id)))).toBe(true);
+  await page.evaluate(() => { go("t"); townStop(); });
+  await expect(page.locator("#tc3")).toHaveText("0");
   await page.evaluate(() => {
     S.nb.xp.meadow = 0;
     townInfo();
@@ -214,7 +227,7 @@ test("the React local daily verse refreshes with the date and opens its Bible pa
   await page.clock.setFixedTime(new Date(2026, 0, 1, 12));
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
   await continueLocally(page);
-  await expect(page.locator("#daily-verse")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell")).toHaveAttribute("data-react-root", "");
   await page.evaluate(() => {
     S.vday = today();
     go("t");
@@ -297,6 +310,17 @@ test("YouVersion NIV links to the app and caches by local date for automatic tra
   await expect(page.locator("#vref")).toHaveText("— Psalm 23:1 (NIV)");
   await expect(page.locator("#verse-attribution")).toHaveText("Test NIV attribution");
   await expect(page.locator("#verse-source")).toHaveText("From YouVersion");
+  await page.locator("#vcard").focus();
+  await page.evaluate(() => {
+    window.verseNodes = ["daily-verse", "vcard", "town-completion", "gcard", "verse-notices", "verse-attribution"]
+      .map((id) => document.getElementById(id));
+    tickClock();
+    renderWorldActions();
+    renderDailyVerse();
+  });
+  await expect(page.locator("#vcard")).toBeFocused();
+  expect(await page.evaluate(() => window.verseNodes.every((node) =>
+    node === document.getElementById(node.id)))).toBe(true);
   expect(requests.map((r) => r.path)).toContain("/v1/verse-of-the-days/60");
   expect(requests.every((r) => r.key === "test-browser-app-key")).toBe(true);
   expect(requests.find((r) => r.path.includes("/passages/")).format).toBe("text");
@@ -314,6 +338,8 @@ test("YouVersion NIV links to the app and caches by local date for automatic tra
   await page.evaluate(() => { go("h"); go("t"); townStop(); });
   await expect(page.locator("#vtx")).toHaveText("“Test passage PSA.23.1”");
   expect(requests).toHaveLength(count);
+  expect(await page.evaluate(() => window.verseNodes.every((node) =>
+    node === document.getElementById(node.id)))).toBe(true);
 
   await page.clock.setFixedTime(new Date(2028, 2, 1, 12));
   await page.evaluate(() => { S.vday = today(); go("h"); go("t"); townStop(); });

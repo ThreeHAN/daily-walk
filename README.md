@@ -165,10 +165,10 @@ temporary highlights, profile and wardrobe transitions, town building wobble,
 buddy hop and badge pulse, and streak flame animation.
 
 The app shell in `assets/react/app-shell.jsx` renders the page containers,
-dashboard, leaderboard, and World action and completion cards under one root,
-with bottom navigation and the add-habit button in portals at their existing
-locations. Other World features retain independent roots; the shell mounts
-their stable containers before those roots are created. The Zustand store in
+dashboard, leaderboard, and World status, counters, action and completion
+cards, and daily verse under one root, with bottom navigation and the add-habit
+button in portals at their existing locations. Other World features retain independent roots;
+the shell mounts their stable containers before those roots are created. The Zustand store in
 `assets/react/app-store.js` owns the current page; this transient selection
 starts on Habits and is not saved. React shows
 the selected page, and the navigation and add-habit button subscribe to it,
@@ -185,7 +185,7 @@ Floating XP and confetti render in a shared React root, preserving their
 stacking order. Legacy logic supplies their screen positions and removes each
 XP reward after one second and each confetti burst after 900 milliseconds.
 
-The React daily verse card uses the YouVersion JavaScript SDK and TanStack Query
+The app shell's daily verse card uses the YouVersion JavaScript SDK and TanStack Query
 to retrieve the daily selection and its NIV text, with current version attribution.
 Successful requests are cached in memory per local calendar date; opening a town
 refreshes the date. Town logic reads the same query cache for traveler speech.
@@ -196,11 +196,11 @@ when the device supports app links, or on the website otherwise. Website links
 open in a new tab so Daily Walk stays open. API verses link to NIV; local
 fallback verses link to their matching KJV passages. The traveler's automatic
 daily verse greeting is unchanged. Verse retrieval does not modify profile storage.
-The source/fallback notice and copyright attribution appear in a smaller,
-muted footer at the end of the World page, below its progression cards.
-The World status and its animated counters share a React root, with the counters
-rendered into their existing location via a portal. Town logic supplies the
-current town, progress, and counts when the World page opens.
+The source/fallback notice and copyright attribution render through a portal
+in a smaller, muted footer at the end of the World page, below its progression cards.
+The World status and its animated counters are children of the app shell, with
+the scene between them. Town logic supplies the current town, progress, and
+counts when the World page opens; explicit refreshes restart the counters.
 The World action and town-completion cards are children of the app shell.
 Town logic supplies their snapshots and actions, including updated counts and
 rewards, and opens the existing world map when the player chooses the next town.

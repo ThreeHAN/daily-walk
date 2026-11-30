@@ -6,7 +6,9 @@ import { LeaderboardShell } from "./leaderboard/leaderboard-shell.jsx";
 import { BottomNav } from "./navigation/bottom-nav.jsx";
 import { IconText } from "./shared/icon-text.jsx";
 import { createRoot, markReactRoot } from "./shared/react-root.js";
+import { DailyVerse } from "./world/daily-verse.jsx";
 import { TownCompletion } from "./world/town-completion.jsx";
+import { TownStatus } from "./world/town-status.jsx";
 import { WorldActions } from "./world/world-actions.jsx";
 
 const root = createRoot(document.getElementById("app-shell"));
@@ -21,23 +23,23 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
         <DashboardShell addTarget={addTarget} />
       </main>
       <main id="pg-t" hidden={currentPage !== "t"}>
-        <div id="world-status" />
-        <div className="scene" id="scene">
-          <svg id="tsvg" viewBox="0 0 360 300" aria-hidden="true" />
-          <div id="walkers" data-legacy-dom="" />
-        </div>
-        <div className="tstats" id="town-stats" />
-        <WorldActions />
-        <div id="daily-verse" />
-        <TownCompletion />
-        <div className="gcard" id="gcard" hidden>
-          <div>
-            <b>{icon && <IconText text="🎓 Your buddy reached max level!" icon={icon} iconTextParts={iconTextParts} />}</b>
-            <span>Move them into town and start a new buddy.</span>
+        <TownStatus>
+          <div className="scene" id="scene">
+            <svg id="tsvg" viewBox="0 0 360 300" aria-hidden="true" />
+            <div id="walkers" data-legacy-dom="" />
           </div>
-          <button className="done" id="gbtn" type="button">Graduate</button>
-        </div>
-        <footer className="verse-notices" id="verse-notices" aria-label="Bible source and copyright" />
+        </TownStatus>
+        <WorldActions />
+        <DailyVerse>
+          <TownCompletion />
+          <div className="gcard" id="gcard" hidden>
+            <div>
+              <b>{icon && <IconText text="🎓 Your buddy reached max level!" icon={icon} iconTextParts={iconTextParts} />}</b>
+              <span>Move them into town and start a new buddy.</span>
+            </div>
+            <button className="done" id="gbtn" type="button">Graduate</button>
+          </div>
+        </DailyVerse>
       </main>
       <main id="pg-l" hidden={currentPage !== "l"}>
         <LeaderboardShell />

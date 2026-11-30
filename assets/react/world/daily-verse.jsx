@@ -1,16 +1,14 @@
 import { createPortal, flushSync } from "react-dom";
 import { useEffect, useState } from "react";
-import { createRoot, markReactRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 import { useQuery } from "@tanstack/react-query";
 import { dailyVerseQuery, verseCacheReady, verseQueryClient } from "./daily-verse-query.js";
 
 export { getDailyVerse, loadDailyVerse } from "./daily-verse-query.js";
 
-const root = createRoot(document.getElementById("daily-verse"));
-const noticesTarget = markReactRoot(document.getElementById("verse-notices"));
-
-function DailyVerse({ date, verse: fallback, icon, iconTextParts }) {
+function DailyVerseCard({ date, verse: fallback, icon, iconTextParts, noticesTarget }) {
   const [cacheReady, setCacheReady] = useState(false);
   useEffect(() => {
     let active = true;
@@ -48,6 +46,19 @@ function DailyVerse({ date, verse: fallback, icon, iconTextParts }) {
   );
 }
 
+export function DailyVerse({ children }) {
+  const props = useStore(appStore, (state) => state.world.verse);
+  const [noticesTarget, setNoticesTarget] = useState(null);
+  return (
+    <>
+      <div id="daily-verse">{props && noticesTarget && <DailyVerseCard {...props} noticesTarget={noticesTarget} />}</div>
+      {children}
+      <footer ref={setNoticesTarget} className="verse-notices" id="verse-notices"
+        aria-label="Bible source and copyright" />
+    </>
+  );
+}
+
 export function renderDailyVerse(props) {
-  flushSync(() => root.render(<DailyVerse {...props} />));
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, verse: props } })));
 }

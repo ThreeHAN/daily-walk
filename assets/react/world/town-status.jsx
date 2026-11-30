@@ -1,13 +1,12 @@
 import { useLayoutEffect, useState } from "react";
-import { createPortal, flushSync } from "react-dom";
-import { createRoot, markReactRoot } from "../shared/react-root.js";
+import { flushSync } from "react-dom";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-const root = createRoot(document.getElementById("world-status"));
-const statsTarget = markReactRoot(document.getElementById("town-stats"));
 let revision = 0;
 
-function TownStatus({ region, town, percent, progress, houses, people, xp, icon, iconTextParts, revision }) {
+function TownCounters({ houses, people, xp, icon, iconTextParts, revision }) {
   const [counts, setCounts] = useState([0, 0, 0]);
 
   useLayoutEffect(() => {
@@ -24,6 +23,15 @@ function TownStatus({ region, town, percent, progress, houses, people, xp, icon,
     return () => clearInterval(timer);
   }, [houses, people, xp, revision]);
 
+  return ["🏠 Houses", "👥 People in town", "⭐ Town XP"].map((label, index) => (
+    <div key={label}>
+      <b id={"tc" + (index + 1)}>{counts[index]}</b>
+      <span><IconText text={label} icon={icon} iconTextParts={iconTextParts} /></span>
+    </div>
+  ));
+}
+
+function TownStatusDetails({ region, town, percent, progress }) {
   return (
     <>
       <div className="top">
@@ -40,21 +48,22 @@ function TownStatus({ region, town, percent, progress, houses, people, xp, icon,
         </div>
         <div className="xbar"><i id="tbar" style={{ width: percent + "%" }} /></div>
       </div>
-      {createPortal(
-        <>
-          {["🏠 Houses", "👥 People in town", "⭐ Town XP"].map((label, index) => (
-            <div key={label}>
-              <b id={"tc" + (index + 1)}>{counts[index]}</b>
-              <span><IconText text={label} icon={icon} iconTextParts={iconTextParts} /></span>
-            </div>
-          ))}
-        </>,
-        statsTarget,
-      )}
+    </>
+  );
+}
+
+export function TownStatus({ children }) {
+  const status = useStore(appStore, (state) => state.world.status);
+  return (
+    <>
+      <div id="world-status">{status && <TownStatusDetails {...status} />}</div>
+      {children}
+      <div className="tstats" id="town-stats">{status && <TownCounters {...status} />}</div>
     </>
   );
 }
 
 export function renderTownStatus(props) {
-  flushSync(() => root.render(<TownStatus {...props} revision={++revision} />));
+  const status = { ...props, revision: ++revision };
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, status } })));
 }
