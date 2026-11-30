@@ -223,11 +223,13 @@ The full-screen profile view opens over the current page. Its always-visible
 Back button returns from a section to the profile menu, then closes the profile;
 Done also closes the main menu.
 Its scrollable content remains centered on wider screens, except for the
-edge-to-edge wardrobe. The profile shell renders its banner, menu, info, wardrobe categories, wardrobe
+edge-to-edge wardrobe. The profile shell renders its menu layout, banner, Done button, info, wardrobe categories, wardrobe
 panels, and complete levels-and-rewards view through one root and portals into
 the existing screen containers. The three profile traveler previews and their
 pets render in separate React roots; the User Profiles card and sign-in also
-remain independent roots. The shell controls which existing profile view is
+remain independent roots. The menu's portrait and sign-in containers stay
+mounted when the shell updates; their roots initialize after the menu layout.
+The shell controls which existing profile view is
 visible; legacy code supplies avatar artwork and owns account actions.
 `profileBridge` supplies current profile snapshots and actions to the profile
 UI on explicit refreshes. `refreshProfile` prepares each view through the bridge

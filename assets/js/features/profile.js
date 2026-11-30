@@ -555,5 +555,4 @@ function initProfile() {
     },
   });
   $("hero").onclick = () => $("prof").click();
-  $("pdone").onclick = closeProfile;
 }

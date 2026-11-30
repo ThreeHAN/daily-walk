@@ -44,7 +44,7 @@ test("icon hydration respects marked React roots without excluding legacy conten
     iconize(legacy);
     hydrate();
     const result = {
-      marked: document.querySelector("#profile-menu").hasAttribute("data-react-root"),
+      marked: document.querySelector("#v-menu").hasAttribute("data-react-root"),
       reactText: react.querySelector("span").textContent,
       reactIcon: react.querySelector("i").children.length,
       legacyTextIcon: legacy.querySelector("span .ic svg") !== null,

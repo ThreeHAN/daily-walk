@@ -10,7 +10,7 @@ import { WardrobeTabs } from "./wardrobe-tabs.jsx";
 
 const root = createRoot(document.getElementById("profile-react-shell"));
 const targets = Object.fromEntries([
-  "profile-header", "profile-banner", "profile-menu", "profile-info", "wbody", "v-lv", "wardrobe-subcategories",
+  "profile-header", "v-menu", "profile-info", "wbody", "v-lv", "wardrobe-subcategories",
 ].map((id) => [id, markReactRoot(document.getElementById(id))]));
 const state = { view: "menu" };
 let bannerRevision = 0;
@@ -32,8 +32,20 @@ function ProfileShell({ view, onClose, onBackToMenu, banner, menu, info, tabs, p
         </>,
         targets["profile-header"],
       )}
-      {banner && createPortal(<ProfileBanner key={banner.revision} {...banner.props} />, targets["profile-banner"])}
-      {menu && createPortal(<ProfileMenu {...menu} />, targets["profile-menu"])}
+      {createPortal(
+        <>
+          <div className="banner">
+            <div className="stage" id="profile-banner-stage"></div>
+            <div id="profile-banner">
+              {banner && <ProfileBanner key={banner.revision} {...banner.props} />}
+            </div>
+          </div>
+          <div id="profile-menu">{menu && <ProfileMenu {...menu} />}</div>
+          <div id="google-auth"></div>
+          <button className="done" id="pdone" type="button" onClick={onClose}>Done</button>
+        </>,
+        targets["v-menu"],
+      )}
       {info && createPortal(<ProfileInfo {...info.props} revision={info.revision} />, targets["profile-info"])}
       {tabs && createPortal(<WardrobeTabs {...tabs} />, targets["wardrobe-subcategories"])}
       {panels && createPortal(<WardrobePanels {...panels} />, targets.wbody)}

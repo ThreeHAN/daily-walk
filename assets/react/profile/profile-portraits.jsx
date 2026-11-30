@@ -5,7 +5,7 @@ const stages = [
   { id: "profile-banner-stage", petId: "profile-banner-pet", width: 120, height: 136, viewBox: "0 0 56 64" },
   { id: "profile-wardrobe-stage", petId: "profile-wardrobe-pet", width: 84, height: 96, viewBox: "0 -6 56 70", label: "Traveler preview" },
   { id: "profile-info-stage", petId: "profile-info-pet", width: 84, height: 96, viewBox: "0 0 56 64" },
-].map((stage) => ({ ...stage, root: createRoot(document.getElementById(stage.id)) }));
+];
 
 function ProfilePortrait({ stage, portrait, pet }) {
   return (
@@ -21,6 +21,9 @@ function ProfilePortrait({ stage, portrait, pet }) {
 }
 
 export function renderProfilePortraits({ portrait, pet }) {
+  stages.forEach((stage) => {
+    if (!stage.root) stage.root = createRoot(document.getElementById(stage.id));
+  });
   flushSync(() => stages.forEach((stage) => stage.root.render(
     <ProfilePortrait stage={stage} portrait={portrait} pet={pet} />,
   )));

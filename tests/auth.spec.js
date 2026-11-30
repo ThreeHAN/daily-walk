@@ -52,11 +52,23 @@ test("Google and YouVersion sign-in are above Done on the main profile menu", as
   await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in with YouVersion" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Test YouVersion SDK login" })).toHaveCount(0);
+  await expect(page.locator("#profile-banner-stage .pv")).toBeVisible();
+  await expect(page.locator("#google-auth .acct-box")).toBeVisible();
+  await page.evaluate(() => {
+    window.menuNodes = ["#v-menu .banner", "#profile-banner-stage .pv", "#google-auth",
+      "#google-auth .acct-box", "#pdone"].map((selector) => document.querySelector(selector));
+  });
   await page.locator("#go-info").evaluate((button) => button.click());
   await expect(page.locator("#google-auth")).toBeHidden();
   await expect(page.locator("#v-info #ulist")).toBeVisible();
   await page.locator("#profile-header button").evaluate((button) => button.click());
   await expect(page.locator("#google-auth")).toBeVisible();
+  expect(await page.evaluate(() => window.menuNodes.every((node, index) => node ===
+    document.querySelector(["#v-menu .banner", "#profile-banner-stage .pv", "#google-auth",
+      "#google-auth .acct-box", "#pdone"][index])))).toBe(true);
+  await page.locator("#pdone").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#pm")).not.toHaveClass(/show/);
 });
 
 for (const provider of signInProviders) {
