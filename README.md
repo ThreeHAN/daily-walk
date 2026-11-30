@@ -165,11 +165,12 @@ temporary highlights, profile and wardrobe transitions, town building wobble,
 buddy hop and badge pulse, and streak flame animation.
 
 The app shell in `assets/react/app-shell.jsx` renders the page containers,
-dashboard, and leaderboard under one root, with bottom navigation and the
-add-habit button in portals at their existing locations. World retains its
-independent feature roots. The shell mounts their stable containers before
-those roots are created. The Zustand store in `assets/react/app-store.js` owns the current
-page; this transient selection starts on Habits and is not saved. React shows
+dashboard, leaderboard, and World action and completion cards under one root,
+with bottom navigation and the add-habit button in portals at their existing
+locations. Other World features retain independent roots; the shell mounts
+their stable containers before those roots are created. The Zustand store in
+`assets/react/app-store.js` owns the current page; this transient selection
+starts on Habits and is not saved. React shows
 the selected page, and the navigation and add-habit button subscribe to it,
 while `habits.js` retains swipe navigation and screen effects.
 Navigation buttons stay mounted across page changes so the guided tour can
@@ -200,10 +201,9 @@ muted footer at the end of the World page, below its progression cards.
 The World status and its animated counters share a React root, with the counters
 rendered into their existing location via a portal. Town logic supplies the
 current town, progress, and counts when the World page opens.
-The World action cards render in React and receive their actions and updated
-town and people counts from the existing feature logic.
-The town-completion card also renders in React; town logic supplies its reward
-and opens the existing world map when the player chooses the next town.
+The World action and town-completion cards are children of the app shell.
+Town logic supplies their snapshots and actions, including updated counts and
+rewards, and opens the existing world map when the player chooses the next town.
 The leaderboard summary, cards, and friend-code and restore controls are
 children of the app shell. Account logic supplies their snapshots and actions;
 explicit leaderboard refreshes reset pending removal confirmations as before.

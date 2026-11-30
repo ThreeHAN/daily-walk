@@ -48,7 +48,7 @@ test("React town completion card tracks the viewed town and opens the map", asyn
     S.nb.xp.meadow = MAXAT - 1;
     go("t");
   });
-  await expect(page.locator("#town-completion")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell")).toHaveAttribute("data-react-root", "");
   await expect(page.locator("#ncard")).toBeHidden();
   const rewards = await page.evaluate(() => {
     S.nb.xp.meadow = MAXAT;
@@ -128,7 +128,7 @@ test("React World action cards keep their actions and refresh people counts", as
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
   await continueLocally(page);
   await page.evaluate(() => go("t"));
-  await expect(page.locator("#world-actions")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell")).toHaveAttribute("data-react-root", "");
   await expect(page.locator("#world-actions .card2 svg")).toHaveCount(4);
   await page.locator("#ixbtn").focus();
   await page.evaluate(() => {
@@ -147,6 +147,40 @@ test("React World action cards keep their actions and refresh people counts", as
   await page.locator("#sdone").click();
   await page.locator("#wbtn").click();
   await expect(page.locator("#gl")).toHaveClass(/show/);
+});
+
+test("World cards stay mounted and preserve focus across independent updates", async ({ page }) => {
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.evaluate(() => {
+    S.nb.cur = "meadow";
+    S.nb.view = "meadow";
+    S.nb.xp.meadow = MAXAT;
+    S.vday = today();
+    go("t");
+    townStop();
+    window.worldCards = ["world-actions", "town-completion", "wbtn", "nbtn"]
+      .map((id) => document.getElementById(id));
+    document.getElementById("wbtn").classList.add("tour-highlight");
+  });
+  const world = page.locator("#wbtn");
+  const next = page.locator("#nbtn");
+  await world.focus();
+  await page.evaluate(() => {
+    DailyWalkReact.renderTownCompletion({
+      completed: true, rewards: townRewardNames("meadow"), onChooseNext: openWorld,
+    });
+    tickClock();
+  });
+  await expect(world).toBeFocused();
+  await expect(world).toHaveClass(/tour-highlight/);
+  await next.focus();
+  await page.evaluate(() => renderWorldActions());
+  await expect(next).toBeFocused();
+  await page.evaluate(() => { go("h"); go("t"); townStop(); });
+  await expect(world).toHaveClass(/tour-highlight/);
+  expect(await page.evaluate(() => window.worldCards.every((node) =>
+    node === document.getElementById(node.id)))).toBe(true);
 });
 
 test("React buddy modal shells open and dismiss through controls and backdrop", async ({ page }) => {

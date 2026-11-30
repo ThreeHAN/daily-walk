@@ -1,9 +1,9 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 
-const root = createRoot(document.getElementById("town-completion"));
-
-function TownCompletion({ completed, rewards, onChooseNext }) {
+function CompletionCard({ completed, rewards, onChooseNext }) {
   return (
     <div className="gcard ncard" id="ncard" hidden={!completed}>
       <div><b>Town helped!</b><span id="nct">{completed && `Your traveler earned ${rewards}. Choose your next town on the world map.`}</span></div>
@@ -12,6 +12,11 @@ function TownCompletion({ completed, rewards, onChooseNext }) {
   );
 }
 
+export const TownCompletion = memo(function TownCompletion() {
+  const completion = useStore(appStore, (state) => state.world.completion);
+  return <div id="town-completion">{completion && <CompletionCard {...completion} />}</div>;
+});
+
 export function renderTownCompletion(props) {
-  flushSync(() => root.render(<TownCompletion {...props} />));
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, completion: props } })));
 }

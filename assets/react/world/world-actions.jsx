@@ -1,7 +1,7 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
-
-const root = createRoot(document.getElementById("world-actions"));
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 
 function Action({ id, iconName, color, title, description, onClick, icon, hidden }) {
   return (
@@ -15,7 +15,7 @@ function Action({ id, iconName, color, title, description, onClick, icon, hidden
   );
 }
 
-function WorldActions({ helped, total, people, onWorld, onHome, onIndex, onStats, icon }) {
+function ActionCards({ helped, total, people, onWorld, onHome, onIndex, onStats, icon }) {
   return (
     <>
       <Action id="wbtn" iconName="globe" color="g3" title="World map"
@@ -30,6 +30,11 @@ function WorldActions({ helped, total, people, onWorld, onHome, onIndex, onStats
   );
 }
 
+export const WorldActions = memo(function WorldActions() {
+  const actions = useStore(appStore, (state) => state.world.actions);
+  return <div id="world-actions">{actions && <ActionCards {...actions} />}</div>;
+});
+
 export function renderWorldActions(props) {
-  flushSync(() => root.render(<WorldActions {...props} />));
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, actions: props } })));
 }

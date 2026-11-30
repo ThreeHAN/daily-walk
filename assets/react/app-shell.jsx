@@ -6,6 +6,8 @@ import { LeaderboardShell } from "./leaderboard/leaderboard-shell.jsx";
 import { BottomNav } from "./navigation/bottom-nav.jsx";
 import { IconText } from "./shared/icon-text.jsx";
 import { createRoot, markReactRoot } from "./shared/react-root.js";
+import { TownCompletion } from "./world/town-completion.jsx";
+import { WorldActions } from "./world/world-actions.jsx";
 
 const root = createRoot(document.getElementById("app-shell"));
 const navTarget = markReactRoot(document.getElementById("nav"));
@@ -25,9 +27,9 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
           <div id="walkers" data-legacy-dom="" />
         </div>
         <div className="tstats" id="town-stats" />
-        <div id="world-actions" />
+        <WorldActions />
         <div id="daily-verse" />
-        <div id="town-completion" />
+        <TownCompletion />
         <div className="gcard" id="gcard" hidden>
           <div>
             <b>{icon && <IconText text="🎓 Your buddy reached max level!" icon={icon} iconTextParts={iconTextParts} />}</b>
