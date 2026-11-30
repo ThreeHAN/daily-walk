@@ -167,7 +167,7 @@ buddy hop and badge pulse, and streak flame animation.
 The app shell in `assets/react/app-shell.jsx` renders the page containers,
 dashboard, leaderboard, and World status, scenery, counters, action and
 completion cards, and daily verse under one root, with the buddy widget, bottom
-navigation, and add-habit button in portals at their existing locations. Other
+navigation, world map, and add-habit button in portals at their existing locations. Other
 World features retain independent roots; the shell mounts their stable containers
 before those roots are created. The Zustand store in `assets/react/app-store.js`
 owns the current page and transient React snapshots; the page selection
@@ -220,13 +220,12 @@ Buddy details and stats dialogs render their shells and controls in React;
 town logic still owns their data, visibility, and refresh timing.
 The town scenery is a child of the app shell; town logic supplies biome artwork,
 buildings, and day/night shading. Shading updates preserve bird animations while
-explicit scene redraws refresh buildings. The globe retains its own React SVG
-root, with globe logic supplying projected land and town positions and retaining
-its pointer and animation loops. Walkers and companions remain managed by the
-town animation loop.
-The world-map dialog shell and its controls render in React. Its globe and town
-list are separate roots initialized after the shell, so updates preserve their
-containers, animations, and the guided tour's target.
+explicit scene redraws refresh buildings. Walkers and companions remain managed
+by the town animation loop.
+The world-map dialog, globe, and town list are part of the app shell. Globe
+logic supplies projected land and town positions and retains its pointer and
+animation loops. Separate transient snapshots keep globe frames from rerendering
+the town list and preserve the map controls and guided tour target.
 The travel overlay, including its landscape, balloon, and destination text,
 renders in one React root. World-map logic supplies the destination and retains
 the overlay timing and town transition.

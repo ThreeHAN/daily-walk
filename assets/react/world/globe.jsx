@@ -1,9 +1,9 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 
-let root;
-
-function Globe({ planet, land, islands }) {
+function GlobeContents({ planet, land, islands }) {
   return (
     <>
       <defs>
@@ -49,7 +49,11 @@ function Globe({ planet, land, islands }) {
   );
 }
 
+export const Globe = memo(function Globe() {
+  const globe = useStore(appStore, (state) => state.world.globe);
+  return globe && <GlobeContents {...globe} />;
+});
+
 export function renderGlobe(props) {
-  root ||= createRoot(document.getElementById("gsvg"));
-  flushSync(() => root.render(<Globe {...props} />));
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, globe: props } })));
 }

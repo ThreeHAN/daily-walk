@@ -1,10 +1,10 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-let root;
-
-function WorldTownList({ towns, onTravel, icon, iconTextParts }) {
+function WorldTownListContents({ towns, onTravel, icon, iconTextParts }) {
   const text = (value) => <IconText text={value} icon={icon} iconTextParts={iconTextParts} />;
   return towns.map((town) => (
     <div key={town.id} id={"wc-" + town.id}
@@ -25,7 +25,11 @@ function WorldTownList({ towns, onTravel, icon, iconTextParts }) {
   ));
 }
 
+export const WorldTownList = memo(function WorldTownList() {
+  const townList = useStore(appStore, (state) => state.world.townList);
+  return townList && <WorldTownListContents {...townList} />;
+});
+
 export function renderWorldTownList(props) {
-  root ||= createRoot(document.getElementById("glist"));
-  flushSync(() => root.render(<WorldTownList {...props} />));
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, townList: props } })));
 }

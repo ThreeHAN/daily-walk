@@ -1,10 +1,12 @@
+import { memo } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
+import { Globe } from "./globe.jsx";
+import { WorldTownList } from "./world-town-list.jsx";
 
-const root = createRoot(document.getElementById("gl"));
-
-function WorldMapShell({ helped, total, onClose, onPointerDown, onPointerMove, onPointerEnd, onSelect, icon, iconTextParts }) {
+function WorldMapContent({ helped, total, onClose, onPointerDown, onPointerMove, onPointerEnd, onSelect, icon, iconTextParts }) {
   return (
     <div className="glb">
       <button className="back" id="glx" type="button" onClick={onClose}>‹ Close</button>
@@ -12,13 +14,20 @@ function WorldMapShell({ helped, total, onClose, onPointerDown, onPointerMove, o
       <p className="how" id="glh">Drag side to side to spin · {helped} of {total} towns helped</p>
       <div className="gsv" id="gsv" onPointerDown={onPointerDown} onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
-        <svg id="gsvg" viewBox="-26 0 292 240" aria-label="Interactive world globe" onClick={onSelect}></svg>
+        <svg id="gsvg" viewBox="-26 0 292 240" aria-label="Interactive world globe" onClick={onSelect}>
+          <Globe />
+        </svg>
       </div>
-      <div id="glist"></div>
+      <div id="glist"><WorldTownList /></div>
     </div>
   );
 }
 
+export const WorldMapShell = memo(function WorldMapShell() {
+  const map = useStore(appStore, (state) => state.world.map);
+  return map && <WorldMapContent {...map} />;
+});
+
 export function renderWorldMapShell(props) {
-  flushSync(() => root.render(<WorldMapShell {...props} />));
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, map: props } })));
 }

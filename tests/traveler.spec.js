@@ -208,7 +208,7 @@ test("world town cards update progress, availability, rewards, and globe selecti
   await expect(page.locator("#glist .wc")).toHaveCount(48);
 });
 
-test("React world map shell preserves its nested roots and close control across updates", async ({ page }) => {
+test("the app shell preserves the world map controls and town list across updates", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -218,8 +218,8 @@ test("React world map shell preserves its nested roots and close control across 
   await page.locator("#wbtn").evaluate((button) => button.click());
   await page.evaluate(() => stopGlobe());
   await expect(page.locator("#gl")).toHaveAttribute("data-react-root", "");
-  await expect(page.locator("#gsvg")).toHaveAttribute("data-react-root", "");
-  await expect(page.locator("#glist")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#gsvg")).not.toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#glist")).not.toHaveAttribute("data-react-root", "");
   await expect(page.locator("#glt .ic svg")).toBeAttached();
   await page.locator("#glx").focus();
   const stable = await page.evaluate(() => {
@@ -227,16 +227,27 @@ test("React world map shell preserves its nested roots and close control across 
     const globe = document.querySelector("#gsvg");
     const list = document.querySelector("#glist");
     const close = document.querySelector("#glx");
+    const town = document.querySelector("#wc-seaside");
+    const pin = document.querySelector('#gpins [data-id="meadow"]');
+    GLB.lon += 0.1;
+    renderGlobeFrame();
+    const frameStable = town === document.querySelector("#wc-seaside") &&
+      !!pin && pin === document.querySelector('#gpins [data-id="meadow"]');
+    tickClock();
+    go("l");
+    go("t");
     S.nb.xp.meadow = MAXAT;
     drawWorld();
     return {
       shell: shell === document.querySelector("#gl .glb"),
       globe: globe === document.querySelector("#gsvg"),
       list: list === document.querySelector("#glist"),
+      town: town === document.querySelector("#wc-seaside"),
+      frameStable,
       focus: close === document.activeElement,
     };
   });
-  expect(stable).toEqual({ shell: true, globe: true, list: true, focus: true });
+  expect(stable).toEqual({ shell: true, globe: true, list: true, town: true, frameStable: true, focus: true });
   await expect(page.locator("#glh")).toHaveText("Drag side to side to spin · 1 of 48 towns helped");
   await expect(page.locator("#wc-seaside .wbt")).toBeEnabled();
   await page.keyboard.press("Enter");
@@ -577,7 +588,7 @@ test("React World SVGs retain animated elements across updates", async ({ page }
 
   await page.locator("#wbtn").evaluate((button) => button.click());
   await page.evaluate(() => stopGlobe());
-  await expect(page.locator("#gsvg")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#gsvg")).not.toHaveAttribute("data-react-root", "");
   const pinStable = await page.evaluate(() => {
     const pin = document.querySelector('#gpins [data-id="meadow"]');
     GLB.lon += 0.1;
