@@ -165,6 +165,46 @@ test("world town cards update progress, availability, rewards, and globe selecti
   await expect(page.locator("#glist .wc")).toHaveCount(48);
 });
 
+test("React world map shell preserves its nested roots and close control across updates", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.locator('button[data-p="t"]').evaluate((button) => button.click());
+  await page.locator("#wbtn").evaluate((button) => button.click());
+  await page.evaluate(() => stopGlobe());
+  await expect(page.locator("#gl")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#gsvg")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#glist")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#glt .ic svg")).toBeAttached();
+  await page.locator("#glx").focus();
+  const stable = await page.evaluate(() => {
+    const shell = document.querySelector("#gl .glb");
+    const globe = document.querySelector("#gsvg");
+    const list = document.querySelector("#glist");
+    const close = document.querySelector("#glx");
+    S.nb.xp.meadow = MAXAT;
+    drawWorld();
+    return {
+      shell: shell === document.querySelector("#gl .glb"),
+      globe: globe === document.querySelector("#gsvg"),
+      list: list === document.querySelector("#glist"),
+      focus: close === document.activeElement,
+    };
+  });
+  expect(stable).toEqual({ shell: true, globe: true, list: true, focus: true });
+  await expect(page.locator("#glh")).toHaveText("Drag side to side to spin · 1 of 48 towns helped");
+  await expect(page.locator("#wc-seaside .wbt")).toBeEnabled();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#gl")).not.toHaveClass(/show/);
+  expect(await page.evaluate(() => GLB.raf)).toBe(0);
+  await page.locator("#wbtn").evaluate((button) => button.click());
+  await expect(page.locator("#wc-seaside .wbt")).toBeEnabled();
+  await expect(page.locator("#glh")).toContainText("1 of 48 towns helped");
+  expect(errors).toEqual([]);
+});
+
 test("town gear unlocks from saved town progress and equips at any level", async ({ page }) => {
   await page.evaluate(() => { S.p.ex.scarf = false; });
   await page.locator("#prof").evaluate((button) => button.click());

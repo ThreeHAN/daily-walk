@@ -33,4 +33,5 @@ export { renderTutorial } from "./tutorial/tutorial.jsx";
 export { renderWater } from "./habits/water-tracker.jsx";
 export { renderWeeklyChart } from "./habits/weekly-chart.jsx";
 export { renderWorldTownList } from "./world/world-town-list.jsx";
+export { renderWorldMapShell } from "./world/world-map-shell.jsx";
 export { renderWorldActions } from "./world/world-actions.jsx";

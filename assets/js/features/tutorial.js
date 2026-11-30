@@ -106,8 +106,7 @@ function closeTourPanels() {
   $("ix").classList.remove("show");
   $("hm").classList.remove("show");
   if ($("gl").classList.contains("show")) {
-    $("gl").classList.remove("show");
-    stopGlobe();
+    closeWorld();
   }
 }
 

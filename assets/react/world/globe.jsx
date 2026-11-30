@@ -1,7 +1,7 @@
 import { flushSync } from "react-dom";
 import { createRoot } from "../shared/react-root.js";
 
-const root = createRoot(document.getElementById("gsvg"));
+let root;
 
 function Globe({ planet, land, islands }) {
   return (
@@ -50,5 +50,6 @@ function Globe({ planet, land, islands }) {
 }
 
 export function renderGlobe(props) {
+  root ||= createRoot(document.getElementById("gsvg"));
   flushSync(() => root.render(<Globe {...props} />));
 }

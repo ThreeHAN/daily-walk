@@ -2,7 +2,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-const root = createRoot(document.getElementById("glist"));
+let root;
 
 function WorldTownList({ towns, onTravel, icon, iconTextParts }) {
   const text = (value) => <IconText text={value} icon={icon} iconTextParts={iconTextParts} />;
@@ -26,5 +26,6 @@ function WorldTownList({ towns, onTravel, icon, iconTextParts }) {
 }
 
 export function renderWorldTownList(props) {
+  root ||= createRoot(document.getElementById("glist"));
   flushSync(() => root.render(<WorldTownList {...props} />));
 }

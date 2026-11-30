@@ -156,41 +156,50 @@ function stopGlobe() {
     GLB.raf = 0;
   }
 }
-function initWorldMap() {
-  const gsvEl = $("gsv");
+function startGlobeDrag(e) {
+  GLB.drag = true;
+  GLB.moved = false;
+  GLB.lx = e.clientX;
+  GLB.ly = e.clientY;
+  GLB.vLon = 0;
+  if (e.currentTarget.setPointerCapture)
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch (error) {
+      console.warn("Could not capture the globe pointer:", error);
+    }
+}
+function moveGlobeDrag(e) {
+  if (!GLB.drag) return;
+  const dx = e.clientX - GLB.lx,
+    dy = e.clientY - GLB.ly;
+  if (Math.hypot(dx, dy) > 4) GLB.moved = true;
+  GLB.lon = (GLB.lon + dx * 0.55) % 360;
+  GLB.vLon = dx * 0.35;
+  GLB.lx = e.clientX;
+  GLB.ly = e.clientY;
   renderGlobeFrame();
-  gsvEl.addEventListener("pointerdown", (e) => {
-    GLB.drag = true;
-    GLB.moved = false;
-    GLB.lx = e.clientX;
-    GLB.ly = e.clientY;
-    GLB.vLon = 0;
-    if (gsvEl.setPointerCapture)
-      try {
-        gsvEl.setPointerCapture(e.pointerId);
-      } catch (err) {}
+}
+function closeWorld() {
+  $("gl").classList.remove("show");
+  stopGlobe();
+}
+function renderWorldMapShell() {
+  DailyWalkReact.renderWorldMapShell({
+    helped: NBK.filter((key) => nbDone(key)).length,
+    total: NBK.length,
+    onClose: closeWorld,
+    onPointerDown: startGlobeDrag,
+    onPointerMove: moveGlobeDrag,
+    onPointerEnd: () => { GLB.drag = false; },
+    onSelect: selectWorldTown,
+    icon: icoSvg,
+    iconTextParts,
   });
-  gsvEl.addEventListener("pointermove", (e) => {
-    if (!GLB.drag) return;
-    const dx = e.clientX - GLB.lx,
-      dy = e.clientY - GLB.ly;
-    if (Math.hypot(dx, dy) > 4) GLB.moved = true;
-    GLB.lon = (GLB.lon + dx * 0.55) % 360;
-    GLB.vLon = dx * 0.35;
-    GLB.lx = e.clientX;
-    GLB.ly = e.clientY;
-    renderGlobeFrame();
-  });
-  ["pointerup", "pointercancel"].forEach((ev) =>
-    gsvEl.addEventListener(ev, () => {
-      GLB.drag = false;
-    }),
-  );
-  $("gsvg").onclick = selectWorldTown;
-  $("glx").onclick = () => {
-    $("gl").classList.remove("show");
-    stopGlobe();
-  };
+}
+function initWorldMap() {
+  renderWorldMapShell();
+  renderGlobeFrame();
 }
 
 function unlockedKinds() {
@@ -207,13 +216,8 @@ function unlockedKinds() {
   return out;
 }
 function drawWorld() {
-  $("glt").textContent = "🌍 Your world";
+  renderWorldMapShell();
   renderGlobeFrame();
-  const doneCnt = NBK.filter((k) => nbDone(k)).length;
-  $("glh").textContent =
-    "Drag side to side to spin · " +
-    doneCnt +
-    " of " + NBK.length + " towns helped";
   DailyWalkReact.renderWorldTownList({
     towns: [S.nb.cur, ...NBK.filter((id) => id !== S.nb.cur)].map((id) => {
       const town = NB[id];
@@ -267,8 +271,7 @@ function visit(id) {
   S.nb.view = id;
   if (NB[id] && NB[id].pl) S.nb.vplanet = NB[id].pl;
   save();
-  $("gl").classList.remove("show");
-  stopGlobe();
+  closeWorld();
   if (PG !== "t") go("t");
   else townOpen();
 }
@@ -293,8 +296,7 @@ function settle(id) {
   if (bud) S.seenK[bud] = 1;
   save();
   syncPetUnlocks(curStreak);
-  $("gl").classList.remove("show");
-  stopGlobe();
+  closeWorld();
   travel(id);
 }
 function travel(id) {
