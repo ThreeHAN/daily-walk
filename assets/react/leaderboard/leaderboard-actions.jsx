@@ -1,9 +1,4 @@
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
-
-const root = createRoot(document.getElementById("leaderboard-actions"));
-
-function LeaderboardActions({ onShare, onAdd, onRestore }) {
+export function LeaderboardActions({ onShare, onAdd, onRestore }) {
   return (
     <>
       <div className="lb-bar">
@@ -16,8 +11,4 @@ function LeaderboardActions({ onShare, onAdd, onRestore }) {
       </button>
     </>
   );
-}
-
-export function renderLeaderboardActions(props) {
-  flushSync(() => root.render(<LeaderboardActions {...props} />));
 }

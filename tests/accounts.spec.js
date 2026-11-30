@@ -56,11 +56,36 @@ test("React leaderboard actions copy a friend code with keyboard activation", as
     });
   });
   await click(page, '.nv[data-p="l"]');
-  await expect(page.locator("#leaderboard-actions")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#app-shell")).toHaveAttribute("data-react-root", "");
   await page.locator("#lbshare").focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#toast")).toContainText("Friend Code copied");
   expect(await page.evaluate(() => window.copiedFriendCode)).toMatch(/^DW1:/);
+});
+
+test("the app shell preserves leaderboard controls and confirmation across unrelated updates", async ({ page }) => {
+  await click(page, '.nv[data-p="l"]');
+  const remove = page.locator("#lblist .lb-card.me button");
+  await remove.click();
+  await expect(remove).toHaveText("Remove?");
+  await page.locator("#lbshare").focus();
+  await page.evaluate(() => {
+    window.leaderboardNodes = ["leaderboard-summary", "lblist", "leaderboard-actions", "lbshare"]
+      .map((id) => document.getElementById(id));
+    tickClock();
+    renderUserBar();
+    DailyWalkReact.renderLeaderboardActions({
+      onShare: shareFriendCode, onAdd: addFriendCode, onRestore: restoreHiddenAccounts,
+    });
+  });
+  await expect(remove).toHaveText("Remove?");
+  await expect(page.locator("#lbshare")).toBeFocused();
+  expect(await page.evaluate(() => window.leaderboardNodes.every((node) =>
+    node === document.getElementById(node.id)))).toBe(true);
+  await page.evaluate(() => go("h"));
+  await expect(remove).toHaveText("Remove?");
+  await page.evaluate(() => go("l"));
+  await expect(remove).toHaveText("✕");
 });
 
 test("leaderboard cards sort, import friends, and persist hidden accounts", async ({ page }) => {

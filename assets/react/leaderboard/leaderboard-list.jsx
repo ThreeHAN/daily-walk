@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
-
-const root = createRoot(document.getElementById("lblist"));
-let revision = 0;
 
 function LeaderboardCard({ account, index, sort, icon, iconTextParts, onRemove }) {
   const [armed, setArmed] = useState(false);
@@ -48,12 +43,8 @@ function LeaderboardCard({ account, index, sort, icon, iconTextParts, onRemove }
   );
 }
 
-function LeaderboardList({ accounts, ...props }) {
+export function LeaderboardList({ accounts, ...props }) {
   return accounts.map((account, index) =>
     <LeaderboardCard key={account.id} account={account} index={index} {...props} />,
   );
-}
-
-export function renderLeaderboardList(props) {
-  flushSync(() => root.render(<LeaderboardList key={revision++} {...props} />));
 }

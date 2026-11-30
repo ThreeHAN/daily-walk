@@ -1,8 +1,5 @@
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-const root = createRoot(document.getElementById("leaderboard-summary"));
 const tabs = [
   ["xp", "⭐ Total XP"],
   ["streak", "🔥 Streak"],
@@ -10,7 +7,7 @@ const tabs = [
   ["tasks", "✅ Check-offs"],
 ];
 
-function LeaderboardSummary({ count, rank, name, value, sort, onSort, icon, iconTextParts }) {
+export function LeaderboardSummary({ count, rank, name, value, sort, onSort, icon, iconTextParts }) {
   const text = (value) => <IconText text={value} icon={icon} iconTextParts={iconTextParts} />;
   return (
     <>
@@ -35,8 +32,4 @@ function LeaderboardSummary({ count, rank, name, value, sort, onSort, icon, icon
       </div>
     </>
   );
-}
-
-export function renderLeaderboardSummary(props) {
-  flushSync(() => root.render(<LeaderboardSummary {...props} />));
 }

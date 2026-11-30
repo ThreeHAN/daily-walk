@@ -2,6 +2,7 @@ import { createPortal, flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { appStore } from "./app-store.js";
 import { DashboardShell } from "./habits/dashboard-shell.jsx";
+import { LeaderboardShell } from "./leaderboard/leaderboard-shell.jsx";
 import { BottomNav } from "./navigation/bottom-nav.jsx";
 import { IconText } from "./shared/icon-text.jsx";
 import { createRoot, markReactRoot } from "./shared/react-root.js";
@@ -37,9 +38,7 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
         <footer className="verse-notices" id="verse-notices" aria-label="Bible source and copyright" />
       </main>
       <main id="pg-l" hidden={currentPage !== "l"}>
-        <div id="leaderboard-summary" />
-        <div id="lblist" />
-        <div id="leaderboard-actions" />
+        <LeaderboardShell />
       </main>
       {icon && createPortal(<BottomNav onNavigate={onNavigate} icon={icon} />, navTarget)}
     </>

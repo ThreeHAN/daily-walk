@@ -164,11 +164,11 @@ shell transition classes and the graduation card, plus the guided tour's
 temporary highlights, profile and wardrobe transitions, town building wobble,
 buddy hop and badge pulse, and streak flame animation.
 
-The app shell in `assets/react/app-shell.jsx` renders the page containers and
-dashboard under one root, with bottom navigation and the add-habit button in
-portals at their existing locations. World and Ranks retain their independent
-feature roots. The shell mounts their stable containers before those roots are
-created. The Zustand store in `assets/react/app-store.js` owns the current
+The app shell in `assets/react/app-shell.jsx` renders the page containers,
+dashboard, and leaderboard under one root, with bottom navigation and the
+add-habit button in portals at their existing locations. World retains its
+independent feature roots. The shell mounts their stable containers before
+those roots are created. The Zustand store in `assets/react/app-store.js` owns the current
 page; this transient selection starts on Habits and is not saved. React shows
 the selected page, and the navigation and add-habit button subscribe to it,
 while `habits.js` retains swipe navigation and screen effects.
@@ -204,8 +204,9 @@ The World action cards render in React and receive their actions and updated
 town and people counts from the existing feature logic.
 The town-completion card also renders in React; town logic supplies its reward
 and opens the existing world map when the player chooses the next town.
-Leaderboard friend-code and restore controls render in React and use the
-existing account actions.
+The leaderboard summary, cards, and friend-code and restore controls are
+children of the app shell. Account logic supplies their snapshots and actions;
+explicit leaderboard refreshes reset pending removal confirmations as before.
 Dashboard profile, index, reset, and add-habit controls render in React. The
 profile button receives the same traveler artwork and pet from the legacy
 appearance renderer. Dashboard components are children of the app shell; legacy
@@ -284,7 +285,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 | People met, pet definitions, and unlocks        | [`people-index.jsx`](assets/react/world/people-index.jsx), [`town.js`](assets/js/features/town.js), [`buddy-render.js`](assets/js/features/buddy-render.js), [`pets.js`](assets/js/features/pets.js), [`collection.js`](assets/js/features/collection.js) |
 | Shared icon artwork and rendering               | [`icon-art.js`](assets/js/ui/icon-art.js), [`icons.js`](assets/js/ui/icons.js)                                                             |
 | Streak celebration                              | [`streak-overlay.jsx`](assets/react/progress/streak-overlay.jsx), [`streak-week.jsx`](assets/react/progress/streak-week.jsx), [`collection.js`](assets/js/features/collection.js) |
-| Profiles, backup/restore, and leaderboard       | [`accounts.js`](assets/js/core/accounts.js), [`storage.js`](assets/js/core/storage.js), [`profile-info.jsx`](assets/react/profile/profile-info.jsx), [`user-profiles-card.jsx`](assets/react/profile/user-profiles-card.jsx), [`profile-list.jsx`](assets/react/profile/profile-list.jsx), [`leaderboard-list.jsx`](assets/react/leaderboard/leaderboard-list.jsx), [`leaderboard-summary.jsx`](assets/react/leaderboard/leaderboard-summary.jsx) |
+| Profiles, backup/restore, and leaderboard       | [`accounts.js`](assets/js/core/accounts.js), [`storage.js`](assets/js/core/storage.js), [`profile-info.jsx`](assets/react/profile/profile-info.jsx), [`user-profiles-card.jsx`](assets/react/profile/user-profiles-card.jsx), [`profile-list.jsx`](assets/react/profile/profile-list.jsx), [`leaderboard-shell.jsx`](assets/react/leaderboard/leaderboard-shell.jsx), [`leaderboard-list.jsx`](assets/react/leaderboard/leaderboard-list.jsx), [`leaderboard-summary.jsx`](assets/react/leaderboard/leaderboard-summary.jsx) |
 | Onboarding, Supabase sign-in providers, and profile sync | [`onboarding.jsx`](assets/react/auth/onboarding.jsx), [`supabase-auth.jsx`](assets/react/auth/supabase-auth.jsx), [`auth-providers.js`](assets/react/auth/auth-providers.js), [`auth-provider-options.jsx`](assets/react/auth/auth-provider-options.jsx), [`use-supabase-session.jsx`](assets/react/auth/use-supabase-session.jsx), [`startup-experience.jsx`](assets/react/auth/startup-experience.jsx), [`use-startup-flow.jsx`](assets/react/auth/use-startup-flow.jsx), [`account-panel.jsx`](assets/react/auth/account-panel.jsx), [`use-profile-sync-controller.jsx`](assets/react/auth/use-profile-sync-controller.jsx), [`profile-link.js`](assets/react/auth/profile-link.js), [`profile-sync.js`](assets/react/auth/profile-sync.js) |
 | Guided introduction                             | [`tutorial.jsx`](assets/react/tutorial/tutorial.jsx), [`tutorial.js`](assets/js/features/tutorial.js)                                                |
 | Defaults, saved-state hydration, and migrations | [`state.js`](assets/js/core/state.js)                                                                                                       |
