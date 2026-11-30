@@ -10,6 +10,8 @@ import { LevelUp } from "./progress/level-up.jsx";
 import { StreakOverlay } from "./progress/streak-overlay.jsx";
 import { IconText } from "./shared/icon-text.jsx";
 import { createRoot, markReactRoot } from "./shared/react-root.js";
+import { Toast } from "./shared/toast.jsx";
+import { VisualEffects } from "./shared/visual-effects.jsx";
 import { BuddyShell, StatsShell } from "./world/buddy-modal-shells.jsx";
 import { DailyVerse } from "./world/daily-verse.jsx";
 import { PeopleIndex } from "./world/people-index.jsx";
@@ -30,6 +32,8 @@ const streakTarget = markReactRoot(document.getElementById("sp"));
 const levelUpTarget = markReactRoot(document.getElementById("lu"));
 const worldMapTarget = markReactRoot(document.getElementById("gl"));
 const travelTarget = markReactRoot(document.getElementById("tv"));
+const toastTarget = markReactRoot(document.getElementById("toast-root"));
+const effectsTarget = markReactRoot(document.getElementById("visual-effects-root"));
 const navTarget = markReactRoot(document.getElementById("nav"));
 const addTarget = markReactRoot(document.getElementById("add-habit-control"));
 
@@ -46,6 +50,8 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
       {createPortal(<LevelUp />, levelUpTarget)}
       {createPortal(<WorldMapShell />, worldMapTarget)}
       {createPortal(<TravelOverlay />, travelTarget)}
+      {createPortal(<Toast />, toastTarget)}
+      {createPortal(<VisualEffects />, effectsTarget)}
       <main id="pg-h" hidden={currentPage !== "h"}>
         <DashboardShell addTarget={addTarget} />
       </main>

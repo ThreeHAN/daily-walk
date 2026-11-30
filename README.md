@@ -168,7 +168,8 @@ The app shell in `assets/react/app-shell.jsx` renders the page containers,
 dashboard, leaderboard, and World status, scenery, counters, action and
 completion cards, and daily verse under one root, with the buddy widget, bottom
 navigation, world map, travel overlay, buddy dialogs, People index, habit editor,
-celebrations, and add-habit button in portals at their existing locations.
+celebrations, notifications, effects, and add-habit button in portals at their
+existing locations.
 Other features retain independent roots; the shell mounts their stable
 containers before those roots are created. The Zustand store in `assets/react/app-store.js`
 owns the current page and transient React snapshots; the page selection
@@ -183,10 +184,9 @@ streak badge, and message. Legacy dashboard and collection logic still supply
 the artwork, streak, encouragement timing, and celebration actions.
 The habit editor is part of the app shell. Its draft survives unrelated updates
 and is reset each time the editor opens; legacy habit logic saves the new habit.
-Toast notifications render in React; profile logic retains their animation
-restart and dismissal timing.
-Floating XP and confetti render in a shared React root, preserving their
-stacking order. Legacy logic supplies their screen positions and removes each
+Toast notifications, floating XP, and confetti are part of the app shell,
+preserving their stacking order. Profile logic retains toast animation restart
+and dismissal timing. Legacy logic supplies effect positions and removes each
 XP reward after one second and each confetti burst after 900 milliseconds.
 
 The app shell's daily verse card uses the YouVersion JavaScript SDK and TanStack Query

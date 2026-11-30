@@ -26,6 +26,17 @@ test("React toast restarts its animation and dismissal timer for repeated messag
   await expect(notification.locator(".ic svg")).toBeAttached();
   await expect(notification).toContainText("<b>safe</b>");
   await expect(notification.locator("b")).toHaveCount(0);
+  const stable = await page.evaluate(() => {
+    const element = document.getElementById("toast");
+    const animation = element.getAnimations()[0];
+    burst(30, 40, 3, ["#123456"]);
+    tickClock();
+    go("l");
+    go("h");
+    return !!animation && element === document.getElementById("toast") &&
+      animation === element.getAnimations()[0] && element.classList.contains("show");
+  });
+  expect(stable).toBe(true);
 
   await page.clock.fastForward(1400);
   await page.evaluate(() => toast("🙏 Another"));

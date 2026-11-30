@@ -187,6 +187,21 @@ test("React confetti preserves burst styling, stacking order, and independent cl
   expect(first.rotation).toBeGreaterThanOrEqual(0);
   expect(first.rotation).toBeLessThanOrEqual(540);
 
+  const running = await page.evaluate(() => {
+    const root = document.querySelector("#visual-effects-root");
+    const particle = root.querySelector(".cf");
+    const xp = root.querySelector(".fxp");
+    const particleAnimation = particle.getAnimations()[0];
+    const xpAnimation = xp.getAnimations()[0];
+    toast("Other update");
+    tickClock();
+    go("l");
+    go("h");
+    return !!particleAnimation && !!xpAnimation &&
+      particle === root.querySelector(".cf") && xp === root.querySelector(".fxp") &&
+      particleAnimation === particle.getAnimations()[0] && xpAnimation === xp.getAnimations()[0];
+  });
+  expect(running).toBe(true);
   await page.clock.fastForward(400);
   await page.evaluate(() => burst(30, 40, 3, ["#123456", "#abcdef"]));
   await expect(confetti).toHaveCount(13);
