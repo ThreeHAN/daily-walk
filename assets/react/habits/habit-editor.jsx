@@ -1,12 +1,10 @@
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-const root = createRoot(document.getElementById("hm"));
-let revision = 0;
-
-function HabitEditor({ groups, groupIcons, icons, icon, iconTextParts, onAdd, rerun }) {
+function HabitEditorContents({ groups, groupIcons, icons, icon, iconTextParts, onAdd, rerun }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [group, setGroup] = useState(groups.some((item) => item.id === "more") ? "more" : groups[0].id);
@@ -77,6 +75,13 @@ function HabitEditor({ groups, groupIcons, icons, icon, iconTextParts, onAdd, re
   );
 }
 
+export const HabitEditor = memo(function HabitEditor() {
+  const editor = useStore(appStore, (state) => state.habitEditor);
+  return editor && <HabitEditorContents key={editor.revision} {...editor.props} />;
+});
+
 export function renderHabitEditor(props) {
-  flushSync(() => root.render(<HabitEditor key={revision++} {...props} />));
+  flushSync(() => appStore.setState((state) => ({
+    habitEditor: { props, revision: (state.habitEditor?.revision ?? 0) + 1 },
+  })));
 }

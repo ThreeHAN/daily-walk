@@ -3,12 +3,14 @@ import { useStore } from "zustand";
 import { appStore } from "./app-store.js";
 import { BuddyWidget } from "./habits/buddy-widget.jsx";
 import { DashboardShell } from "./habits/dashboard-shell.jsx";
+import { HabitEditor } from "./habits/habit-editor.jsx";
 import { LeaderboardShell } from "./leaderboard/leaderboard-shell.jsx";
 import { BottomNav } from "./navigation/bottom-nav.jsx";
 import { IconText } from "./shared/icon-text.jsx";
 import { createRoot, markReactRoot } from "./shared/react-root.js";
 import { BuddyShell, StatsShell } from "./world/buddy-modal-shells.jsx";
 import { DailyVerse } from "./world/daily-verse.jsx";
+import { PeopleIndex } from "./world/people-index.jsx";
 import { TownCompletion } from "./world/town-completion.jsx";
 import { TownScene } from "./world/town-scene.jsx";
 import { TownStatus } from "./world/town-status.jsx";
@@ -20,6 +22,8 @@ const root = createRoot(document.getElementById("app-shell"));
 const buddyTarget = markReactRoot(document.getElementById("buddy"));
 const buddyDetailsTarget = markReactRoot(document.getElementById("bm"));
 const buddyStatsTarget = markReactRoot(document.getElementById("sm"));
+const peopleIndexTarget = markReactRoot(document.getElementById("ix"));
+const habitEditorTarget = markReactRoot(document.getElementById("hm"));
 const worldMapTarget = markReactRoot(document.getElementById("gl"));
 const travelTarget = markReactRoot(document.getElementById("tv"));
 const navTarget = markReactRoot(document.getElementById("nav"));
@@ -32,6 +36,8 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
       {createPortal(<BuddyWidget />, buddyTarget)}
       {createPortal(<BuddyShell />, buddyDetailsTarget)}
       {createPortal(<StatsShell />, buddyStatsTarget)}
+      {createPortal(<PeopleIndex />, peopleIndexTarget)}
+      {createPortal(<HabitEditor />, habitEditorTarget)}
       {createPortal(<WorldMapShell />, worldMapTarget)}
       {createPortal(<TravelOverlay />, travelTarget)}
       <main id="pg-h" hidden={currentPage !== "h"}>

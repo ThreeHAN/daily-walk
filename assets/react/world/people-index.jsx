@@ -1,12 +1,10 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
+import { useStore } from "zustand";
+import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-const root = createRoot(document.getElementById("ix"));
-let revision = 0;
-
-function PeopleIndex({ people, towns, icon, iconTextParts, onClose }) {
+function PeopleIndexContents({ people, towns, icon, iconTextParts, onClose }) {
   const [query, setQuery] = useState("");
   const townCount = new Set(people.map((person) => person.town)).size;
   const search = query.trim().toLocaleLowerCase();
@@ -57,7 +55,16 @@ function PeopleIndex({ people, towns, icon, iconTextParts, onClose }) {
   );
 }
 
+export const PeopleIndex = memo(function PeopleIndex() {
+  const index = useStore(appStore, (state) => state.world.peopleIndex);
+  return index && <PeopleIndexContents key={index.revision} {...index.props} />;
+});
+
 export function renderPeopleIndex(props, reset) {
-  if (reset) revision++;
-  flushSync(() => root.render(<PeopleIndex key={revision} {...props} />));
+  flushSync(() => appStore.setState((state) => ({
+    world: {
+      ...state.world,
+      peopleIndex: { props, revision: (state.world.peopleIndex?.revision ?? 0) + (reset ? 1 : 0) },
+    },
+  })));
 }

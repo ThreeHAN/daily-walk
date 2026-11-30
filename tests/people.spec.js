@@ -1098,9 +1098,26 @@ test("the people index preserves search during updates and resets it when reopen
   await page.locator("#ixsearch").fill("  MEADOW ");
   await expect(page.locator("#ixl .ixc")).toHaveCount(1);
   await page.evaluate(() => {
+    window.indexSheet = document.querySelector("#ix .sheet");
+    window.indexInput = document.getElementById("ixsearch");
+    window.indexSheet.classList.add("tour-highlight");
+    window.indexInput.setSelectionRange(2, 5);
+  });
+  await page.evaluate(() => {
     S.peopleMet.push({ id: "c", name: "Cal", town: "meadow", look: structuredClone(S.p) });
     fillIndex();
+    tickClock();
+    renderGlobeFrame();
+    go("l");
+    go("h");
   });
+  await expect(page.locator("#ixsearch")).toBeFocused();
+  await expect(page.locator("#ix .sheet")).toHaveClass(/tour-highlight/);
+  expect(await page.evaluate(() => ({
+    sheet: window.indexSheet === document.querySelector("#ix .sheet"),
+    input: window.indexInput === document.getElementById("ixsearch"),
+    selection: [window.indexInput.selectionStart, window.indexInput.selectionEnd],
+  }))).toEqual({ sheet: true, input: true, selection: [2, 5] });
   await expect(page.locator("#ixsearch")).toHaveValue("  MEADOW ");
   await expect(page.locator("#ixl .ixc")).toHaveCount(2);
   await expect(page.locator("#ixs")).toHaveText("3 people met in 2 towns");
@@ -1109,6 +1126,7 @@ test("the people index preserves search during updates and resets it when reopen
   await click(page, "#ixdone");
   await click(page, "#ixh");
   await expect(page.locator("#ixsearch")).toHaveValue("");
+  expect(await page.evaluate(() => window.indexInput !== document.getElementById("ixsearch"))).toBe(true);
   await expect(page.locator("#ixl .ixc")).toHaveCount(3);
   await page.locator("#ix").evaluate((modal) => modal.click());
   await expect(page.locator("#ix")).not.toHaveClass(/show/);

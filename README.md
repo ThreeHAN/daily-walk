@@ -167,9 +167,10 @@ buddy hop and badge pulse, and streak flame animation.
 The app shell in `assets/react/app-shell.jsx` renders the page containers,
 dashboard, leaderboard, and World status, scenery, counters, action and
 completion cards, and daily verse under one root, with the buddy widget, bottom
-navigation, world map, travel overlay, buddy dialogs, and add-habit button in
-portals at their existing locations. Other features retain independent roots;
-the shell mounts their stable containers before those roots are created. The Zustand store in `assets/react/app-store.js`
+navigation, world map, travel overlay, buddy dialogs, People index, and
+habit editor and add-habit button in portals at their existing locations. Other features retain
+independent roots; the shell mounts their stable containers before those roots
+are created. The Zustand store in `assets/react/app-store.js`
 owns the current page and transient React snapshots; the page selection
 starts on Habits and is not saved. React shows
 the selected page, and the navigation and add-habit button subscribe to it,
@@ -180,6 +181,8 @@ retain its target and temporary highlight.
 The dashboard buddy widget is part of the app shell, including its avatar,
 streak badge, and message. Legacy dashboard and collection logic still supply
 the artwork, streak, encouragement timing, and celebration actions.
+The habit editor is part of the app shell. Its draft survives unrelated updates
+and is reset each time the editor opens; legacy habit logic saves the new habit.
 Toast notifications render in React; profile logic retains their animation
 restart and dismissal timing.
 Floating XP and confetti render in a shared React root, preserving their
@@ -219,6 +222,8 @@ storage, and validation.
 Buddy details and stats dialogs, including their contents and controls, are
 part of the app shell; town logic still owns their data, visibility, and refresh
 timing.
+The People index is part of the app shell. Its search remains intact during
+data and page updates and resets when the index is reopened.
 The town scenery is a child of the app shell; town logic supplies biome artwork,
 buildings, and day/night shading. Shading updates preserve bird animations while
 explicit scene redraws refresh buildings. Walkers and companions remain managed

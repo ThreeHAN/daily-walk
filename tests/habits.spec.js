@@ -1148,6 +1148,48 @@ test("the habit editor reports a save failure without losing the new habit", asy
   await expect(page.locator("#list .item").filter({ hasText: "Unsaved walk" })).toHaveCount(1);
 });
 
+test("the app shell keeps the habit editor draft and focus through unrelated updates", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.locator("#fab").click();
+  await page.locator("#hn").fill("Read outside");
+  await page.locator("#hw").fill("Enjoy the day");
+  await page.locator("#hg .gt").filter({ hasText: "Exercise" }).click();
+  await page.locator('#hi button[aria-label="runner"]').click();
+  await page.locator("#hn").focus();
+  await page.evaluate(() => {
+    window.editorInput = document.getElementById("hn");
+    window.editorSheet = document.querySelector("#hm .sheet");
+    window.editorInput.setSelectionRange(2, 6);
+    tickClock();
+    renderWorldActions();
+    go("l");
+    go("h");
+  });
+  await expect(page.locator("#hm")).toHaveClass(/show/);
+  await expect(page.locator("#hn")).toBeFocused();
+  await expect(page.locator("#hn")).toHaveValue("Read outside");
+  await expect(page.locator("#hw")).toHaveValue("Enjoy the day");
+  await expect(page.locator("#hg .gt.on")).toContainText("Exercise");
+  await expect(page.locator("#hi .it.on")).toHaveAttribute("aria-label", "runner");
+  expect(await page.evaluate(() => ({
+    sheet: window.editorSheet === document.querySelector("#hm .sheet"),
+    input: window.editorInput === document.getElementById("hn"),
+    selection: [window.editorInput.selectionStart, window.editorInput.selectionEnd],
+  }))).toEqual({ sheet: true, input: true, selection: [2, 6] });
+  await page.locator("#hadd").click();
+  await expect(page.locator("#hm")).not.toHaveClass(/show/);
+  expect(await page.evaluate(() => S.tasks.find((task) => task.t === "Read outside")))
+    .toMatchObject({ g: "exercise", ic: "runner", s: "Enjoy the day" });
+  await page.locator("#fab").click();
+  await expect(page.locator("#hn")).toHaveValue("");
+  expect(await page.evaluate(() => window.editorInput !== document.getElementById("hn"))).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("the level hero updates for habit and journal rewards and keeps its profile shortcut", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
