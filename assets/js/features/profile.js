@@ -85,12 +85,15 @@ function drawHero() {
     iconTextParts,
   });
 }
+let toastTimer;
 function toast(t) {
-  const e = $("toast");
-  e.textContent = t;
-  rerun(e, "show");
-  clearTimeout(e._t);
-  e._t = setTimeout(() => e.classList.remove("show"), 2700);
+  const props = { message: t, icon: icoSvg, iconTextParts };
+  DailyWalkReact.renderToast({ ...props, visible: false });
+  // Force the animation to restart, including for repeated messages.
+  $("toast").getBoundingClientRect();
+  DailyWalkReact.renderToast({ ...props, visible: true });
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => DailyWalkReact.renderToast({ ...props, visible: false }), 2700);
 }
 function floatXP(x, y, t) {
   const e = document.createElement("span");
@@ -529,6 +532,7 @@ function closeProfile() {
 }
 function initProfile() {
   const actions = profileBridge.actions;
+  DailyWalkReact.renderToast({ message: "", visible: false, icon: icoSvg, iconTextParts });
   DailyWalkReact.renderLevelUp({
     level: 2,
     title: ttl(2),

@@ -169,6 +169,8 @@ retain its target and temporary highlight.
 The dashboard buddy widget renders in React, including its avatar, streak
 badge, and message. Legacy dashboard and collection logic still supply the
 artwork, streak, encouragement timing, and celebration actions.
+Toast notifications render in React; profile logic retains their animation
+restart and dismissal timing.
 
 The React daily verse card uses the YouVersion JavaScript SDK and TanStack Query
 to retrieve the daily selection and its NIV text, with current version attribution.
@@ -245,6 +247,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 | Bottom navigation and swipes                    | [`bottom-nav.jsx`](assets/react/navigation/bottom-nav.jsx), [`habits.js`](assets/js/features/habits.js) |
 | Dashboard heading and clock                     | [`dashboard-heading.jsx`](assets/react/habits/dashboard-heading.jsx), [`habits.js`](assets/js/features/habits.js)                                  |
 | Dashboard buddy, messages, and streak badge      | [`buddy-widget.jsx`](assets/react/habits/buddy-widget.jsx), [`app.js`](assets/js/app.js), [`collection.js`](assets/js/features/collection.js) |
+| Toast notifications                             | [`toast.jsx`](assets/react/shared/toast.jsx), [`profile.js`](assets/js/features/profile.js) |
 | Profile status bar                              | [`profile-status.jsx`](assets/react/profile/profile-status.jsx), [`accounts.js`](assets/js/core/accounts.js)                                       |
 | Profile banner, menu, pets, and wardrobe        | [`profile-shell.jsx`](assets/react/profile/profile-shell.jsx), [`profile-banner.jsx`](assets/react/profile/profile-banner.jsx), [`profile-menu.jsx`](assets/react/profile/profile-menu.jsx), [`profile-pets.jsx`](assets/react/profile/profile-pets.jsx), [`wardrobe-tabs.jsx`](assets/react/profile/wardrobe-tabs.jsx), [`wardrobe-panels.jsx`](assets/react/profile/wardrobe-panels.jsx), [`profile.js`](assets/js/features/profile.js) |
 | XP, levels, and rewards                         | [`level-hero.jsx`](assets/react/progress/level-hero.jsx), [`level-list.jsx`](assets/react/progress/level-list.jsx), [`level-title.jsx`](assets/react/progress/level-title.jsx), [`level-up.jsx`](assets/react/progress/level-up.jsx), [`profile.js`](assets/js/features/profile.js) |

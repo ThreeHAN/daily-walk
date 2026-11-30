@@ -12,6 +12,42 @@ async function click(page, selector) {
   await page.locator(selector).evaluate((element) => element.click());
 }
 
+test("React toast restarts its animation and dismissal timer for repeated messages", async ({ page }) => {
+  const time = Date.now();
+  await page.clock.install({ time });
+  await page.clock.pauseAt(time + 5000);
+  await expect(page.locator("#toast-root")).toHaveAttribute("data-react-root", "");
+  const notification = page.locator("#toast");
+  await page.evaluate(() => {
+    toast("🏗️ First <b>safe</b>");
+    window.firstToast = document.querySelector("#toast");
+  });
+  await expect(notification).toHaveClass(/show/);
+  await expect(notification.locator(".ic svg")).toBeAttached();
+  await expect(notification).toContainText("<b>safe</b>");
+  await expect(notification.locator("b")).toHaveCount(0);
+
+  await page.clock.fastForward(1400);
+  await page.evaluate(() => toast("🙏 Another"));
+  await page.clock.fastForward(1300);
+  await expect(notification).toHaveClass(/show/);
+  await expect(notification).toContainText("Another");
+  const restarted = await page.evaluate(() => {
+    const element = document.querySelector("#toast");
+    const previous = element.getAnimations()[0];
+    toast("🙏 Another");
+    return {
+      stable: element === document.querySelector("#toast") && element === window.firstToast,
+      restarted: !!previous && previous !== element.getAnimations()[0],
+    };
+  });
+  expect(restarted).toEqual({ stable: true, restarted: true });
+  await page.clock.fastForward(2699);
+  await expect(notification).toHaveClass(/show/);
+  await page.clock.fastForward(1);
+  await expect(notification).not.toHaveClass(/show/);
+});
+
 test("React leaderboard actions copy a friend code with keyboard activation", async ({ page }) => {
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", {
