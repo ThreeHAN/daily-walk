@@ -206,6 +206,9 @@ loops. Walkers and companions remain managed by the town animation loop.
 The world-map dialog shell and its controls render in React. Its globe and town
 list are separate roots initialized after the shell, so updates preserve their
 containers, animations, and the guided tour's target.
+The travel overlay, including its landscape, balloon, and destination text,
+renders in one React root. World-map logic supplies the destination and retains
+the overlay timing and town transition.
 The streak and level-up overlays render in React. Collection and profile
 logic retain celebration timing, flame animation, and dismissal effects; the
 streak Continue button stays mounted for the guided tour.
@@ -254,7 +257,7 @@ weekly chart receives current tasks and per-day checks from the legacy state own
 | Town buildings, scenery, and cast               | [`town-scene.jsx`](assets/react/world/town-scene.jsx), [`town-scene.js`](assets/js/features/town-scene.js), [`town-birds.jsx`](assets/react/world/town-birds.jsx) |
 | Town walkers, pets, sleep, and interactions    | [`town.js`](assets/js/features/town.js), [`buddy-details.jsx`](assets/react/world/buddy-details.jsx), [`buddy-stats.jsx`](assets/react/world/buddy-stats.jsx) |
 | Daily verse card                                | [`daily-verse.jsx`](assets/react/world/daily-verse.jsx), [`daily-verse-query.js`](assets/react/world/daily-verse-query.js), [`town.js`](assets/js/features/town.js), [`town-scene.js`](assets/js/features/town-scene.js) |
-| World map and travel                            | [`world-map-shell.jsx`](assets/react/world/world-map-shell.jsx), [`globe.jsx`](assets/react/world/globe.jsx), [`world-town-list.jsx`](assets/react/world/world-town-list.jsx), [`travel-landscape.jsx`](assets/react/world/travel-landscape.jsx), [`world-map.js`](assets/js/features/world-map.js) |
+| World map and travel                            | [`world-map-shell.jsx`](assets/react/world/world-map-shell.jsx), [`globe.jsx`](assets/react/world/globe.jsx), [`world-town-list.jsx`](assets/react/world/world-town-list.jsx), [`travel-overlay.jsx`](assets/react/world/travel-overlay.jsx), [`travel-landscape.jsx`](assets/react/world/travel-landscape.jsx), [`world-map.js`](assets/js/features/world-map.js) |
 | People met, pet definitions, and unlocks        | [`people-index.jsx`](assets/react/world/people-index.jsx), [`town.js`](assets/js/features/town.js), [`buddy-render.js`](assets/js/features/buddy-render.js), [`pets.js`](assets/js/features/pets.js), [`collection.js`](assets/js/features/collection.js) |
 | Shared icon artwork and rendering               | [`icon-art.js`](assets/js/ui/icon-art.js), [`icons.js`](assets/js/ui/icons.js)                                                             |
 | Streak celebration                              | [`streak-overlay.jsx`](assets/react/progress/streak-overlay.jsx), [`streak-week.jsx`](assets/react/progress/streak-week.jsx), [`collection.js`](assets/js/features/collection.js) |

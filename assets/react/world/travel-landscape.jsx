@@ -1,9 +1,4 @@
-import { flushSync } from "react-dom";
-import { createRoot } from "../shared/react-root.js";
-
-const root = createRoot(document.getElementById("travel-landscape"));
-
-function TravelLandscape({ hill, ground, foliage }) {
+export function TravelLandscape({ hill, ground, foliage }) {
   return (
     <svg viewBox="0 0 720 200" preserveAspectRatio="none">
       {[0, 360].map((x) => (
@@ -19,8 +14,4 @@ function TravelLandscape({ hill, ground, foliage }) {
       ))}
     </svg>
   );
-}
-
-export function renderTravelLandscape(props) {
-  flushSync(() => root.render(<TravelLandscape {...props} />));
 }

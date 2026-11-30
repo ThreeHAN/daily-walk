@@ -304,13 +304,15 @@ function travel(id) {
     t = $("tv");
   t.style.background =
     "linear-gradient(180deg," + c.sky[0] + " 50%," + c.sky[1] + " 50%)";
-  DailyWalkReact.renderTravelLandscape({
+  DailyWalkReact.renderTravelOverlay({
+    name: c.n,
+    description: c.d,
     hill: c.hill,
     ground: c.gr[1],
     foliage: c.gr[0],
+    icon: icoSvg,
+    iconTextParts,
   });
-  $("tvn").textContent = "Welcome to " + c.n;
-  $("tvd").textContent = c.d;
   t.classList.add("show");
   setTimeout(() => {
     t.classList.remove("show");

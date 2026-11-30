@@ -85,6 +85,49 @@ test("travel shows a moving natural landscape in the destination colors", async 
   await expect(page.locator("#bld .bd").first()).toBeAttached();
 });
 
+test("React travel overlay updates destinations and keeps the existing transition timing", async ({ page }) => {
+  const time = Date.now();
+  await page.clock.install({ time });
+  await page.clock.pauseAt(time + 5000);
+  await page.evaluate(() => {
+    NB.seaside.d = "📖 <b>Safe harbor</b>";
+    S.nb.xp.meadow = MAXAT;
+    settle("seaside");
+    window.travelLandscape = document.querySelector("#travel-landscape");
+  });
+  const overlay = page.locator("#tv");
+  await expect(overlay).toHaveAttribute("data-react-root", "");
+  await expect(overlay.locator(".bal svg")).toBeAttached();
+  await expect(page.locator("#tvd .ic svg")).toBeAttached();
+  await expect(page.locator("#tvd")).toContainText("<b>Safe harbor</b>");
+  await expect(page.locator("#tvd b")).toHaveCount(0);
+  await page.clock.fastForward(2599);
+  await expect(overlay).toBeVisible();
+  await page.clock.fastForward(1);
+  await expect(overlay).toBeHidden();
+  await expect(page.locator("#pg-t")).toBeVisible();
+  expect(await page.evaluate(() => S.nb.view)).toBe("seaside");
+
+  const next = await page.evaluate(() => {
+    S.nb.xp.seaside = MAXAT;
+    settle("snowy");
+    return {
+      stable: window.travelLandscape === document.querySelector("#travel-landscape"),
+      name: NB.snowy.n,
+      description: NB.snowy.d,
+      hill: NB.snowy.hill,
+    };
+  });
+  expect(next.stable).toBe(true);
+  await expect(overlay).toBeVisible();
+  await expect(page.locator("#tvn")).toHaveText("Welcome to " + next.name);
+  await expect(page.locator("#tvd")).toHaveText(next.description);
+  await expect(page.locator("#travel-landscape .travel-hills").first()).toHaveAttribute("fill", next.hill);
+  await page.clock.fastForward(2600);
+  await expect(overlay).toBeHidden();
+  expect(await page.evaluate(() => S.nb.view)).toBe("snowy");
+});
+
 test("every town destination uses its own building-free travel landscape", async ({ page }) => {
   const results = await page.evaluate(() => {
     const destinations = [...NBK.filter((id) => id !== S.nb.cur), S.nb.cur];

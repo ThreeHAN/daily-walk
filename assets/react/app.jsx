@@ -28,7 +28,7 @@ export { renderStreakOverlay } from "./progress/streak-overlay.jsx";
 export { renderTownScene } from "./world/town-scene.jsx";
 export { renderTownCompletion } from "./world/town-completion.jsx";
 export { renderTownStatus } from "./world/town-status.jsx";
-export { renderTravelLandscape } from "./world/travel-landscape.jsx";
+export { renderTravelOverlay } from "./world/travel-overlay.jsx";
 export { renderTutorial } from "./tutorial/tutorial.jsx";
 export { renderWater } from "./habits/water-tracker.jsx";
 export { renderWeeklyChart } from "./habits/weekly-chart.jsx";
