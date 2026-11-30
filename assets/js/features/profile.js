@@ -95,14 +95,19 @@ function toast(t) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => DailyWalkReact.renderToast({ ...props, visible: false }), 2700);
 }
+let floatingXP = [];
+let floatingXPId = 0;
+function renderFloatingXP() {
+  DailyWalkReact.renderFloatingXP({ items: floatingXP, icon: icoSvg, iconTextParts });
+}
 function floatXP(x, y, t) {
-  const e = document.createElement("span");
-  e.className = "fxp";
-  e.textContent = t;
-  e.style.left = x + "px";
-  e.style.top = y + "px";
-  document.body.appendChild(e);
-  setTimeout(() => e.remove(), 1000);
+  const id = ++floatingXPId;
+  floatingXP.push({ id, x, y, text: t });
+  renderFloatingXP();
+  setTimeout(() => {
+    floatingXP = floatingXP.filter((item) => item.id !== id);
+    renderFloatingXP();
+  }, 1000);
 }
 function levelUp(n) {
   DailyWalkReact.renderLevelUp({

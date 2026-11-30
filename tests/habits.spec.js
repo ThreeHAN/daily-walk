@@ -74,6 +74,65 @@ test("task and group rewards are awarded only once", async ({ page }) => {
   expect(state.taskAwards).toBe(initial.taskAwards + 2);
 });
 
+test("React floating XP keeps overlapping rewards positioned and expires each independently", async ({ page }) => {
+  await freezeClock(page);
+  await page.evaluate(() => {
+    const original = floatXP;
+    window.floatingXPArgs = [];
+    floatXP = (x, y, text) => {
+      window.floatingXPArgs.push({ x, y });
+      original(x, y, text);
+    };
+  });
+  await clickHabit(page, "wake");
+  const root = page.locator("#floating-xp-root");
+  await expect(root).toHaveAttribute("data-react-root", "");
+  const effects = root.locator(".fxp");
+  await expect(effects).toHaveCount(1);
+  await expect(effects.first()).toHaveText("+10 XP");
+  const firstPosition = await page.evaluate(() => {
+    const effect = document.querySelector(".fxp");
+    window.firstFloatingXP = effect;
+    return {
+      left: parseFloat(effect.style.left),
+      top: parseFloat(effect.style.top),
+      expectedLeft: window.floatingXPArgs[0].x,
+      expectedTop: window.floatingXPArgs[0].y,
+      animation: getComputedStyle(effect).animationName,
+      position: getComputedStyle(effect).position,
+    };
+  });
+  expect(firstPosition.left).toBeCloseTo(firstPosition.expectedLeft, 3);
+  expect(firstPosition.top).toBeCloseTo(firstPosition.expectedTop, 3);
+  expect(firstPosition.animation).toBe("rise");
+  expect(firstPosition.position).toBe("fixed");
+
+  await page.clock.fastForward(400);
+  await page.locator("#jt").fill("A thankful day");
+  await page.locator("#jsave").evaluate((button) => button.click());
+  await expect(effects).toHaveCount(2);
+  expect(await page.evaluate(() => window.firstFloatingXP === document.querySelector(".fxp"))).toBe(true);
+  const journalPosition = await page.evaluate(() => {
+    const effect = document.querySelectorAll(".fxp")[1];
+    return {
+      left: parseFloat(effect.style.left),
+      top: parseFloat(effect.style.top),
+      expectedLeft: window.floatingXPArgs[1].x,
+      expectedTop: window.floatingXPArgs[1].y,
+    };
+  });
+  expect(journalPosition.left).toBeCloseTo(journalPosition.expectedLeft, 3);
+  expect(journalPosition.top).toBeCloseTo(journalPosition.expectedTop, 3);
+
+  await page.clock.fastForward(599);
+  await expect(effects).toHaveCount(2);
+  await page.clock.fastForward(1);
+  await expect(effects).toHaveCount(1);
+  await expect(effects.first()).toHaveText("+10 XP");
+  await page.clock.fastForward(400);
+  await expect(effects).toHaveCount(0);
+});
+
 test("completed habits show buddy encouragement for ten seconds", async ({ page }) => {
   await freezeClock(page);
   const bubble = page.locator("#bubble");
