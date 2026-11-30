@@ -265,7 +265,7 @@ test("profile info updates names and stats without losing focus or profile data"
     S.checks = { "2026-01-01": { wake: true, cold: false }, "2026-01-02": { wake: true } };
   });
   await click(page, "#ubar");
-  await expect(page.locator("#v-info")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#pm")).toHaveAttribute("data-react-root", "");
   await expect(page.locator("#v-info h3")).toHaveText("My info & Profiles");
   await expect(page.locator("#profile-info-stage .pv")).toBeAttached();
   await page.evaluate(() => {

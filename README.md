@@ -223,9 +223,9 @@ The full-screen profile view opens over the current page. Its always-visible
 Back button returns from a section to the profile menu, then closes the profile;
 Done also closes the main menu.
 Its scrollable content remains centered on wider screens, except for the
-edge-to-edge wardrobe. The profile shell renders its menu layout, banner, Done button, info layout, wardrobe layout,
-categories and panels, and complete levels-and-rewards view through one root and portals into
-the existing screen containers. The three profile traveler previews and their
+edge-to-edge wardrobe. React renders the profile screen's header and section
+layouts, including the menu, info, wardrobe, and levels-and-rewards views.
+Each section remains mounted while React controls which is visible. The three profile traveler previews and their
 pets render in separate React roots; the User Profiles card and sign-in also
 remain independent roots. The portrait, sign-in, and User Profiles card
 containers stay mounted when the shell updates; their roots initialize after

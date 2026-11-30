@@ -44,7 +44,7 @@ test("icon hydration respects marked React roots without excluding legacy conten
     iconize(legacy);
     hydrate();
     const result = {
-      marked: document.querySelector("#v-menu").hasAttribute("data-react-root"),
+      marked: document.querySelector("#pm").hasAttribute("data-react-root"),
       reactText: react.querySelector("span").textContent,
       reactIcon: react.querySelector("i").children.length,
       legacyTextIcon: legacy.querySelector("span .ic svg") !== null,
@@ -406,13 +406,21 @@ test("profile menu buttons remain interactive through navigation and reopening",
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.locator("#prof").click();
+  await expect(page.locator("#pm")).toHaveAttribute("data-react-root", "");
+  await page.evaluate(() => {
+    window.profileSections = ["#profile-header", "#pm .sheet", "#v-menu", "#v-wd", "#v-lv", "#v-info"]
+      .map((selector) => document.querySelector(selector));
+  });
   await expect(page.locator("#go-grad")).toBeHidden();
   for (const [button, panel] of [["#go-wd", "#v-wd"], ["#go-lv", "#v-lv"], ["#go-info", "#v-info"]]) {
     await page.locator(button).focus();
     await page.keyboard.press("Enter");
     await expect(page.locator(panel)).toBeVisible();
+    await expect(page.locator("#pm .sheet > div:not([hidden])")).toHaveCount(1);
     await page.locator("#profile-header button").click();
   }
+  expect(await page.evaluate(() => window.profileSections.every((node, index) => node ===
+    document.querySelector(["#profile-header", "#pm .sheet", "#v-menu", "#v-wd", "#v-lv", "#v-info"][index])))).toBe(true);
   await page.locator("#go-ix").click();
   await expect(page.locator("#ix")).toHaveClass(/show/);
   await page.locator("#ixdone").click();
@@ -478,7 +486,7 @@ test("wardrobe categories retain selection across repeated updates", async ({ pa
   await continueLocally(page);
   await click(page, "#prof");
   await click(page, "#go-wd");
-  await expect(page.locator("#v-wd")).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#pm")).toHaveAttribute("data-react-root", "");
   await expect(page.locator("#profile-wardrobe-stage .pv")).toBeAttached();
   await page.evaluate(() => {
     window.wardrobeNodes = ["#v-wd .wardrobe-layout", "#profile-wardrobe-stage .pv",
@@ -599,7 +607,7 @@ test("levels and rewards reflect XP thresholds when reopened and after reload", 
   await click(page, "#prof");
   await click(page, "#go-lv");
   const levelView = page.locator("#v-lv");
-  await expect(levelView).toHaveAttribute("data-react-root", "");
+  await expect(page.locator("#pm")).toHaveAttribute("data-react-root", "");
   await expect(levelView.locator("h3")).toHaveText("Levels & rewards");
   await expect(levelView.locator("p")).toHaveText(
     "Earn XP: +10 per habit, +15 for finishing a group, +30 for finishing your whole day.",
