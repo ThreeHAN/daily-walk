@@ -4,7 +4,7 @@ import { useStore } from "zustand";
 import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 
-function PeopleIndexContents({ people, towns, icon, iconTextParts, onClose }) {
+function PeopleIndexContents({ people, towns, icon, iconTextParts }) {
   const [query, setQuery] = useState("");
   const townCount = new Set(people.map((person) => person.town)).size;
   const search = query.trim().toLocaleLowerCase();
@@ -50,17 +50,24 @@ function PeopleIndexContents({ people, towns, icon, iconTextParts, onClose }) {
           );
         })}
       </div>
-      <button className="done" id="ixdone" type="button" onClick={onClose}>Done</button>
+      <button className="done" id="ixdone" type="button" onClick={() => setPeopleIndexOpen(false)}>Done</button>
     </div>
   );
 }
 
 export const PeopleIndex = memo(function PeopleIndex() {
   const index = useStore(appStore, (state) => state.world.peopleIndex);
-  return <div className="modal" id="ix">
+  const open = useStore(appStore, (state) => state.world.peopleIndexOpen);
+  return <div className={"modal" + (open ? " show" : "")} id="ix"
+    onClick={(event) => { if (event.target === event.currentTarget) setPeopleIndexOpen(false); }}>
     {index && <PeopleIndexContents key={index.revision} {...index.props} />}
   </div>;
 });
+
+export function setPeopleIndexOpen(open) {
+  if (appStore.getState().world.peopleIndexOpen === open) return;
+  flushSync(() => appStore.setState((state) => ({ world: { ...state.world, peopleIndexOpen: open } })));
+}
 
 export function renderPeopleIndex(props, reset) {
   flushSync(() => appStore.setState((state) => ({

@@ -137,9 +137,6 @@ function initHabits() {
     if (currentPage() === "t") dayShade();
   }, 60000);
   setInterval(refreshHabitClock, 20000);
-  $("hm").onclick = (e) => {
-    if (e.target === $("hm")) $("hm").classList.remove("show");
-  };
 }
 function tickClock() {
   DailyWalkReact.renderDashboardHeading({
@@ -247,14 +244,14 @@ function openHabit() {
     onAdd: addHabit,
     rerun,
   });
-  $("hm").classList.add("show");
+  DailyWalkReact.setHabitEditorOpen(true);
 }
 function addHabit({ name, description, group, icon }) {
   const id = "c" + Date.now();
   S.tasks.push({ id, g: group, ic: icon, t: name, s: description });
   shut[group] = false;
   save();
-  $("hm").classList.remove("show");
+  DailyWalkReact.setHabitEditorOpen(false);
   render({ addedHabitId: id });
   toast("Habit added!");
   const r = document.querySelector(".newrow");

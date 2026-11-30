@@ -2,8 +2,8 @@ import { flushSync } from "react-dom";
 import { createStore } from "zustand/vanilla";
 
 export const appStore = createStore(() => ({
-  currentPage: "h", dashboard: {}, leaderboard: {},
-  world: { mapOpen: false, travelOpen: false, buddyOpen: false, buddyStatsOpen: false },
+  currentPage: "h", dashboard: {}, leaderboard: {}, habitEditorOpen: false,
+  world: { mapOpen: false, travelOpen: false, buddyOpen: false, buddyStatsOpen: false, peopleIndexOpen: false },
 }));
 
 const devtools = window.__REDUX_DEVTOOLS_EXTENSION__?.connect({

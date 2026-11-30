@@ -264,12 +264,14 @@ test("shell-owned overlays keep their visibility and stacking order", async ({ p
   const result = await page.evaluate(() => {
     const ids = ["tv", "cs", "gl", "lu", "sp", "ix", "hm", "bm", "sm", "pm"];
     const overlays = ids.map((id) => document.getElementById(id));
-    for (const overlay of overlays.filter((element) => !["tv", "gl", "bm", "sm"].includes(element.id)))
+    for (const overlay of overlays.filter((element) => !["tv", "gl", "bm", "sm", "ix", "hm"].includes(element.id)))
       overlay.classList.add("show");
     openWorld();
     travel("seaside");
     DailyWalkReact.setBuddyModalOpen(true);
     DailyWalkReact.setBuddyStatsOpen(true);
+    openIx();
+    openHabit();
     const travelOverlay = document.getElementById("tv");
     const background = travelOverlay.style.background;
     go("l");
@@ -1276,6 +1278,13 @@ test("the app shell keeps the habit editor draft and focus through unrelated upd
     input: window.editorInput === document.getElementById("hn"),
     selection: [window.editorInput.selectionStart, window.editorInput.selectionEnd],
   }))).toEqual({ sheet: true, input: true, selection: [2, 6] });
+  await page.evaluate(() => DailyWalkReact.setHabitEditorOpen(false));
+  await expect(page.locator("#hm")).not.toHaveClass(/show/);
+  await page.evaluate(() => DailyWalkReact.setHabitEditorOpen(true));
+  await expect(page.locator("#hn")).toHaveValue("Read outside");
+  expect(await page.evaluate(() => window.editorInput === document.getElementById("hn"))).toBe(true);
+  await page.locator("#hm .sheet .grab").evaluate((element) => element.click());
+  await expect(page.locator("#hm")).toHaveClass(/show/);
   await page.locator("#hadd").click();
   await expect(page.locator("#hm")).not.toHaveClass(/show/);
   expect(await page.evaluate(() => S.tasks.find((task) => task.t === "Read outside")))
@@ -1284,6 +1293,17 @@ test("the app shell keeps the habit editor draft and focus through unrelated upd
   await expect(page.locator("#hn")).toHaveValue("");
   expect(await page.evaluate(() => window.editorInput !== document.getElementById("hn"))).toBe(true);
   expect(errors).toEqual([]);
+});
+
+test("the guided tour closes the store-controlled index and habit editor", async ({ page }) => {
+  await page.evaluate(() => { openIx(); openHabit(); });
+  await expect(page.locator("#ix")).toHaveClass(/show/);
+  await expect(page.locator("#hm")).toHaveClass(/show/);
+  await page.evaluate(() => startTour());
+  await expect(page.locator("#ix")).not.toHaveClass(/show/);
+  await expect(page.locator("#hm")).not.toHaveClass(/show/);
+  await expect(page.locator("#tour")).toBeVisible();
+  await page.locator("#tour-skip").click();
 });
 
 test("the level hero updates for habit and journal rewards and keeps its profile shortcut", async ({ page }) => {

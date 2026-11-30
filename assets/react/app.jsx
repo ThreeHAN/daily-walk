@@ -16,13 +16,13 @@ export {
 } from "./habits/dashboard-shell.jsx";
 export { renderSupabaseAuth } from "./auth/supabase-auth.jsx";
 export { linkKey, newProfileId, profileFingerprint } from "./auth/profile-link.js";
-export { renderHabitEditor } from "./habits/habit-editor.jsx";
+export { renderHabitEditor, setHabitEditorOpen } from "./habits/habit-editor.jsx";
 export {
   renderLeaderboardList, renderLeaderboardActions, renderLeaderboardSummary,
 } from "./leaderboard/leaderboard-shell.jsx";
 export { renderVisualEffects } from "./shared/visual-effects.jsx";
 export { renderLevelUp } from "./progress/level-up.jsx";
-export { renderPeopleIndex } from "./world/people-index.jsx";
+export { renderPeopleIndex, setPeopleIndexOpen } from "./world/people-index.jsx";
 export { renderProfile } from "./profile/profile-shell.jsx";
 export { renderUserProfilesCard } from "./profile/user-profiles-card.jsx";
 export { renderProfilePortraits } from "./profile/profile-portraits.jsx";

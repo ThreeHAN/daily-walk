@@ -77,10 +77,17 @@ function HabitEditorContents({ groups, groupIcons, icons, icon, iconTextParts, o
 
 export const HabitEditor = memo(function HabitEditor() {
   const editor = useStore(appStore, (state) => state.habitEditor);
-  return <div className="modal" id="hm">
+  const open = useStore(appStore, (state) => state.habitEditorOpen);
+  return <div className={"modal" + (open ? " show" : "")} id="hm"
+    onClick={(event) => { if (event.target === event.currentTarget) setHabitEditorOpen(false); }}>
     {editor && <HabitEditorContents key={editor.revision} {...editor.props} />}
   </div>;
 });
+
+export function setHabitEditorOpen(open) {
+  if (appStore.getState().habitEditorOpen === open) return;
+  flushSync(() => appStore.setState({ habitEditorOpen: open }));
+}
 
 export function renderHabitEditor(props) {
   flushSync(() => appStore.setState((state) => ({

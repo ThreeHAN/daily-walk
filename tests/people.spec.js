@@ -1165,6 +1165,13 @@ test("the people index preserves search during updates and resets it when reopen
   await expect(page.locator("#ixsearch")).toHaveValue("  MEADOW ");
   await expect(page.locator("#ixl .ixc")).toHaveCount(2);
   await expect(page.locator("#ixs")).toHaveText("3 people met in 2 towns");
+  await page.evaluate(() => DailyWalkReact.setPeopleIndexOpen(false));
+  await expect(page.locator("#ix")).not.toHaveClass(/show/);
+  await page.evaluate(() => DailyWalkReact.setPeopleIndexOpen(true));
+  await expect(page.locator("#ixsearch")).toHaveValue("  MEADOW ");
+  expect(await page.evaluate(() => window.indexInput === document.getElementById("ixsearch"))).toBe(true);
+  await page.locator("#ix .sheet .grab").evaluate((element) => element.click());
+  await expect(page.locator("#ix")).toHaveClass(/show/);
   await page.locator("#ixsearch").fill("no matches");
   await expect(page.locator("#ixempty")).toBeVisible();
   await click(page, "#ixdone");

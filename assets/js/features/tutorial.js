@@ -103,8 +103,8 @@ let tourPositionKey = "";
 
 function closeTourPanels() {
   $("pm").classList.remove("show");
-  $("ix").classList.remove("show");
-  $("hm").classList.remove("show");
+  DailyWalkReact.setPeopleIndexOpen(false);
+  DailyWalkReact.setHabitEditorOpen(false);
   if (DailyWalkReact.isWorldMapOpen()) {
     closeWorld();
   }

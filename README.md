@@ -185,8 +185,8 @@ habit editor, celebrations, and World status, scenery, counters, action and
 completion cards, daily verse, and guided tour under one root. Overlay containers
 are rendered by their feature components, remain mounted, and keep their
 visibility and transition classes under legacy control except the world map,
-travel overlay, and buddy dialogs, whose visibility is React-controlled. React
-also controls the travel background.
+travel overlay, buddy dialogs, People index, and habit editor, whose visibility
+is React-controlled. React also controls the travel background.
 The graduation screens render in React; town logic retains chest rolls, reveal
 timing, rewards, and saved-state changes.
 Onboarding uses a body-level portal to escape the normally hidden profile screen.
@@ -203,8 +203,9 @@ step transitions, spotlight positioning, interaction gating, and completion.
 The dashboard buddy widget is part of the app shell, including its avatar,
 streak badge, and message. Legacy dashboard and collection logic still supply
 the artwork, streak, encouragement timing, and celebration actions.
-The habit editor is part of the app shell. Its draft survives unrelated updates
-and is reset each time the editor opens; legacy habit logic saves the new habit.
+The habit editor's visibility and backdrop dismissal are controlled through
+React and Zustand. Its draft survives unrelated updates and is reset each time
+the editor opens; legacy habit logic saves the new habit.
 Toast notifications, floating XP, and confetti are part of the app shell,
 preserving their stacking order. Profile logic retains toast animation restart
 and dismissal timing. Legacy logic supplies effect positions and removes each
@@ -243,8 +244,9 @@ storage, and validation.
 Buddy details and stats dialogs, including their contents, visibility, and
 dismissal controls, are part of the app shell and use transient Zustand state.
 Town logic still supplies their data and controls refresh timing.
-The People index is part of the app shell. Its search remains intact during
-data and page updates and resets when the index is reopened.
+The People index's visibility and dismissal are controlled through React and
+Zustand. Its search remains intact during data and page updates and resets when
+the index is reopened.
 The town scenery is a child of the app shell; town logic supplies biome artwork,
 buildings, and day/night shading. Shading updates preserve bird animations while
 explicit scene redraws refresh buildings. Walkers and companions remain managed

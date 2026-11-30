@@ -14,12 +14,11 @@ function fillIndex(reset = false) {
     towns: NBK.map((id) => ({ id, name: NB[id].n })),
     icon: icoSvg,
     iconTextParts,
-    onClose: () => $("ix").classList.remove("show"),
   }, reset);
 }
 function openIx() {
   fillIndex(true);
-  $("ix").classList.add("show");
+  DailyWalkReact.setPeopleIndexOpen(true);
 }
 function openIndexFromProfile() {
   $("pm").classList.remove("show");
@@ -196,9 +195,6 @@ function closeSplash() {
 function initCollection() {
   renderWorldActions();
   DailyWalkReact.renderStreakOverlay({ tier: FIRE_TIERS[FIRE_TIERS.length - 1], days: [], count: 0, onDone: closeSplash });
-  $("ix").onclick = (e) => {
-    if (e.target === $("ix")) $("ix").classList.remove("show");
-  };
   $("sp").onclick = (e) => {
     if (e.target === $("sp")) closeSplash();
   };
