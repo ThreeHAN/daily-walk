@@ -1571,13 +1571,50 @@ test("the app shell keeps the active tour and spotlight stable across updates", 
 test("the shell-owned tour blocks other controls while allowing its target and card", async ({ page }) => {
   await page.evaluate(() => startTour());
   await expect(page.locator("#app-shell > #tour")).toBeVisible();
+  expect(await page.evaluate(() => DailyWalkReact.isTutorialOpen())).toBe(true);
   await expect(page.locator("#prof")).toHaveCSS("pointer-events", "none");
   await expect(page.locator(".tour-interactive")).toHaveCSS("pointer-events", "auto");
   await expect(page.locator("#tour-skip")).toHaveCSS("pointer-events", "auto");
   await page.locator(".tour-interactive").click();
   await expect(page.locator("#tour-next")).toBeEnabled();
   await page.locator("#tour-skip").click();
+  expect(await page.evaluate(() => DailyWalkReact.isTutorialOpen())).toBe(false);
   await expect(page.locator("#prof")).toHaveCSS("pointer-events", "auto");
+});
+
+test("tour visibility and body interaction gating follow the store without remounting", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    startTour();
+    const overlay = document.getElementById("tour");
+    const card = document.querySelector("#tour .tour-card");
+    const before = JSON.stringify(S);
+    DailyWalkReact.setTutorialOpen(false);
+    const closed = {
+      state: DailyWalkReact.isTutorialOpen(),
+      hidden: overlay.hidden,
+      bodyClass: document.body.classList.contains("tour-open"),
+    };
+    DailyWalkReact.setTutorialOpen(true);
+    return {
+      closed,
+      reopened: {
+        state: DailyWalkReact.isTutorialOpen(),
+        hidden: overlay.hidden,
+        bodyClass: document.body.classList.contains("tour-open"),
+      },
+      stable: overlay === document.getElementById("tour") && card === document.querySelector("#tour .tour-card"),
+      unchanged: before === JSON.stringify(S),
+    };
+  });
+  expect(result).toEqual({
+    closed: { state: false, hidden: true, bodyClass: false },
+    reopened: { state: true, hidden: false, bodyClass: true },
+    stable: true,
+    unchanged: true,
+  });
+  await expect(page.locator("#prof")).toHaveCSS("pointer-events", "none");
+  await page.locator("#tour-skip").click();
+  await expect(page.locator("body")).not.toHaveClass(/tour-open/);
 });
 
 test("the flashing spotlight outline stays on screen when its target is clipped", async ({ page }) => {

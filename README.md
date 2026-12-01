@@ -186,8 +186,8 @@ completion cards, daily verse, and guided tour under one root. Overlay container
 are rendered by their feature components, remain mounted, and keep their
 visibility and transition classes under legacy control except the world map,
 travel overlay, buddy dialogs, People index, habit editor, profile screen, and
-streak, level-up, and graduation celebrations, whose visibility is React-controlled. React
-also controls the travel background and streak tier class.
+streak, level-up, and graduation celebrations, and guided tour, whose visibility
+is React-controlled. React also controls the travel background and streak tier class.
 The graduation screens, legendary effects, and the currently hidden graduation
 card render in React; town logic retains chest rolls, reveal timing, rewards, and
 saved-state changes.
@@ -199,8 +199,9 @@ the selected page, and the navigation and add-habit button subscribe to it,
 while `habits.js` retains swipe navigation and screen effects.
 Navigation buttons stay mounted across page changes so the guided tour can
 retain its target and temporary highlight.
-The guided tour card is part of the app shell; its classic controller retains
-step transitions, spotlight positioning, interaction gating, and completion.
+The guided tour card is part of the app shell. React and Zustand control its
+visibility and the body's tour-open class; its classic controller retains step
+transitions, spotlight positioning, interaction gating, and completion.
 
 The dashboard buddy widget is part of the app shell, including its avatar,
 streak badge, and message. Legacy dashboard and collection logic still supply

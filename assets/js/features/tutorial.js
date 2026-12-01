@@ -237,8 +237,7 @@ function startTour() {
   tourPending = false;
   tourIndex = 0;
   tourStepReady = false;
-  $("tour").hidden = false;
-  document.body.classList.add("tour-open");
+  DailyWalkReact.setTutorialOpen(true);
   renderTourStep();
   cancelAnimationFrame(tourFrame);
   tourFrame = requestAnimationFrame(trackTourPosition);
@@ -249,8 +248,8 @@ function finishTour() {
   tourFrame = 0;
   clearTourTarget();
   closeTourPanels();
-  $("tour").hidden = true;
-  document.body.classList.remove("tour-open", "tour-review");
+  DailyWalkReact.setTutorialOpen(false);
+  document.body.classList.remove("tour-review");
   S.tutorialDone = true;
   save();
 }
@@ -274,12 +273,12 @@ function previousTourStep() {
 }
 
 function maybeStartTour() {
-  if (startupPending || S.tutorialDone || tourPending || !$("tour").hidden) return;
+  if (startupPending || S.tutorialDone || tourPending || DailyWalkReact.isTutorialOpen()) return;
   if (!DailyWalkReact.isStreakOverlayOpen()) {
     tourPending = true;
     setTimeout(() => {
       tourPending = false;
-      if (!startupPending && !S.tutorialDone && $("tour").hidden) startTour();
+      if (!startupPending && !S.tutorialDone && !DailyWalkReact.isTutorialOpen()) startTour();
     }, 450);
   }
 }
@@ -291,11 +290,11 @@ function startTourFromProfile() {
 
 function initTutorial() {
   document.addEventListener("click", (event) => {
-    if ($("tour").hidden || $("tour").contains(event.target)) return;
+    if (!DailyWalkReact.isTutorialOpen() || $("tour").contains(event.target)) return;
     if (!tourStepReady && tourTarget && tourTarget.contains(event.target)) {
       const step = tourIndex;
       setTimeout(() => {
-        if (!$("tour").hidden && !tourStepReady && tourIndex === step) completeTourAction();
+        if (DailyWalkReact.isTutorialOpen() && !tourStepReady && tourIndex === step) completeTourAction();
       }, 0);
     } else {
       event.preventDefault();

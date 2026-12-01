@@ -96,7 +96,7 @@ function initHabits() {
       const t = e.touches[0];
       sx = t.clientX;
       sy = t.clientY;
-      sok = $("tour").hidden && !e.target.closest(
+      sok = !DailyWalkReact.isTutorialOpen() && !e.target.closest(
         ".modal,.profile-screen,.splash,.lvup,.cs,.gl,.tv,.tabs,.lb-tabs,input,select",
       );
     },

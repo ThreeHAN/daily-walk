@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { appStore } from "../app-store.js";
@@ -32,8 +32,22 @@ function TutorialContents({ step, index, total, ready, icon, onBack, onNext, onS
 
 export const Tutorial = memo(function Tutorial() {
   const tutorial = useStore(appStore, (state) => state.tutorial);
-  return <div className="tour" id="tour" hidden>{tutorial && <TutorialContents {...tutorial} />}</div>;
+  const open = useStore(appStore, (state) => state.tutorialOpen);
+  useLayoutEffect(() => {
+    document.body.classList.toggle("tour-open", open);
+    return () => document.body.classList.remove("tour-open");
+  }, [open]);
+  return <div className="tour" id="tour" hidden={!open}>{tutorial && <TutorialContents {...tutorial} />}</div>;
 });
+
+export function isTutorialOpen() {
+  return appStore.getState().tutorialOpen;
+}
+
+export function setTutorialOpen(open) {
+  if (appStore.getState().tutorialOpen === open) return;
+  flushSync(() => appStore.setState({ tutorialOpen: open }));
+}
 
 export function renderTutorial(props) {
   flushSync(() => appStore.setState({ tutorial: props }));

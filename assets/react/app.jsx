@@ -32,7 +32,7 @@ export { renderTownCompletion } from "./world/town-completion.jsx";
 export { renderTownStatus } from "./world/town-status.jsx";
 export { renderToast } from "./shared/toast.jsx";
 export { closeTravelOverlay, renderTravelOverlay } from "./world/travel-overlay.jsx";
-export { renderTutorial } from "./tutorial/tutorial.jsx";
+export { isTutorialOpen, renderTutorial, setTutorialOpen } from "./tutorial/tutorial.jsx";
 export { renderWorldTownList } from "./world/world-town-list.jsx";
 export { isWorldMapOpen, renderWorldMapShell, setWorldMapOpen } from "./world/world-map-shell.jsx";
 export { renderWorldActions } from "./world/world-actions.jsx";
