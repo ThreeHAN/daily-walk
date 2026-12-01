@@ -188,9 +188,10 @@ visibility and transition classes under legacy control except the world map,
 travel overlay, buddy dialogs, People index, habit editor, profile screen, and
 streak, level-up, and graduation celebrations, and guided tour, whose visibility
 is React-controlled. React also controls the travel background and streak tier class.
-The graduation screens, legendary effects, and the currently hidden graduation
-card render in React; town logic retains chest rolls, reveal timing, rewards, and
-saved-state changes.
+The graduation screens, legendary effects, new buddy name draft, and the
+currently hidden graduation card render in React; town logic retains chest
+rolls, reveal timing, rewards, and saved-state changes. The name draft resets
+when graduation restarts and blank names default to Buddy.
 Onboarding uses a body-level portal to escape the normally hidden profile screen.
 The Zustand store in `assets/react/app-store.js`
 owns the current page and transient React snapshots; the page selection

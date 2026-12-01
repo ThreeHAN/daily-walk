@@ -534,7 +534,7 @@ function csChests() {
     const kind = rolls[i], k = KINDS[kind];
     rolls.forEach((r) => { S.seenK[r] = 1; });
     save();
-    update({ selected: i, kind: describeKind(kind), onFinish: () => finishCut(kind) });
+    update({ selected: i, kind: describeKind(kind), onFinish: (name) => finishCut(kind, name) });
     setTimeout(() => {
       if (session !== graduationSession) return;
       const chests = state.chests.slice();
@@ -560,8 +560,8 @@ function csChests() {
   }
   update({});
 }
-function finishCut(kind) {
-  const nm = ($("csn").value || "").trim() || "Buddy",
+function finishCut(kind, name) {
+  const nm = name.trim() || "Buddy",
     look = {};
   [
     "kind",

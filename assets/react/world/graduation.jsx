@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { appStore } from "../app-store.js";
@@ -11,6 +11,17 @@ export function GraduationCard({ icon, iconTextParts, onGraduate }) {
       <span>Move them into town and start a new buddy.</span>
     </div>
     <button className="done" id="gbtn" type="button" onClick={onGraduate}>Graduate</button>
+  </div>;
+}
+
+function GraduationName({ kind, onFinish, icon, iconTextParts }) {
+  const [name, setName] = useState("");
+  return <div className="csf">
+    <p className="cssub"><IconText text={"Name your new " + kind.name + " buddy:"} icon={icon} iconTextParts={iconTextParts} /></p>
+    <input id="csn" maxLength={20} placeholder="Buddy" value={name} onChange={(event) => setName(event.target.value)} />
+    <button className="done" type="button" onClick={() => onFinish(name)}>
+      <IconText text={"Welcome, " + kind.name + " Buddy! ›"} icon={icon} iconTextParts={iconTextParts} />
+    </button>
   </div>;
 }
 
@@ -63,11 +74,7 @@ function GraduationContents({ stage, name, portrait, pool, chests, selected, rev
     {revealed && <div className={"rar" + (kind.id === "duck" ? " gold" : "")} style={{ color: kind.color }}>
       {text(kind.id === "duck" ? "✨ LEGENDARY! ✨" : kind.rarity.toUpperCase() + "!")}
     </div>}
-    {showName && <div className="csf">
-      <p className="cssub">{text("Name your new " + kind.name + " buddy:")}</p>
-      <input id="csn" maxLength={20} placeholder="Buddy" />
-      <button className="done" type="button" onClick={onFinish}>{text("Welcome, " + kind.name + " Buddy! ›")}</button>
-    </div>}
+    {showName && <GraduationName kind={kind} onFinish={onFinish} icon={icon} iconTextParts={iconTextParts} />}
   </>;
 }
 

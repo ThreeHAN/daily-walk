@@ -43,7 +43,7 @@ test("React graduation preserves chest timing, state, and actions", async ({ pag
   await expect(page.locator("#csb .cw.open")).toHaveCount(3);
   await expect(page.locator("#csb .cw.dimc")).toHaveCount(2);
   await page.clock.runFor(800);
-  await page.locator("#csn").fill("New Buddy");
+  await page.locator("#csn").fill("  New Buddy  ");
   await page.locator("#csn").focus();
   await page.evaluate(() => {
     window.graduationInput = document.getElementById("csn");
@@ -52,7 +52,7 @@ test("React graduation preserves chest timing, state, and actions", async ({ pag
     go("h");
   });
   await expect(page.locator("#csn")).toBeFocused();
-  await expect(page.locator("#csn")).toHaveValue("New Buddy");
+  await expect(page.locator("#csn")).toHaveValue("  New Buddy  ");
   expect(await page.evaluate(() => window.graduationInput === document.getElementById("csn"))).toBe(true);
   await page.locator("#csb .csf button").click();
   await expect(page.locator("#cs")).toHaveClass("cs");
@@ -64,6 +64,30 @@ test("React graduation preserves chest timing, state, and actions", async ({ pag
   await page.reload();
   await continueLocally(page);
   expect(await state()).toEqual(expected);
+});
+
+test("graduation submits the React name draft after a graduation update", async ({ page }) => {
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.evaluate(() => {
+    window.graduationProps = {
+      stage: "chests", pool: [], chests: [], selected: 0, revealed: false, showName: true,
+      kind: { id: "circle", name: "Circle" },
+      icon: icoSvg, iconTextParts,
+      onFinish: (name) => { window.submittedGraduationName = name; },
+    };
+    DailyWalkReact.renderGraduation(window.graduationProps, true);
+  });
+  await page.locator("#csn").fill("  New Buddy  ");
+  await page.locator("#csn").focus();
+  await page.evaluate(() => {
+    window.graduationInput = document.getElementById("csn");
+    DailyWalkReact.renderGraduation({ ...window.graduationProps });
+  });
+  await expect(page.locator("#csn")).toBeFocused();
+  expect(await page.evaluate(() => window.graduationInput === document.getElementById("csn"))).toBe(true);
+  await page.locator("#csb .csf button").click();
+  expect(await page.evaluate(() => window.submittedGraduationName)).toBe("  New Buddy  ");
 });
 
 test("graduation can be cancelled and restarted without stale chest reveals", async ({ page }) => {
@@ -113,6 +137,33 @@ test("restarting graduation clears legendary effects and ignores old reveal time
   await expect(page.locator("#csb .rar, #csn")).toHaveCount(0);
   await page.getByRole("button", { name: "Not yet" }).click();
   await expect(page.locator("#cs")).toHaveClass("cs");
+});
+
+test("restarting graduation clears the name draft and blank names default to Buddy", async ({ page }) => {
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 1000);
+  await page.evaluate(() => { Math.random = () => 0; askGrad(); });
+  await page.getByRole("button", { name: "Continue ›" }).click();
+  await page.locator("#csb .chest").first().click({ force: true });
+  await page.clock.runFor(2500);
+  await page.locator("#csn").fill("Discarded name");
+
+  await page.evaluate(() => askGrad());
+  await page.getByRole("button", { name: "Continue ›" }).click();
+  await page.locator("#csb .chest").first().click({ force: true });
+  await page.clock.runFor(2500);
+  await expect(page.locator("#csn")).toHaveValue("");
+  await page.locator("#csn").fill("   ");
+  await page.locator("#csb .csf button").click();
+  await expect(page.locator("#cs")).toHaveClass("cs");
+  expect(await page.evaluate(() => S.p.buddy)).toBe("Buddy");
+  await page.reload();
+  await continueLocally(page);
+  expect(await page.evaluate(() => S.p.buddy)).toBe("Buddy");
 });
 
 test("town and planet unlocks follow completion progress", async ({ page }) => {
