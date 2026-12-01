@@ -7,7 +7,7 @@ export {
   isBuddyStatsOpen, renderBuddyShell, renderBuddyStatsShell, setBuddyModalOpen, setBuddyStatsOpen,
 } from "./world/buddy-modal-shells.jsx";
 export { renderDailyVerse, getDailyVerse, loadDailyVerse } from "./world/daily-verse.jsx";
-export { renderGraduation } from "./world/graduation.jsx";
+export { closeGraduation, renderGraduation } from "./world/graduation.jsx";
 export { renderGlobe } from "./world/globe.jsx";
 export {
   renderDashboardHeading, renderDashboardControls, renderProfileStatus,

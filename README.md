@@ -174,7 +174,7 @@ URL so browsers do not use a stale cached copy. The React root uses the shared
 container with `data-react-root`. Legacy icon hydration and text replacement
 skip marked subtrees except explicitly marked legacy-owned areas such as the
 town walkers. Legacy code also updates
-shell transition classes and the graduation card, plus the guided tour's
+shell transition classes, plus the guided tour's
 temporary highlights, profile and wardrobe transitions, town building wobble,
 buddy hop and badge pulse, and streak flame animation.
 
@@ -186,10 +186,11 @@ completion cards, daily verse, and guided tour under one root. Overlay container
 are rendered by their feature components, remain mounted, and keep their
 visibility and transition classes under legacy control except the world map,
 travel overlay, buddy dialogs, People index, habit editor, profile screen, and
-streak and level-up celebrations, whose visibility is React-controlled. React
+streak, level-up, and graduation celebrations, whose visibility is React-controlled. React
 also controls the travel background and streak tier class.
-The graduation screens render in React; town logic retains chest rolls, reveal
-timing, rewards, and saved-state changes.
+The graduation screens, legendary effects, and the currently hidden graduation
+card render in React; town logic retains chest rolls, reveal timing, rewards, and
+saved-state changes.
 Onboarding uses a body-level portal to escape the normally hidden profile screen.
 The Zustand store in `assets/react/app-store.js`
 owns the current page and transient React snapshots; the page selection

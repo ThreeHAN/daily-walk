@@ -167,7 +167,10 @@ test("feature handlers are wired at bootstrap and work after startup", async ({ 
   await continueLocally(page);
   expect(await page.evaluate(() => window.worldBootstrapNodes.every((node) =>
     node && node === document.getElementById(node.id)))).toBe(true);
-  expect(await page.evaluate(() => typeof document.getElementById("gbtn").onclick)).toBe("function");
+  await expect(page.locator("#gcard")).toBeHidden();
+  await page.locator("#gbtn").evaluate((button) => button.click());
+  await expect(page.locator("#cs")).toHaveClass(/show/);
+  await page.getByRole("button", { name: "Not yet" }).click();
   expect(await page.evaluate(() => typeof document.getElementById("ubar").onclick)).toBe("function");
   await page.locator("#prof").click();
   await expect(page.locator("#pm")).toHaveClass(/show/);

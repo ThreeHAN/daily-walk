@@ -568,7 +568,6 @@ function townInfo() {
     iconTextParts,
   });
   renderDailyVerse();
-  $("gcard").hidden = true;
   const fin = nbDone(id);
   DailyWalkReact.renderTownCompletion({
     completed: fin,

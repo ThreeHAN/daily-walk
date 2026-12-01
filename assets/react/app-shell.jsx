@@ -10,14 +10,13 @@ import { BottomNav } from "./navigation/bottom-nav.jsx";
 import { LevelUp } from "./progress/level-up.jsx";
 import { StreakOverlay } from "./progress/streak-overlay.jsx";
 import { ProfileShell } from "./profile/profile-shell.jsx";
-import { IconText } from "./shared/icon-text.jsx";
 import { createRoot } from "./shared/react-root.js";
 import { Toast } from "./shared/toast.jsx";
 import { VisualEffects } from "./shared/visual-effects.jsx";
 import { Tutorial } from "./tutorial/tutorial.jsx";
 import { BuddyShell, StatsShell } from "./world/buddy-modal-shells.jsx";
 import { DailyVerse } from "./world/daily-verse.jsx";
-import { Graduation } from "./world/graduation.jsx";
+import { Graduation, GraduationCard } from "./world/graduation.jsx";
 import { PeopleIndex } from "./world/people-index.jsx";
 import { TownCompletion } from "./world/town-completion.jsx";
 import { TownScene } from "./world/town-scene.jsx";
@@ -28,7 +27,7 @@ import { WorldMapShell } from "./world/world-map-shell.jsx";
 
 const root = createRoot(document.getElementById("app-shell"));
 
-function AppShell({ onNavigate, icon, iconTextParts }) {
+function AppShell({ onNavigate, onGraduate, icon, iconTextParts }) {
   const currentPage = useStore(appStore, (state) => state.currentPage);
   return (
     <>
@@ -46,13 +45,7 @@ function AppShell({ onNavigate, icon, iconTextParts }) {
         <WorldActions />
         <DailyVerse>
           <TownCompletion />
-          <div className="gcard" id="gcard" hidden>
-            <div>
-              <b>{icon && <IconText text="🎓 Your buddy reached max level!" icon={icon} iconTextParts={iconTextParts} />}</b>
-              <span>Move them into town and start a new buddy.</span>
-            </div>
-            <button className="done" id="gbtn" type="button">Graduate</button>
-          </div>
+          <GraduationCard onGraduate={onGraduate} icon={icon} iconTextParts={iconTextParts} />
         </DailyVerse>
       </main>
       <main id="pg-l" hidden={currentPage !== "l"}>

@@ -4,6 +4,16 @@ import { useStore } from "zustand";
 import { appStore } from "../app-store.js";
 import { IconText } from "../shared/icon-text.jsx";
 
+export function GraduationCard({ icon, iconTextParts, onGraduate }) {
+  return <div className="gcard" id="gcard" hidden>
+    <div>
+      <b>{icon && <IconText text="🎓 Your buddy reached max level!" icon={icon} iconTextParts={iconTextParts} />}</b>
+      <span>Move them into town and start a new buddy.</span>
+    </div>
+    <button className="done" id="gbtn" type="button" onClick={onGraduate}>Graduate</button>
+  </div>;
+}
+
 function GraduationContents({ stage, name, portrait, pool, chests, selected, revealed, showName,
   kind, onContinue, onCancel, onPick, onFinish, icon, iconTextParts }) {
   const text = (value) => <IconText text={value} icon={icon} iconTextParts={iconTextParts} />;
@@ -63,11 +73,17 @@ function GraduationContents({ stage, name, portrait, pool, chests, selected, rev
 
 export const Graduation = memo(function Graduation() {
   const graduation = useStore(appStore, (state) => state.graduation);
-  return <div className="cs" id="cs">
+  const open = useStore(appStore, (state) => state.graduationOpen);
+  const legendary = open && graduation?.legendary;
+  return <div className={"cs" + (open ? " show" : "") + (legendary ? " leg flash" : "")} id="cs">
     <div className="csb" id="csb">{graduation && <GraduationContents {...graduation} />}</div>
   </div>;
 });
 
-export function renderGraduation(props) {
-  flushSync(() => appStore.setState({ graduation: props }));
+export function renderGraduation(props, open = false) {
+  flushSync(() => appStore.setState({ graduation: props, ...(open ? { graduationOpen: true } : {}) }));
+}
+
+export function closeGraduation() {
+  flushSync(() => appStore.setState({ graduationOpen: false }));
 }

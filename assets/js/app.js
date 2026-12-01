@@ -316,7 +316,7 @@ function initDashboard() {
   });
   renderDashboardControls();
 }
-DailyWalkReact.initAppShell({ onNavigate: go, icon: icoSvg, iconTextParts });
+DailyWalkReact.initAppShell({ onNavigate: go, onGraduate: askGrad, icon: icoSvg, iconTextParts });
 initProfile();
 initAccounts();
 initTownScene();

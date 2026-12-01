@@ -37,6 +37,7 @@ test("React graduation preserves chest timing, state, and actions", async ({ pag
   await page.clock.runFor(1);
   await expect(page.locator("#csb .cw.open")).toHaveCount(1);
   await expect(page.locator("#cs")).toHaveClass(/leg/);
+  await expect(page.locator("#cs")).toHaveClass(/flash/);
   await expect(page.locator("#csb .rar")).toContainText("LEGENDARY!");
   await page.clock.runFor(700);
   await expect(page.locator("#csb .cw.open")).toHaveCount(3);
@@ -54,7 +55,7 @@ test("React graduation preserves chest timing, state, and actions", async ({ pag
   await expect(page.locator("#csn")).toHaveValue("New Buddy");
   expect(await page.evaluate(() => window.graduationInput === document.getElementById("csn"))).toBe(true);
   await page.locator("#csb .csf button").click();
-  await expect(page.locator("#cs")).not.toHaveClass(/show/);
+  await expect(page.locator("#cs")).toHaveClass("cs");
   const expected = { name: "New Buddy", residents: residentsBefore + 1, previous: "Pal 🌙 <b>", xp: 0 };
   const state = () => page.evaluate(() => ({
     name: S.p.buddy, residents: S.res.length, previous: S.res.at(-1).n, xp: S.xp,
@@ -91,6 +92,27 @@ test("graduation can be cancelled and restarted without stale chest reveals", as
   await page.clock.runFor(2600);
   await expect(page.locator("#csb .cstitle")).toContainText("reached Level 10!");
   await expect(page.locator("#csb .rar, #csn")).toHaveCount(0);
+});
+
+test("restarting graduation clears legendary effects and ignores old reveal timers", async ({ page }) => {
+  await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+  await continueLocally(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 1000);
+  await page.evaluate(() => { Math.random = () => 0.999999; askGrad(); });
+  await page.getByRole("button", { name: "Continue ›" }).click();
+  await page.locator("#csb .chest").first().click({ force: true });
+  await page.clock.runFor(1000);
+  await expect(page.locator("#cs")).toHaveClass("cs show leg flash");
+  await page.evaluate(() => askGrad());
+  await expect(page.locator("#cs")).toHaveClass("cs show");
+  await page.clock.runFor(2600);
+  await expect(page.locator("#csb .cstitle")).toContainText("reached Level 10!");
+  await expect(page.locator("#csb .rar, #csn")).toHaveCount(0);
+  await page.getByRole("button", { name: "Not yet" }).click();
+  await expect(page.locator("#cs")).toHaveClass("cs");
 });
 
 test("town and planet unlocks follow completion progress", async ({ page }) => {

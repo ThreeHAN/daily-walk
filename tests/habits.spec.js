@@ -264,8 +264,6 @@ test("shell-owned overlays keep their visibility and stacking order", async ({ p
   const result = await page.evaluate(() => {
     const ids = ["tv", "cs", "gl", "lu", "sp", "ix", "hm", "bm", "sm", "pm"];
     const overlays = ids.map((id) => document.getElementById(id));
-    for (const overlay of overlays.filter((element) => !["tv", "gl", "bm", "sm", "ix", "hm", "pm", "sp", "lu"].includes(element.id)))
-      overlay.classList.add("show");
     openWorld();
     travel("seaside");
     DailyWalkReact.setBuddyModalOpen(true);
@@ -275,6 +273,7 @@ test("shell-owned overlays keep their visibility and stacking order", async ({ p
     openProfile();
     showSplash(true);
     DailyWalkReact.setLevelUpOpen(true);
+    askGrad();
     const travelOverlay = document.getElementById("tv");
     const background = travelOverlay.style.background;
     go("l");

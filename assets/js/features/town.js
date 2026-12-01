@@ -497,16 +497,15 @@ function rollKind() {
 let graduationSession = 0;
 function askGrad() {
   graduationSession++;
-  $("cs").className = "cs show";
   DailyWalkReact.renderGraduation({
     stage: "intro",
     name: S.p.buddy || "Buddy",
     portrait: svgOf(S.p, 110, 122).outerHTML,
     onContinue: csChests,
-    onCancel: () => { graduationSession++; $("cs").className = "cs"; },
+    onCancel: () => { graduationSession++; DailyWalkReact.closeGraduation(); },
     icon: icoSvg,
     iconTextParts,
-  });
+  }, true);
   setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 36, CONF), 300);
 }
 function csChests() {
@@ -540,9 +539,8 @@ function csChests() {
       if (session !== graduationSession) return;
       const chests = state.chests.slice();
       chests[i] = { ...describeKind(kind), portrait: svgOf(freshLook(kind), 56, 62).outerHTML };
-      update({ chests, revealed: true });
+      update({ chests, revealed: true, legendary: kind === "duck" });
       if (kind === "duck") {
-        $("cs").classList.add("leg", "flash");
         burst(innerWidth / 2, innerHeight / 2, 80, [
           "#ffd23f", "#ffb300", "#fff3b0", "#ff9d2e", "#fff",
         ]);
@@ -597,7 +595,7 @@ function finishCut(kind) {
   drawHero();
   render();
   graduationSession++;
-  $("cs").className = "cs";
+  DailyWalkReact.closeGraduation();
   if (currentPage() !== "t") go("t");
   else townOpen();
   setTimeout(() => {
@@ -639,5 +637,4 @@ function initTown() {
   setInterval(() => {
     if (DailyWalkReact.isBuddyStatsOpen()) fillStats();
   }, 20000);
-  $("gbtn").onclick = askGrad;
 }
