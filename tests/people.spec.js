@@ -1310,6 +1310,13 @@ test("the tour locks fully visible sections and unlocks them when the viewport i
   await expect(page.locator("#tour-next")).toBeEnabled();
   await expect(page.locator("#tour-title")).toHaveText("Helping your town");
   await expectLocked("#scene");
+  await page.evaluate(() => DailyWalkReact.renderTownScene({ sleeping: true, isNight: true }));
+  await expect(page.locator("#scene")).toHaveClass(/tour-highlight/);
+  await expect(page.locator("#scene")).toHaveClass(/sleeping/);
+  await expect(page.locator("#scene")).toHaveClass(/night/);
+  await expect(page.locator("#walkers")).toBeHidden();
+  await page.evaluate(() => dayShade());
+  await expect(page.locator("#scene")).toHaveClass(/tour-highlight/);
   await page.setViewportSize({ width: 375, height: 200 });
   await expect(page.locator("#scene")).toHaveClass(/tour-scrollable/);
   await expect(page.locator("body")).toHaveClass(/tour-review/);

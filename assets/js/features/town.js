@@ -252,12 +252,12 @@ function dayShade() {
     });
     if (!sleeping) TW.next = performance.now() / 1000 + 4;
   }
-  $("walkers").hidden = sleeping;
-  $("scene").classList.toggle("sleeping", sleeping);
   const isSpace = NB[V()] && NB[V()].pl !== "earth";
   if (isSpace) {
-    DailyWalkReact.renderTownScene({ shade: { night: "0.12", stars: "0.95", sun: "0.55", moon: "0.85" } });
-    $("scene").classList.remove("night");
+    DailyWalkReact.renderTownScene({
+      sleeping, isNight: false,
+      shade: { night: "0.12", stars: "0.95", sun: "0.55", moon: "0.85" },
+    });
     return;
   }
   let n;
@@ -265,13 +265,15 @@ function dayShade() {
   else if (h >= 5 && h < 7) n = (7 - h) / 2;
   else if (h >= 18 && h < 20) n = (h - 18) / 2;
   else n = 1;
-  DailyWalkReact.renderTownScene({ shade: {
-    night: (n * 0.45).toFixed(2),
-    stars: Math.min(1, n * 1.5).toFixed(2),
-    sun: (1 - n).toFixed(2),
-    moon: n.toFixed(2),
-  } });
-  $("scene").classList.toggle("night", n > 0.4);
+  DailyWalkReact.renderTownScene({
+    sleeping, isNight: n > 0.4,
+    shade: {
+      night: (n * 0.45).toFixed(2),
+      stars: Math.min(1, n * 1.5).toFixed(2),
+      sun: (1 - n).toFixed(2),
+      moon: n.toFixed(2),
+    },
+  });
 }
 function tick(ts) {
   if (!TW.on) return;
@@ -494,71 +496,47 @@ function rollKind() {
   }
   return "circle";
 }
-let graduationSession = 0;
 function askGrad() {
-  graduationSession++;
   DailyWalkReact.renderGraduation({
     stage: "intro",
     name: S.p.buddy || "Buddy",
     portrait: svgOf(S.p, 110, 122).outerHTML,
     onContinue: csChests,
-    onCancel: () => { graduationSession++; DailyWalkReact.closeGraduation(); },
+    onCancel: DailyWalkReact.closeGraduation,
     icon: icoSvg,
     iconTextParts,
   }, true);
   setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 36, CONF), 300);
 }
 function csChests() {
-  const session = graduationSession;
   const describeKind = (id) => ({
     id, name: KINDS[id].n, rarity: KINDS[id].r, color: KINDS[id].c,
   });
-  let state = {
-    stage: "chests",
+  DailyWalkReact.startGraduationChests({
     pool: chestPool().map(([id]) => describeKind(id)),
-    chests: [{}, {}, {}],
-    selected: null,
-    revealed: false,
-    showName: false,
     icon: icoSvg,
     iconTextParts,
-    onPick: pickChest,
-  };
-  function update(update) {
-    state = { ...state, ...update };
-    DailyWalkReact.renderGraduation(state);
-  }
-  function pickChest(i) {
-    if (state.selected !== null) return;
-    const rolls = [rollKind(), rollKind(), rollKind()];
-    const kind = rolls[i], k = KINDS[kind];
-    rolls.forEach((r) => { S.seenK[r] = 1; });
-    save();
-    update({ selected: i, kind: describeKind(kind), onFinish: (name) => finishCut(kind, name) });
-    setTimeout(() => {
-      if (session !== graduationSession) return;
-      const chests = state.chests.slice();
-      chests[i] = { ...describeKind(kind), portrait: svgOf(freshLook(kind), 56, 62).outerHTML };
-      update({ chests, revealed: true, legendary: kind === "duck" });
-      if (kind === "duck") {
-        burst(innerWidth / 2, innerHeight / 2, 80, [
-          "#ffd23f", "#ffb300", "#fff3b0", "#ff9d2e", "#fff",
-        ]);
-      } else burst(innerWidth / 2, innerHeight / 2, 34, [k.c, "#fff", "#f0c14b"]);
-      setTimeout(() => {
-        if (session !== graduationSession) return;
-        const chests = state.chests.slice();
-        rolls.forEach((roll, n) => {
-          if (n !== i) chests[n] = { ...describeKind(roll), portrait: svgOf(freshLook(roll), 56, 62).outerHTML };
-        });
-        update({ chests });
-      }, 700);
-      setTimeout(() => {
-        if (session === graduationSession) update({ showName: true });
-      }, 1500);
-    }, 1000);
-  }
-  update({});
+    onPick: (i) => {
+      const rolls = [rollKind(), rollKind(), rollKind()];
+      const kind = rolls[i], k = KINDS[kind];
+      rolls.forEach((r) => { S.seenK[r] = 1; });
+      save();
+      const chest = (id) => ({ ...describeKind(id), portrait: svgOf(freshLook(id), 56, 62).outerHTML });
+      return {
+        kind: describeKind(kind),
+        onFinish: (name) => finishCut(kind, name),
+        reveal: () => chest(kind),
+        revealOthers: () => rolls.map((roll, n) => n === i ? null : chest(roll)),
+        onRevealed: () => {
+          if (kind === "duck") {
+            burst(innerWidth / 2, innerHeight / 2, 80, [
+              "#ffd23f", "#ffb300", "#fff3b0", "#ff9d2e", "#fff",
+            ]);
+          } else burst(innerWidth / 2, innerHeight / 2, 34, [k.c, "#fff", "#f0c14b"]);
+        },
+      };
+    },
+  });
 }
 function finishCut(kind, name) {
   const nm = name.trim() || "Buddy",
@@ -594,7 +572,6 @@ function finishCut(kind, name) {
   paint();
   drawHero();
   render();
-  graduationSession++;
   DailyWalkReact.closeGraduation();
   if (currentPage() !== "t") go("t");
   else townOpen();

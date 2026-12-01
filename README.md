@@ -176,7 +176,7 @@ skip marked subtrees except explicitly marked legacy-owned areas such as the
 town walkers. Legacy code also updates
 shell transition classes, plus the guided tour's
 temporary highlights, profile and wardrobe transitions, town building wobble,
-buddy hop and badge pulse, and streak flame animation.
+and streak flame animation.
 
 The app shell in `assets/react/app-shell.jsx` renders the page containers,
 dashboard, buddy widget, bottom navigation, add-habit button, leaderboard, toast,
@@ -189,9 +189,14 @@ travel overlay, buddy dialogs, People index, habit editor, profile screen, and
 streak, level-up, and graduation celebrations, and guided tour, whose visibility
 is React-controlled. React also controls the travel background and streak tier class.
 The graduation screens, legendary effects, new buddy name draft, and the
-currently hidden graduation card render in React; town logic retains chest
-rolls, reveal timing, rewards, and saved-state changes. The name draft resets
-when graduation restarts and blank names default to Buddy.
+currently hidden graduation card render in React. React and Zustand manage chest
+selection and reveal timing, cancelling pending reveals when graduation closes
+or restarts; town logic retains chest rolls, artwork, effects, rewards, and
+saved-state changes. The name draft resets when graduation restarts and blank
+names default to Buddy.
+The town scene component owns its container, current-town marker, sleep
+visibility, and night styling. Town logic still computes day and night and
+animates the legacy-owned walkers; guided-tour highlights remain independent.
 Onboarding uses a body-level portal to escape the normally hidden profile screen.
 The Zustand store in `assets/react/app-store.js`
 owns the current page and transient React snapshots; the page selection
@@ -205,8 +210,10 @@ visibility and the body's tour-open class; its classic controller retains step
 transitions, spotlight positioning, interaction gating, and completion.
 
 The dashboard buddy widget is part of the app shell, including its avatar,
-streak badge, and message. Legacy dashboard and collection logic still supply
-the artwork, streak, encouragement timing, and celebration actions.
+streak badge, and message. React and Zustand manage message visibility,
+dismissal, fade timing, buddy hops, and streak badge pulses; legacy dashboard
+and collection logic still supply the artwork, streak, encouragement content,
+and celebration actions.
 The habit editor's visibility and backdrop dismissal are controlled through
 React and Zustand. Its draft survives unrelated updates and is reset each time
 the editor opens; legacy habit logic saves the new habit.

@@ -39,10 +39,14 @@ test("React graduation preserves chest timing, state, and actions", async ({ pag
   await expect(page.locator("#cs")).toHaveClass(/leg/);
   await expect(page.locator("#cs")).toHaveClass(/flash/);
   await expect(page.locator("#csb .rar")).toContainText("LEGENDARY!");
-  await page.clock.runFor(700);
+  await page.clock.runFor(699);
+  await expect(page.locator("#csb .cw.open")).toHaveCount(1);
+  await page.clock.runFor(1);
   await expect(page.locator("#csb .cw.open")).toHaveCount(3);
   await expect(page.locator("#csb .cw.dimc")).toHaveCount(2);
-  await page.clock.runFor(800);
+  await page.clock.runFor(799);
+  await expect(page.locator("#csn")).toHaveCount(0);
+  await page.clock.runFor(1);
   await page.locator("#csn").fill("  New Buddy  ");
   await page.locator("#csn").focus();
   await page.evaluate(() => {
@@ -138,6 +142,29 @@ test("restarting graduation clears legendary effects and ignores old reveal time
   await page.getByRole("button", { name: "Not yet" }).click();
   await expect(page.locator("#cs")).toHaveClass("cs");
 });
+
+for (const elapsed of [0, 1000]) {
+  test(`closing graduation cancels pending chest reveals after ${elapsed}ms`, async ({ page }) => {
+    await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
+    await continueLocally(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const now = Date.now();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now + 1000);
+    await page.evaluate(() => { Math.random = () => 0; askGrad(); });
+    await page.getByRole("button", { name: "Continue ›" }).click();
+    await page.locator("#csb .chest").first().click({ force: true });
+    if (elapsed) await page.clock.runFor(elapsed);
+    await expect(page.locator("#csb .cw.open")).toHaveCount(elapsed ? 1 : 0);
+    await page.evaluate(() => DailyWalkReact.closeGraduation());
+    await page.clock.runFor(3000);
+    await expect(page.locator("#cs")).not.toHaveClass(/show/);
+    await expect(page.locator("#csb .cw.open")).toHaveCount(elapsed ? 1 : 0);
+    await expect(page.locator("#csn")).toHaveCount(0);
+    await page.evaluate(() => askGrad());
+    await expect(page.locator("#csb .cstitle")).toContainText("reached Level 10!");
+  });
+}
 
 test("restarting graduation clears the name draft and blank names default to Buddy", async ({ page }) => {
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
@@ -1038,11 +1065,16 @@ test("people sleep in built homes overnight and wake in every town", async ({ pa
     S.nb.xp.meadow = 0;
     S.vday = today();
     go("t");
+    window.townSceneNodes = [document.getElementById("scene"), document.getElementById("walkers")];
   });
+  await expect(page.locator("#scene")).toHaveAttribute("data-nb", "meadow");
+  await expect(page.locator("#scene")).toHaveClass(/night/);
+  await expect(page.locator("#scene")).not.toHaveClass(/sleeping/);
   await expect(page.locator("#walkers")).toBeVisible();
   await expect(page.locator(".sleep-z")).toHaveCount(1);
   await expect(page.locator(".sleep-z")).toBeHidden();
   await page.clock.fastForward(60_000);
+  await expect(page.locator("#scene")).toHaveClass(/sleeping/);
   await expect(page.locator("#walkers")).toBeHidden();
   await expect(page.locator(".sleep-z")).toBeVisible();
   await page.evaluate(() => townInit());
@@ -1052,11 +1084,17 @@ test("people sleep in built homes overnight and wake in every town", async ({ pa
     S.nb.xp.mars_meadow = 270;
     townOpen();
   });
+  await expect(page.locator("#scene")).toHaveAttribute("data-nb", "mars_meadow");
+  await expect(page.locator("#scene")).toHaveClass(/sleeping/);
+  await expect(page.locator("#scene")).not.toHaveClass(/night/);
   await expect(page.locator("#walkers")).toBeHidden();
   await expect(page.locator(".sleep-z")).toHaveCount(2);
   await expect(page.locator(".sleep-z").first()).toBeVisible();
   await page.clock.fastForward(11 * 60 * 60 * 1000);
+  await expect(page.locator("#scene")).not.toHaveClass(/sleeping|night/);
   await expect(page.locator("#walkers")).toBeVisible();
   await expect(page.locator(".sleep-z").first()).toBeHidden();
   await expect(page.locator("#walkers .w")).toHaveCount(5);
+  expect(await page.evaluate(() => window.townSceneNodes.every((node) =>
+    node === document.getElementById(node.id)))).toBe(true);
 });

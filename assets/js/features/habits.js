@@ -64,7 +64,7 @@ function handleHabitCheck(task, checked, day) {
     if (lvOf(S.xp) > previousLevel) effects.levelUp = lvOf(S.xp);
     if (builtN() > previousBuildings)
       effects.newBuilding = BLD[builtN() - 1].n;
-    hop();
+    DailyWalkReact.hopBuddy();
   }
 
   render(effects);

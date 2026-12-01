@@ -522,7 +522,7 @@ function openProfile() {
 }
 function closeProfile() {
   DailyWalkReact.setProfileOpen(false);
-  hop();
+  DailyWalkReact.hopBuddy();
 }
 function initProfile() {
   const actions = profileBridge.actions;
@@ -536,7 +536,7 @@ function initProfile() {
     iconTextParts,
     onDone: () => {
       DailyWalkReact.setLevelUpOpen(false);
-      hop();
+      DailyWalkReact.hopBuddy();
     },
   });
   DailyWalkReact.renderProfile({

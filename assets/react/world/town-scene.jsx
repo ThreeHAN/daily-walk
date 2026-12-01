@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 import { appStore } from "../app-store.js";
@@ -51,10 +51,21 @@ function SceneContents({ biome, back, front, butterflies, buildings, sleep, buil
 
 export const TownScene = memo(function TownScene() {
   const scene = useStore(appStore, (state) => state.world.scene);
+  const container = useRef(null);
+  const sleeping = scene?.sleeping ?? false;
+  const isNight = scene?.isNight ?? false;
+  useLayoutEffect(() => {
+    // The guided tour also adds temporary classes to this container.
+    container.current.classList.toggle("sleeping", sleeping);
+    container.current.classList.toggle("night", isNight);
+  }, [sleeping, isNight]);
   return (
-    <svg id="tsvg" viewBox="0 0 360 300" aria-hidden="true">
-      {scene && <SceneContents {...scene} />}
-    </svg>
+    <div className="scene" id="scene" data-nb={scene?.townId} ref={container}>
+      <svg id="tsvg" viewBox="0 0 360 300" aria-hidden="true">
+        {scene && <SceneContents {...scene} />}
+      </svg>
+      <div id="walkers" data-legacy-dom="" hidden={sleeping} />
+    </div>
   );
 });
 

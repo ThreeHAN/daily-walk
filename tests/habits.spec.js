@@ -356,6 +356,59 @@ test("React buddy keeps its message through avatar updates and opens the streak 
   await expect(bubble).toBeHidden();
 });
 
+test("buddy hops restart without remounting and stay active after repeated triggers", async ({ page }) => {
+  await freezeClock(page);
+  const avatar = page.locator("#av");
+  const buddy = page.locator("#pal");
+  await avatar.focus();
+  await page.evaluate(() => { window.buddyAvatar = document.getElementById("pal"); });
+  await avatar.evaluate((element) => element.click());
+  await expect(buddy).toHaveClass(/hop/);
+  await page.clock.fastForward(400);
+  await clickHabit(page, "wake");
+  await expect(buddy).toHaveClass(/hop/);
+  await page.clock.fastForward(350);
+  await expect(buddy).toHaveClass(/hop/);
+  await page.evaluate(() => { tickClock(); paint(); });
+  await expect(avatar).toBeFocused();
+  expect(await page.evaluate(() => window.buddyAvatar === document.getElementById("pal"))).toBe(true);
+  await page.clock.fastForward(400);
+  await expect(buddy).not.toHaveClass(/hop/);
+
+  await page.evaluate(() => { openProfile(); closeProfile(); });
+  await expect(buddy).toHaveClass(/hop/);
+  await page.clock.fastForward(750);
+  await expect(buddy).not.toHaveClass(/hop/);
+  await page.evaluate(() => DailyWalkReact.setLevelUpOpen(true));
+  await page.locator("#lugo").evaluate((element) => element.click());
+  await expect(buddy).toHaveClass(/hop/);
+});
+
+test("streak badge pulses when the streak changes, but not on unrelated updates", async ({ page }) => {
+  await page.evaluate(() => {
+    S.days = {};
+    render();
+    S.days[today()] = true;
+    render();
+    window.badgeNode = document.getElementById("sb");
+    window.badgePulse = window.badgeNode.getAnimations().find((animation) => animation.animationName === "pulse");
+  });
+  await expect(page.locator("#sb")).toHaveClass(/pulse/);
+  expect(await page.evaluate(() => !!window.badgePulse)).toBe(true);
+  await page.evaluate(() => { tickClock(); paint(); });
+  expect(await page.evaluate(() => window.badgeNode === document.getElementById("sb") &&
+    window.badgeNode.getAnimations().includes(window.badgePulse))).toBe(true);
+  await page.evaluate(() => {
+    S.days[today()] = false;
+    render();
+  });
+  expect(await page.evaluate(() => {
+    const pulse = document.getElementById("sb").getAnimations()
+      .find((animation) => animation.animationName === "pulse");
+    return !!pulse && pulse !== window.badgePulse;
+  })).toBe(true);
+});
+
 test("the app shell keeps the buddy and its message timer stable across page updates", async ({ page }) => {
   await freezeClock(page);
   await clickHabit(page, "wake");
@@ -382,6 +435,25 @@ test("the app shell keeps the buddy and its message timer stable across page upd
   await expect(bubble).toHaveClass(/fading/);
   await page.clock.fastForward(300);
   await expect(bubble).toBeHidden();
+});
+
+test("buddy message bridge only replaces active timed messages without extending their timer", async ({ page }) => {
+  await freezeClock(page);
+  const bubble = page.locator("#bubble");
+  await page.evaluate(() => DailyWalkReact.showBuddyMessage("First message"));
+  await expect(bubble).toHaveText("First message");
+  await page.clock.fastForward(9000);
+  expect(await page.evaluate(() => DailyWalkReact.replaceActiveBuddyMessage("Updated message"))).toBe(true);
+  await expect(bubble).toHaveText("Updated message");
+  await page.clock.fastForward(1000);
+  await expect(bubble).toHaveClass(/fading/);
+  expect(await page.evaluate(() => DailyWalkReact.replaceActiveBuddyMessage("Too late"))).toBe(false);
+  await page.clock.fastForward(300);
+  await expect(bubble).toBeHidden();
+  await page.locator("#av").evaluate((element) => element.click());
+  expect(await page.evaluate(() => DailyWalkReact.replaceActiveBuddyMessage("Still too late"))).toBe(false);
+  await page.clock.fastForward(10000);
+  await expect(bubble).toBeVisible();
 });
 
 test("buddy rotates task-related reflections across checks and reloads", async ({ page }) => {
@@ -508,6 +580,27 @@ test("late buddy responses cannot replace a newer task or extend its timer", asy
   await expect(bubble).toBeHidden();
   await page.locator("#av").evaluate((element) => element.click());
   await expect(bubble).toContainText("Practice music");
+});
+
+test("a dismissed and reopened buddy message ignores its pending response", async ({ page }) => {
+  await freezeClock(page);
+  await page.evaluate(() => {
+    window.claude = {
+      use: async () => () => new Promise((resolve) => { window.resolveCheer = resolve; }),
+    };
+    S.tasks.push({ id: "c123", g: "morning", t: "Practice music" });
+    render();
+  });
+  const bubble = page.locator("#bubble");
+  await clickHabit(page, "c123");
+  await expect.poll(() => page.evaluate(() => typeof window.resolveCheer)).toBe("function");
+  const message = await bubble.textContent();
+  await bubble.evaluate((element) => element.click());
+  await page.locator("#av").evaluate((element) => element.click());
+  await page.evaluate(() => window.resolveCheer({ text: "Late response" }));
+  await expect(bubble).toHaveText(message);
+  await page.clock.fastForward(10300);
+  await expect(bubble).toBeVisible();
 });
 
 test("a new completed habit cancels a fading buddy message", async ({ page }) => {

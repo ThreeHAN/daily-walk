@@ -37,10 +37,7 @@ function AppShell({ onNavigate, onGraduate, icon, iconTextParts }) {
       </main>
       <main id="pg-t" hidden={currentPage !== "t"}>
         <TownStatus>
-          <div className="scene" id="scene">
-            <TownScene />
-            <div id="walkers" data-legacy-dom="" />
-          </div>
+          <TownScene />
         </TownStatus>
         <WorldActions />
         <DailyVerse>

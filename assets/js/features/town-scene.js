@@ -472,8 +472,8 @@ function applyBiome(id) {
         }
       : {};
   const bg = royalPig.back ? royalPig : BG[eco] || {};
-  $("scene").dataset.nb = id;
   return {
+    townId: id,
     biome: { sky: c.sky, gr: c.gr, hill: c.hill, road: c.road, flowers: id === "meadow" },
     back: bg.back ? bg.back() : "",
     front: bg.front ? bg.front() : "",

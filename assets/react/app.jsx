@@ -2,12 +2,12 @@ export { initAppShell } from "./app-shell.jsx";
 export { renderBuddyDetails } from "./world/buddy-details.jsx";
 export { getCurrentPage, setCurrentPage } from "./app-store.js";
 export { renderBuddyStats } from "./world/buddy-stats.jsx";
-export { renderBuddyWidget } from "./habits/buddy-widget.jsx";
+export { hopBuddy, renderBuddyWidget, replaceActiveBuddyMessage, showBuddyMessage } from "./habits/buddy-widget.jsx";
 export {
   isBuddyStatsOpen, renderBuddyShell, renderBuddyStatsShell, setBuddyModalOpen, setBuddyStatsOpen,
 } from "./world/buddy-modal-shells.jsx";
 export { renderDailyVerse, getDailyVerse, loadDailyVerse } from "./world/daily-verse.jsx";
-export { closeGraduation, renderGraduation } from "./world/graduation.jsx";
+export { closeGraduation, renderGraduation, startGraduationChests } from "./world/graduation.jsx";
 export { renderGlobe } from "./world/globe.jsx";
 export {
   renderDashboardHeading, renderDashboardControls, renderProfileStatus,

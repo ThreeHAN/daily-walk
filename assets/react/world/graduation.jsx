@@ -26,7 +26,7 @@ function GraduationName({ kind, onFinish, icon, iconTextParts }) {
 }
 
 function GraduationContents({ stage, name, portrait, pool, chests, selected, revealed, showName,
-  kind, onContinue, onCancel, onPick, onFinish, icon, iconTextParts }) {
+  kind, onContinue, onCancel, onFinish, icon, iconTextParts }) {
   const text = (value) => <IconText text={value} icon={icon} iconTextParts={iconTextParts} />;
   if (stage === "intro") return <>
     <div className="cstitle">{text("🎓 " + name + " reached Level 10!")}</div>
@@ -54,7 +54,7 @@ function GraduationContents({ stage, name, portrait, pool, chests, selected, rev
           <div className="slot">{open &&
             <div className={"bud" + (chosen ? "" : " dim")} dangerouslySetInnerHTML={{ __html: chest.portrait }} />}</div>
           <button type="button" className={"chest" + (chosen && !revealed ? " shake" : "")}
-            onClick={() => onPick(index)}>
+            onClick={() => pickGraduationChest(index)}>
             <svg viewBox="0 0 80 70" width="92" height="80" aria-hidden="true">
               <rect x="8" y="32" width="64" height="34" rx="4" fill="#8b5a2b" />
               <rect x="8" y="42" width="64" height="6" fill="#f0c14b" />
@@ -87,10 +87,59 @@ export const Graduation = memo(function Graduation() {
   </div>;
 });
 
+const graduationTimers = new Set();
+
+function cancelGraduationTimers() {
+  graduationTimers.forEach(clearTimeout);
+  graduationTimers.clear();
+}
+
+function scheduleGraduation(callback, delay) {
+  const timer = setTimeout(() => {
+    graduationTimers.delete(timer);
+    callback();
+  }, delay);
+  graduationTimers.add(timer);
+}
+
+function updateGraduation(update) {
+  flushSync(() => appStore.setState((state) => ({ graduation: { ...state.graduation, ...update } })));
+}
+
+function pickGraduationChest(index) {
+  const graduation = appStore.getState().graduation;
+  if (graduation.selected !== null) return;
+  const result = graduation.onPick(index);
+  updateGraduation({ selected: index, kind: result.kind, onFinish: result.onFinish });
+  scheduleGraduation(() => {
+    const chests = appStore.getState().graduation.chests.slice();
+    chests[index] = result.reveal();
+    updateGraduation({ chests, revealed: true, legendary: result.kind.id === "duck" });
+    result.onRevealed();
+    scheduleGraduation(() => {
+      const chests = appStore.getState().graduation.chests.slice();
+      result.revealOthers().forEach((chest, i) => {
+        if (i !== index) chests[i] = chest;
+      });
+      updateGraduation({ chests });
+    }, 700);
+    scheduleGraduation(() => updateGraduation({ showName: true }), 1500);
+  }, 1000);
+}
+
 export function renderGraduation(props, open = false) {
+  if (props.stage === "intro") cancelGraduationTimers();
   flushSync(() => appStore.setState({ graduation: props, ...(open ? { graduationOpen: true } : {}) }));
 }
 
+export function startGraduationChests(props) {
+  cancelGraduationTimers();
+  renderGraduation({
+    ...props, stage: "chests", chests: [{}, {}, {}], selected: null, revealed: false, showName: false,
+  });
+}
+
 export function closeGraduation() {
+  cancelGraduationTimers();
   flushSync(() => appStore.setState({ graduationOpen: false }));
 }

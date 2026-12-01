@@ -1,9 +1,7 @@
-let hideT,
-  last = "",
+let last = "",
   busy = false,
   cheerVersion = 0;
 const buddyMessagePositions = new Map();
-const buddyMessage = { message: "", visible: false, fading: false };
 const buddyMessageClosings = [
   "",
   " Ask Jesus to guide your next step in love.",
@@ -98,41 +96,9 @@ function nextBuddyMessage(task) {
     buddyMessageClosings[Math.floor(selected / messages.length)];
 }
 
-function hop() {
-  const a = $("pal");
-  a.classList.remove("hop");
-  void a.getBoundingClientRect();
-  a.classList.add("hop");
-  setTimeout(() => a.classList.remove("hop"), 750);
-}
 function say(txt) {
   last = txt;
-  Object.assign(buddyMessage, { message: lbl(txt), visible: true, fading: false });
-  DailyWalkReact.renderBuddyWidget(buddyMessage);
-  clearTimeout(hideT);
-  hideT = setTimeout(() => {
-    buddyMessage.fading = true;
-    DailyWalkReact.renderBuddyWidget(buddyMessage);
-    hideT = setTimeout(dismissBuddyMessage, 300);
-  }, 10000);
-}
-function dismissBuddyMessage() {
-  clearTimeout(hideT);
-  hideT = undefined;
-  Object.assign(buddyMessage, { visible: false, fading: false });
-  DailyWalkReact.renderBuddyWidget(buddyMessage);
-}
-function toggleBuddyMessage() {
-  hop();
-  if (buddyMessage.visible) {
-    dismissBuddyMessage();
-  } else {
-    Object.assign(buddyMessage, {
-      message: lbl(last || "Hi! Check something off, and I'll share encouragement for doing it for God."),
-      visible: true,
-    });
-    DailyWalkReact.renderBuddyWidget(buddyMessage);
-  }
+  DailyWalkReact.showBuddyMessage(lbl(txt));
 }
 async function cheer(t, all) {
   const version = ++cheerVersion;
@@ -152,11 +118,9 @@ async function cheer(t, all) {
         "”. In under 60 words, plain text, explain how they can do or use this habit for God: a short prayer or mindset plus one relevant Bible reference by citation only. Be gracious, not legalistic.",
       { cache: false },
     );
-    if (r && r.text && version === cheerVersion && hideT !== undefined &&
-        !buddyMessage.fading) {
-      last = r.text + end;
-      buddyMessage.message = lbl(last);
-      DailyWalkReact.renderBuddyWidget(buddyMessage);
+    if (r && r.text && version === cheerVersion) {
+      const message = r.text + end;
+      if (DailyWalkReact.replaceActiveBuddyMessage(lbl(message))) last = message;
     }
   } catch (e) {
     console.warn("Could not get buddy encouragement:", e);
@@ -241,9 +205,7 @@ const dashboardBridge = {
 };
 function renderHabitProgress(snapshot) {
   DailyWalkReact.renderProgressSummary(dashboardBridge.progressProps(snapshot));
-  const streakChanged = curStreak !== snapshot.streak;
   DailyWalkReact.renderBuddyWidget({ streak: snapshot.streak });
-  if (streakChanged) rerun($("sb"), "pulse");
   curStreak = snapshot.streak;
   syncPetUnlocks(snapshot.streak);
 }
@@ -308,8 +270,7 @@ function renderDashboardControls(portrait = personLayers({ ...S.p, pet: "none" }
 }
 function initDashboard() {
   DailyWalkReact.renderBuddyWidget({
-    onToggle: toggleBuddyMessage,
-    onDismiss: dismissBuddyMessage,
+    onToggle: () => lbl(last || "Hi! Check something off, and I'll share encouragement for doing it for God."),
     onStreak: () => showSplash(true),
     icon: icoSvg,
     iconTextParts,
