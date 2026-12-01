@@ -392,6 +392,7 @@ test("streak badge pulses when the streak changes, but not on unrelated updates"
     render();
     window.badgeNode = document.getElementById("sb");
     window.badgePulse = window.badgeNode.getAnimations().find((animation) => animation.animationName === "pulse");
+    if (window.badgePulse) window.badgePulse.pause();
   });
   await expect(page.locator("#sb")).toHaveClass(/pulse/);
   expect(await page.evaluate(() => !!window.badgePulse)).toBe(true);

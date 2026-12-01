@@ -93,7 +93,7 @@ async function setup(page, cloud) {
   await page.evaluate(() => {
     S.tutorialDone = true;
     save();
-    document.getElementById("sp").classList.remove("show");
+    closeSplash();
   });
   await page.locator("#prof").evaluate((element) => element.click());
   await page.getByRole("button", { name: "Sync now" }).click();

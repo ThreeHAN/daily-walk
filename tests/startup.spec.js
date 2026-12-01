@@ -842,7 +842,7 @@ test("sign-in lets users select a cloud profile and preserves existing local pro
     S.xp = 61;
     S.life = 61;
     save();
-    document.getElementById("sp").classList.remove("show");
+    closeSplash();
   });
   const localId = await page.evaluate(() => CUR_UID);
   cloud.set("cloud-one", snapshot("cloud-one", await cloudState(page, "Cloud One", 100)));
