@@ -85,15 +85,8 @@ function drawHero() {
     iconTextParts,
   });
 }
-let toastTimer;
 function toast(t) {
-  const props = { message: t, icon: icoSvg, iconTextParts };
-  DailyWalkReact.renderToast({ ...props, visible: false });
-  // Force the animation to restart, including for repeated messages.
-  $("toast").getBoundingClientRect();
-  DailyWalkReact.renderToast({ ...props, visible: true });
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => DailyWalkReact.renderToast({ ...props, visible: false }), 2700);
+  DailyWalkReact.showToast({ message: t, icon: icoSvg, iconTextParts });
 }
 function floatXP(x, y, t) {
   addVisualEffect({ type: "xp", x, y, text: t }, 1000);

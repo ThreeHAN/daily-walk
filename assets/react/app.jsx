@@ -30,7 +30,7 @@ export { closeStreakOverlay, isStreakOverlayOpen, renderStreakOverlay } from "./
 export { renderTownScene } from "./world/town-scene.jsx";
 export { renderTownCompletion } from "./world/town-completion.jsx";
 export { renderTownStatus } from "./world/town-status.jsx";
-export { renderToast } from "./shared/toast.jsx";
+export { renderToast, showToast } from "./shared/toast.jsx";
 export { closeTravelOverlay, renderTravelOverlay } from "./world/travel-overlay.jsx";
 export { isTutorialOpen, renderTutorial, setTutorialOpen } from "./tutorial/tutorial.jsx";
 export { renderWorldTownList } from "./world/world-town-list.jsx";

@@ -218,9 +218,9 @@ The habit editor's visibility and backdrop dismissal are controlled through
 React and Zustand. Its draft survives unrelated updates and is reset each time
 the editor opens; legacy habit logic saves the new habit.
 Toast notifications, floating XP, and confetti are part of the app shell,
-preserving their stacking order. Profile logic retains toast animation restart
-and dismissal timing. Legacy logic supplies effect positions and removes each
-XP reward after one second and each confetti burst after 900 milliseconds.
+preserving their stacking order. React manages toast animation restarts and
+dismissal timing. Legacy logic supplies effect positions and removes each XP
+reward after one second and each confetti burst after 900 milliseconds.
 
 The app shell's daily verse card uses the YouVersion JavaScript SDK and TanStack Query
 to retrieve the daily selection and its NIV text, with current version attribution.

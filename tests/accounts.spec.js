@@ -39,7 +39,7 @@ test("React toast restarts its animation and dismissal timer for repeated messag
   expect(stable).toBe(true);
 
   await page.clock.fastForward(1400);
-  await page.evaluate(() => toast("🙏 Another"));
+  await page.evaluate(() => DailyWalkReact.showToast({ message: "🙏 Another", icon: icoSvg, iconTextParts }));
   await page.clock.fastForward(1300);
   await expect(notification).toHaveClass(/show/);
   await expect(notification).toContainText("Another");
